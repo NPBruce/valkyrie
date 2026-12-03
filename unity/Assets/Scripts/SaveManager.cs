@@ -118,9 +118,9 @@ public class SaveManager
     {
         var currentTarget = RenderTexture.active;
         Texture2D result = new Texture2D(targetSizeX, targetSizeY);
+        RenderTexture helper = RenderTexture.GetTemporary(targetSizeX, targetSizeY, 24);
         try
         {
-            RenderTexture helper = new RenderTexture(targetSizeX, targetSizeY, 24);
             RenderTexture.active = helper;
             Graphics.Blit(source, helper);
             result.ReadPixels(new Rect(0, 0, targetSizeX, targetSizeY), 0, 0);
@@ -135,6 +135,7 @@ public class SaveManager
         finally
         {
             RenderTexture.active = currentTarget;
+            RenderTexture.ReleaseTemporary(helper);
         }
         return result;
     }
@@ -225,13 +226,13 @@ public class SaveManager
                         game.ContentLoader.LoadContentID("FAM");
                         game.ContentLoader.LoadContentID("FAT");
                     }
-                    if (kv.Key.Equals("CotW"))
+                    else if (kv.Key.Equals("CotW"))
                     {
                         game.ContentLoader.LoadContentID("CotWI");
                         game.ContentLoader.LoadContentID("CotWM");
                         game.ContentLoader.LoadContentID("CotWT");
                     }
-                    if (kv.Key.Equals("MoM1E"))
+                    else if (kv.Key.Equals("MoM1E"))
                     {
                         game.ContentLoader.LoadContentID("MoM1EI");
                         game.ContentLoader.LoadContentID("MoM1EM");
