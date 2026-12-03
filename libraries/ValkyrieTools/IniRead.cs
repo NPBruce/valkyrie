@@ -82,12 +82,13 @@ namespace ValkyrieTools
             // Parse all lines
             foreach (string l in lines)
             {
-                // ignore comments
-                if (l.Length > 0 && l.Trim()[0] == '#')
+                string trimmed = l.Trim();
+                // ignore blank lines and comments
+                if (trimmed.Length == 0 || trimmed[0] == '#')
                     continue;
 
                 // Start of new section
-                if (l.Length > 0 && l.Trim()[0] == '[')
+                if (trimmed[0] == '[')
                 {
                     // If not first section, add the last section of data
                     if (entryName != "")
@@ -100,7 +101,7 @@ namespace ValkyrieTools
                     // create new data for new section
                     entryData = new Dictionary<string, string>();
                     // Get name of new section
-                    entryName = l.Trim().Trim(charsToTrim);
+                    entryName = trimmed.Trim(charsToTrim);
                     // Blank section names not allowed, but not fatal
                     if (entryName.Equals(""))
                     {
@@ -108,7 +109,7 @@ namespace ValkyrieTools
                     }
                 }
                 // If the line is not a comment (starts with ;)
-                else if (l.Length > 0 && l.Trim()[0] != ';')
+                else if (trimmed[0] != ';')
                 {
                     int equalsLocation = l.IndexOf('=');
                     // Add data as entry with no value
@@ -177,8 +178,9 @@ namespace ValkyrieTools
                     }
                     else
                     {
-                        // If the line is not a comment (starts with ;)
-                        if (lines[i].Length > 0 && lines[i].Trim()[0] != ';')
+                        // If the line is not empty or a comment (starts with ;)
+                        string trimmed = lines[i].Trim();
+                        if (trimmed.Length > 0 && trimmed[0] != ';')
                         {
                             int equalsLocation = lines[i].IndexOf('=');
                             // Add data as entry with no value
