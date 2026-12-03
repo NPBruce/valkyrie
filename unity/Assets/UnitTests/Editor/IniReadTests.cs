@@ -250,5 +250,28 @@ key2=value2";
             // Second section is ignored, so key2 should not exist
             Assert.AreEqual("", result.Get("Section1", "key2"));
         }
+
+        [Test]
+        public void ReadFromString_WhitespaceOnlyLines_DoesNotThrow()
+        {
+            string iniContent = "[Section1]\n   \n\t\nkey1=value1\n  ";
+
+            IniData result = IniRead.ReadFromString(iniContent);
+
+            Assert.IsNotNull(result);
+            Assert.AreEqual("value1", result.Get("Section1", "key1"));
+        }
+
+        [Test]
+        public void ReadFromStringArray_SectionWithWhitespaceLines_DoesNotThrow()
+        {
+            string[] lines = { "[Section1]", "   ", "\t", "key1=value1", "  " };
+
+            var result = IniRead.ReadFromStringArray(lines, "<TEST>", "Section1");
+
+            Assert.IsNotNull(result);
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual("value1", result["key1"]);
+        }
     }
 }
