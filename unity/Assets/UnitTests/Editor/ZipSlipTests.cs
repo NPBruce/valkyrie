@@ -59,5 +59,41 @@ namespace Valkyrie.UnitTests
             Assert.IsTrue(File.Exists(Path.Combine(targetDir, "good.txt")), "Good file should be extracted.");
             Assert.IsFalse(File.Exists(Path.Combine(tempDir, "evil.txt")), "Evil file should NOT be extracted outside target directory!");
         }
+
+        [Test]
+        public void ZipManager_ExtractIniTxtPic_MitigatesZipSlip()
+        {
+            string picZipPath = Path.Combine(tempDir, "pic_test.zip");
+            using (Ionic.Zip.ZipFile archive = new Ionic.Zip.ZipFile())
+            {
+                archive.AddEntry("quest.ini", "[Quest]\nimage=../evil_pic.txt\n");
+                Ionic.Zip.ZipEntry evilEntry = archive.AddEntry("../evil_pic.txt", "evil");
+                evilEntry.FileName = "../evil_pic.txt";
+                archive.Save(picZipPath);
+            }
+
+            ZipManager.Extract(targetDir, picZipPath, ZipManager.Extract_mode.ZIPMANAGER_EXTRACT_INI_TXT_PIC);
+
+            Assert.IsTrue(File.Exists(Path.Combine(targetDir, "quest.ini")), "quest.ini should be extracted.");
+            Assert.IsFalse(File.Exists(Path.Combine(tempDir, "evil_pic.txt")), "Evil image entry should NOT be extracted outside target directory!");
+        }
+
+        [Test]
+        public void ZipManager_ExtractSaveIniPic_MitigatesZipSlip()
+        {
+            string saveZipPath = Path.Combine(tempDir, "save_test.zip");
+            using (Ionic.Zip.ZipFile archive = new Ionic.Zip.ZipFile())
+            {
+                archive.AddEntry("save.ini", "[Quest]\n");
+                Ionic.Zip.ZipEntry evilEntry = archive.AddEntry("../quest.ini", "evil");
+                evilEntry.FileName = "../quest.ini";
+                archive.Save(saveZipPath);
+            }
+
+            ZipManager.Extract(targetDir, saveZipPath, ZipManager.Extract_mode.ZIPMANAGER_EXTRACT_SAVE_INI_PIC);
+
+            Assert.IsTrue(File.Exists(Path.Combine(targetDir, "save.ini")), "save.ini should be extracted.");
+            Assert.IsFalse(File.Exists(Path.Combine(tempDir, "quest.ini")), "Evil quest.ini should NOT be extracted outside target directory!");
+        }
     }
 }
