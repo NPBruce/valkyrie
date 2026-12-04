@@ -1337,7 +1337,16 @@ public class QuestData
             }
             if (data.ContainsKey("puzzlelevel"))
             {
-                int.TryParse(data["puzzlelevel"], out puzzleLevel);
+                if (!int.TryParse(data["puzzlelevel"], out puzzleLevel) || puzzleLevel <= 0)
+                {
+                    ValkyrieDebug.Log("Warning: Invalid puzzlelevel '" + data["puzzlelevel"] + "' in puzzle " + name + ", using default 4");
+                    puzzleLevel = 4;
+                }
+            }
+            if (puzzleClass.Equals("tower") && puzzleLevel > 255)
+            {
+                ValkyrieDebug.Log("Warning: Tower puzzlelevel " + puzzleLevel + " exceeds maximum 255 in puzzle " + name + ", clamping to 255");
+                puzzleLevel = 255;
             }
             if (data.ContainsKey("puzzlealtlevel"))
             {
@@ -1346,7 +1355,29 @@ public class QuestData
             if (data.ContainsKey("puzzlesolution"))
             {
                 puzzleSolution = data["puzzlesolution"];
+                if (puzzleClass.Equals("code") && !string.IsNullOrEmpty(puzzleSolution) && !IsValidPuzzleSolution(puzzleSolution, puzzleLevel))
+                {
+                    ValkyrieDebug.Log("Warning: Invalid puzzlesolution '" + puzzleSolution + "' for puzzlelevel " + puzzleLevel + " in puzzle " + name);
+                    puzzleSolution = "";
+                }
             }
+        }
+
+        private static bool IsValidPuzzleSolution(string solution, int expectedLength)
+        {
+            string[] parts = solution.Trim().Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != expectedLength)
+            {
+                return false;
+            }
+            foreach (string part in parts)
+            {
+                if (!int.TryParse(part, out _))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         // Save to string (editor)
