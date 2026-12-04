@@ -243,6 +243,7 @@ public class QuestData
         new public static string type = "Tile";
         public int rotation = 0;
         public string tileSideName;
+        public string[] tileSideNames;
         public string customImage = "";
         public float top = 0;
         public float left = 0;
@@ -255,6 +256,7 @@ public class QuestData
             Game game = Game.Get();
             source = "tiles.ini";
             tileSideName = game.cd.Keys<TileSideData>().FirstOrDefault();
+            tileSideNames = string.IsNullOrEmpty(tileSideName) ? new string[0] : new string[] { tileSideName };
         }
 
         // Create tile from ini data
@@ -271,9 +273,14 @@ public class QuestData
 
             // Find the tileside that is used
             tileSideName = "";
+            tileSideNames = new string[0];
             if (data.ContainsKey("side"))
             {
-                tileSideName = data["side"];
+                tileSideNames = data["side"].Split(new char[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+                if (tileSideNames.Length > 0)
+                {
+                    tileSideName = tileSideNames[0];
+                }
             }
             if (data.ContainsKey("customImage"))
             {
@@ -302,7 +309,11 @@ public class QuestData
             string nl = System.Environment.NewLine;
             string r = base.ToString();
 
-            if (tileSideName.Length > 0)
+            if (tileSideNames != null && tileSideNames.Length > 1)
+            {
+                r += "side=" + string.Join(" ", tileSideNames) + nl;
+            }
+            else if (tileSideName.Length > 0)
             {
                 r += "side=" + tileSideName + nl;
             }
