@@ -43,17 +43,24 @@ public class QuestLoader {
         // Go through all directories
         foreach (string p in questDirectories)
         {
-            // load quest
-            QuestData.Quest q = new QuestData.Quest(p);
-            // Check quest is valid and of the right type
-            if (q.valid && q.type.Equals(game.gameType.TypeName()))
+            try
             {
-                // Is the quest hidden?
-                if (!q.hidden || getHidden)
+                // load quest
+                QuestData.Quest q = new QuestData.Quest(p);
+                // Check quest is valid and of the right type
+                if (q.valid && q.type.Equals(game.gameType.TypeName()))
                 {
-                    // Add quest to quest list
-                    quests.Add(p, q);
+                    // Is the quest hidden?
+                    if (!q.hidden || getHidden)
+                    {
+                        // Add quest to quest list
+                        quests.Add(p, q);
+                    }
                 }
+            }
+            catch (System.Exception ex)
+            {
+                ValkyrieDebug.Log("Warning: Failed to load quest '" + p + "': " + ex.Message);
             }
         }
 
@@ -98,17 +105,24 @@ public class QuestLoader {
             // Go through all directories
             foreach (string p in questDirectories)
             {
-                // load quest with context
-                QuestData.Quest q = new QuestData.Quest(p, context);
-                // Check quest is valid and of the right type
-                if (q.valid && q.type.Equals(context.gameType))
+                try
                 {
-                    // Is the quest hidden?
-                    if (!q.hidden || getHidden)
+                    // load quest with context
+                    QuestData.Quest q = new QuestData.Quest(p, context);
+                    // Check quest is valid and of the right type
+                    if (q.valid && q.type.Equals(context.gameType))
                     {
-                        // Add quest to quest list
-                        quests.Add(p, q);
+                        // Is the quest hidden?
+                        if (!q.hidden || getHidden)
+                        {
+                            // Add quest to quest list
+                            quests.Add(p, q);
+                        }
                     }
+                }
+                catch (System.Exception ex)
+                {
+                    ValkyrieDebug.Log("Warning: Failed to load quest '" + p + "': " + ex.Message);
                 }
             }
 
@@ -164,12 +178,19 @@ public class QuestLoader {
         // go through all found quests
         foreach (string p in questDirectories)
         {
-            // read quest
-            QuestData.Quest q = new QuestData.Quest(p);
-            // Check if valid and correct type
-            if (q.valid && q.type.Equals(Game.Get().gameType.TypeName()))
+            try
             {
-                quests.Add(p, q);
+                // read quest
+                QuestData.Quest q = new QuestData.Quest(p);
+                // Check if valid and correct type
+                if (q.valid && q.type.Equals(Game.Get().gameType.TypeName()))
+                {
+                    quests.Add(p, q);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                ValkyrieDebug.Log("Warning: Failed to load quest '" + p + "': " + ex.Message);
             }
         }
 
@@ -196,12 +217,19 @@ public class QuestLoader {
             {
                 continue;
             }
-            // read quest
-            var q = new QuestData.Quest(p);
-            // Check if valid and correct type
-            if (q.valid && q.type.Equals(gameType))
+            try
             {
-                quests.Add(p, q);
+                // read quest
+                var q = new QuestData.Quest(p);
+                // Check if valid and correct type
+                if (q.valid && q.type.Equals(gameType))
+                {
+                    quests.Add(p, q);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                ValkyrieDebug.Log("Warning: Failed to load quest '" + p + "': " + ex.Message);
             }
         }
 
@@ -225,7 +253,24 @@ public class QuestLoader {
             // All packs must have a quest.ini, otherwise ignore
             if (File.Exists(p + ValkyrieConstants.QuestIniFilePath))
             {
-                    quests.Add(p);
+                quests.Add(p);
+            }
+            else
+            {
+                bool foundNested = false;
+                foreach (string subdir in Directory.GetDirectories(p))
+                {
+                    if (File.Exists(subdir + ValkyrieConstants.QuestIniFilePath))
+                    {
+                        ValkyrieDebug.Log("Warning: Package '" + p + "' has quest.ini inside subfolder '" + Path.GetFileName(subdir) + "' instead of root.");
+                        foundNested = true;
+                        break;
+                    }
+                }
+                if (!foundNested && p.EndsWith(ValkyrieConstants.ScenarioDownloadContainerExtension, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    ValkyrieDebug.Log("Warning: Package '" + p + "' has no quest.ini at root (may be nested in a subfolder).");
+                }
             }
         }
 

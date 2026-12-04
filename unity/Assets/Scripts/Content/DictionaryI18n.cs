@@ -163,6 +163,11 @@ namespace Assets.Scripts.Content
         /// <param name="languageData">Language data</param>
         public void AddData(string[] languageData)
         {
+            if (languageData == null || languageData.Length == 0)
+            {
+                return;
+            }
+
             List<string> rawDataToAdd = new List<string>();
 
             List<string> currentEntry = new List<string>();
@@ -172,6 +177,10 @@ namespace Assets.Scripts.Content
             foreach (string rawLine in languageData)
             {
                 string rawLineTrimmed = rawLine.Trim('\r', '\n');
+                if (!currentEntry.Any() && string.IsNullOrWhiteSpace(rawLineTrimmed))
+                {
+                    continue;
+                }
                 int sections = rawLineTrimmed.Split('\"').Length;
                 bool isFirstLine = !currentEntry.Any();
                 currentEntry.Add(rawLineTrimmed);
@@ -216,7 +225,18 @@ namespace Assets.Scripts.Content
                 rawDataToAdd.Add(combinedValue);
             }
 
-            string newLanguage = languageData[0].Split(COMMA)[1].Trim('"');
+            string headerLine = languageData.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l));
+            if (string.IsNullOrEmpty(headerLine))
+            {
+                return;
+            }
+            string[] headerParts = headerLine.Split(COMMA);
+            if (headerParts.Length < 2)
+            {
+                ValkyrieDebug.Log("Warning: Invalid localization header line: " + headerLine);
+                return;
+            }
+            string newLanguage = headerParts[1].Trim('"');
 
             if (!rawData.ContainsKey(newLanguage))
             {

@@ -153,7 +153,8 @@ public class RemoteContentPackManager
             if (localManifest.data.ContainsKey(RemoteContentPack_Data.Key))
             {
                 RemoteContentPack_Data.Value.downloaded = true;
-                RemoteContentPack_Data.Value.update_available = (localManifest.data[RemoteContentPack_Data.Key]["version"] != RemoteContentPack_Data.Value.version);
+                localManifest.data[RemoteContentPack_Data.Key].TryGetValue("version", out string localVersion);
+                RemoteContentPack_Data.Value.update_available = (localVersion != RemoteContentPack_Data.Value.version);
             }
         }
     }

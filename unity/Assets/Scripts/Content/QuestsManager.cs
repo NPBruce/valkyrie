@@ -147,7 +147,8 @@ public class QuestsManager
             if(localManifest.data.ContainsKey(quest_data.Key))
             {
                 quest_data.Value.downloaded = true;
-                quest_data.Value.update_available = (localManifest.data[quest_data.Key]["version"] != quest_data.Value.version);
+                localManifest.data[quest_data.Key].TryGetValue("version", out string localVersion);
+                quest_data.Value.update_available = (localVersion != quest_data.Value.version);
             }
         }
     }
@@ -228,6 +229,20 @@ public class QuestsManager
     }
 
     // Build sorted lists
+    public static string GetSortableQuestName(QuestData.Quest quest, string questKey, string currentLang)
+    {
+        if (quest?.languages_name != null)
+        {
+            if (currentLang != null && quest.languages_name.TryGetValue(currentLang, out string currentLangName))
+                return currentLangName;
+            if (quest.defaultLanguage != null && quest.languages_name.TryGetValue(quest.defaultLanguage, out string defaultLangName))
+                return defaultLangName;
+            if (quest.languages_name.Count > 0)
+                return quest.languages_name.Values.First();
+        }
+        return questKey;
+    }
+
     public void SortQuests()
     {
         Game game = Game.Get();
@@ -310,11 +325,8 @@ public class QuestsManager
                         quests_sorted_by_win_ratio.Add(0.0f, quest_data.Key);
                     }
 
-                    // Use player selected language or scenario default language for sort by name
-                    if(quest_data.Value.languages_name.Keys.Contains(game.currentLang))
-                        quests_sorted_by_name.Add(quest_data.Value.languages_name[game.currentLang], quest_data.Key);
-                    else
-                        quests_sorted_by_name.Add(quest_data.Value.languages_name[quest_data.Value.defaultLanguage], quest_data.Key);
+                    // Use player selected language, default language, first available name, or quest key
+                    quests_sorted_by_name.Add(GetSortableQuestName(quest_data.Value, quest_data.Key, game.currentLang), quest_data.Key);
                     quests_sorted_by_difficulty.Add(quest_data.Value.difficulty, quest_data.Key);
                     quests_sorted_by_duration.Add(quest_data.Value.lengthMax, quest_data.Key);
                     quests_sorted_by_date.Add(quest_data.Value.latest_update, quest_data.Key);
