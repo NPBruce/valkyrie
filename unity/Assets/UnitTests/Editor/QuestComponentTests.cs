@@ -2904,11 +2904,13 @@ namespace Valkyrie.UnitTests
         {
             var wrongLen = new Dictionary<string, string>
             {
+                { "class", "code" },
                 { "puzzlelevel", "4" },
                 { "puzzlesolution", "1 2" }
             };
             var nonInt = new Dictionary<string, string>
             {
+                { "class", "code" },
                 { "puzzlelevel", "4" },
                 { "puzzlesolution", "1 a 3 4" }
             };
@@ -2922,6 +2924,7 @@ namespace Valkyrie.UnitTests
         {
             var data = new Dictionary<string, string>
             {
+                { "class", "code" },
                 { "puzzlelevel", "4" },
                 { "puzzlesolution", "1 2 3 4" }
             };

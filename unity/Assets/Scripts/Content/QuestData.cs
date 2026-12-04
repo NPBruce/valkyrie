@@ -1355,7 +1355,7 @@ public class QuestData
             if (data.ContainsKey("puzzlesolution"))
             {
                 puzzleSolution = data["puzzlesolution"];
-                if (!string.IsNullOrEmpty(puzzleSolution) && !IsValidPuzzleSolution(puzzleSolution, puzzleLevel))
+                if (puzzleClass.Equals("code") && !string.IsNullOrEmpty(puzzleSolution) && !IsValidPuzzleSolution(puzzleSolution, puzzleLevel))
                 {
                     ValkyrieDebug.Log("Warning: Invalid puzzlesolution '" + puzzleSolution + "' for puzzlelevel " + puzzleLevel + " in puzzle " + name);
                     puzzleSolution = "";
