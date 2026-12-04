@@ -74,23 +74,39 @@ public class PuzzleTower : Puzzle
         allStates.Add(new List<List<List<int>>>());
         allStates[0].Add(end);
 
+        HashSet<int> visited = new HashSet<int>();
+        visited.Add(EncodeState(end));
+
         for(int currentLevel = 0; currentLevel < depth; currentLevel++)
         {
             allStates.Add(new List<List<List<int>>>());
             foreach (List<List<int>> state in allStates[currentLevel])
             {
-                AddStates(state, allStates);
+                AddStates(state, allStates, visited);
             }
         }
 
         return allStates[depth];
     }
 
+    private static int EncodeState(List<List<int>> state)
+    {
+        int key = 0;
+        for (int peg = 0; peg < state.Count; peg++)
+        {
+            for (int j = 0; j < state[peg].Count; j++)
+            {
+                key |= (peg << (state[peg][j] * 2));
+            }
+        }
+        return key;
+    }
+
     /// <summary>
     /// Convert puzzle to uint format
     /// </summary>
     /// <param name="in">puzzle</param>
-    protected void AddStates(List<List<int>> state, List<List<List<List<int>>>> allStates)
+    protected void AddStates(List<List<int>> state, List<List<List<List<int>>>> allStates, HashSet<int> visited)
     {
         for (int i = 0; i < state.Count; i++)
         {
@@ -103,18 +119,7 @@ public class PuzzleTower : Puzzle
                 List<List<int>> newState = CopyState(state);
                 newState[j].Add(state[i][state[i].Count - 1]);
                 newState[i].RemoveAt(state[i].Count - 1);
-                bool uniqueState = true;
-                foreach (List<List<List<int>>> level in allStates)
-                {
-                    foreach (List<List<int>> oldState in level)
-                    {
-                        if (Equal(newState, oldState))
-                        {
-                            uniqueState = false;
-                        }
-                    }
-                }
-                if (uniqueState)
+                if (visited.Add(EncodeState(newState)))
                 {
                     allStates[allStates.Count - 1].Add(newState);
                 }
