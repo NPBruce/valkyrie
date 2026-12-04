@@ -2884,9 +2884,9 @@ namespace Valkyrie.UnitTests
         {
             // Arrange
             var data1 = new Dictionary<string, string> { { "trigger", "DefeatedCustomMonsterA2" } };
-            var ev1 = new QuestData.Event("Event1", data1, "test.ini");
+            var ev1 = new QuestData.Event("Event1", data1, "test.ini", 10);
             var data2 = new Dictionary<string, string> { { "trigger", "DefeatedUniqueCustomMonsterA2" } };
-            var ev2 = new QuestData.Event("Event2", data2, "test.ini");
+            var ev2 = new QuestData.Event("Event2", data2, "test.ini", 10);
 
             // Act
             ev1.ChangeReference("CustomMonsterA", "CustomMonsterB");
@@ -2909,9 +2909,9 @@ namespace Valkyrie.UnitTests
         public void Event_RemoveReference_DefeatedTrigger_ClearsExactMatchOnly()
         {
             // Arrange
-            var evExact = new QuestData.Event("Event1", new Dictionary<string, string> { { "trigger", "DefeatedCustomMonsterA" } }, "test.ini");
-            var evUnique = new QuestData.Event("Event2", new Dictionary<string, string> { { "trigger", "DefeatedUniqueCustomMonsterA" } }, "test.ini");
-            var evPrefix = new QuestData.Event("Event3", new Dictionary<string, string> { { "trigger", "DefeatedCustomMonsterA2" } }, "test.ini");
+            var evExact = new QuestData.Event("Event1", new Dictionary<string, string> { { "trigger", "DefeatedCustomMonsterA" } }, "test.ini", 10);
+            var evUnique = new QuestData.Event("Event2", new Dictionary<string, string> { { "trigger", "DefeatedUniqueCustomMonsterA" } }, "test.ini", 10);
+            var evPrefix = new QuestData.Event("Event3", new Dictionary<string, string> { { "trigger", "DefeatedCustomMonsterA2" } }, "test.ini", 10);
 
             // Act
             evExact.RemoveReference("CustomMonsterA");
@@ -2933,7 +2933,7 @@ namespace Valkyrie.UnitTests
                 { "buttons", "1" },
                 { "event1", "EventA EventA EventB" }
             };
-            var ev = new QuestData.Event("EventMain", data, "test.ini");
+            var ev = new QuestData.Event("EventMain", data, "test.ini", 10);
 
             // Act
             ev.RemoveReference("EventA");
