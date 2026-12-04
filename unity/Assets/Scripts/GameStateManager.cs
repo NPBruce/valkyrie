@@ -99,6 +99,7 @@ public class GameStateManager
 
             Destroyer.Destroy();
 
+            game.testMode = false;
             game.audioControl.StopMusic();
             QuestEditor.Begin(currentQuestPath);
         }

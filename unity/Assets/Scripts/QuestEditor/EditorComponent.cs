@@ -316,10 +316,7 @@ public class EditorComponent {
         }
 
         LocalizationRead.dicts["qst"].RenamePrefix(component.sectionName + ".", name + ".");
-
-        // Old Localization Entryes need to be renamed? Maybe not
-        // Change all entrys related with old name to key new name
-        //LocalizationRead.dicts["qst"].ChangeReference(component.sectionName, name);
+        LocalizationRead.dicts["qst"].ChangeReference(component.sectionName, name);
 
         // Remove component by old name
         game.CurrentQuest.qd.components.Remove(component.sectionName);
@@ -442,11 +439,11 @@ public class EditorComponent {
         string relativePath = new FileInfo(Path.GetDirectoryName(Game.Get().CurrentQuest.qd.questPath)).FullName;
         foreach (string s in Directory.GetFiles(relativePath, "*.png", SearchOption.AllDirectories))
         {
-            select.AddItem(s.Substring(relativePath.Length + 1), traits);
+            select.AddItem(s.Substring(relativePath.Length + 1).Replace('\\', '/'), traits);
         }
         foreach (string s in Directory.GetFiles(relativePath, "*.jpg", SearchOption.AllDirectories))
         {
-            select.AddItem(s.Substring(relativePath.Length + 1), traits);
+            select.AddItem(s.Substring(relativePath.Length + 1).Replace('\\', '/'), traits);
         }
 
 

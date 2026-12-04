@@ -200,7 +200,7 @@ public class EditorComponentToken : EditorComponentEvent
             }
             if (setID.Equals(""))
             {
-                setID = "base";
+                setID = game.gameType.BaseContentPackId();
             }
             select.SelectTrait(CommonStringKeys.SOURCE.Translate(), new StringKey("val", setID).Translate());
         }

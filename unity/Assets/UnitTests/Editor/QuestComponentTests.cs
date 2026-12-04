@@ -2876,5 +2876,125 @@ namespace Valkyrie.UnitTests
         }
 
         #endregion
+
+        #region Issue 1901 Regression Tests
+
+        [Test]
+        public void Event_ChangeReference_ExactMatchDefeatedTrigger_DoesNotClobberPrefix()
+        {
+            // Arrange
+            var data1 = new Dictionary<string, string> { { "trigger", "DefeatedCustomMonsterA2" } };
+            var ev1 = new QuestData.Event("Event1", data1, "test.ini");
+            var data2 = new Dictionary<string, string> { { "trigger", "DefeatedUniqueCustomMonsterA2" } };
+            var ev2 = new QuestData.Event("Event2", data2, "test.ini");
+
+            // Act
+            ev1.ChangeReference("CustomMonsterA", "CustomMonsterB");
+            ev2.ChangeReference("CustomMonsterA", "CustomMonsterB");
+
+            // Assert
+            Assert.AreEqual("DefeatedCustomMonsterA2", ev1.trigger);
+            Assert.AreEqual("DefeatedUniqueCustomMonsterA2", ev2.trigger);
+
+            // Act - exact match rename
+            ev1.ChangeReference("CustomMonsterA2", "CustomMonsterB2");
+            ev2.ChangeReference("CustomMonsterA2", "CustomMonsterB2");
+
+            // Assert
+            Assert.AreEqual("DefeatedCustomMonsterB2", ev1.trigger);
+            Assert.AreEqual("DefeatedUniqueCustomMonsterB2", ev2.trigger);
+        }
+
+        [Test]
+        public void Event_RemoveReference_DefeatedTrigger_ClearsExactMatchOnly()
+        {
+            // Arrange
+            var evExact = new QuestData.Event("Event1", new Dictionary<string, string> { { "trigger", "DefeatedCustomMonsterA" } }, "test.ini");
+            var evUnique = new QuestData.Event("Event2", new Dictionary<string, string> { { "trigger", "DefeatedUniqueCustomMonsterA" } }, "test.ini");
+            var evPrefix = new QuestData.Event("Event3", new Dictionary<string, string> { { "trigger", "DefeatedCustomMonsterA2" } }, "test.ini");
+
+            // Act
+            evExact.RemoveReference("CustomMonsterA");
+            evUnique.RemoveReference("CustomMonsterA");
+            evPrefix.RemoveReference("CustomMonsterA");
+
+            // Assert
+            Assert.AreEqual(string.Empty, evExact.trigger);
+            Assert.AreEqual(string.Empty, evUnique.trigger);
+            Assert.AreEqual("DefeatedCustomMonsterA2", evPrefix.trigger);
+        }
+
+        [Test]
+        public void Event_RemoveReference_RemovesAllOccurrencesInButtonEventList()
+        {
+            // Arrange
+            var data = new Dictionary<string, string>
+            {
+                { "buttons", "1" },
+                { "event1", "EventA EventA EventB" }
+            };
+            var ev = new QuestData.Event("EventMain", data, "test.ini");
+
+            // Act
+            ev.RemoveReference("EventA");
+
+            // Assert
+            Assert.AreEqual(1, ev.buttons[0].EventNames.Count);
+            Assert.AreEqual("EventB", ev.buttons[0].EventNames[0]);
+        }
+
+        [Test]
+        public void CustomMonster_ToString_NoBase_SavesHealthHorrorAwareness()
+        {
+            // Arrange
+            var monster = new QuestData.CustomMonster("CustomMonsterTest", new Dictionary<string, string>(), "test.ini");
+
+            // Act
+            string ini = monster.ToString();
+
+            // Assert
+            Assert.IsTrue(ini.Contains("health=0"));
+            Assert.IsTrue(ini.Contains("healthperhero=0"));
+            Assert.IsTrue(ini.Contains("horror=0"));
+            Assert.IsTrue(ini.Contains("awareness=0"));
+        }
+
+        [Test]
+        public void CustomMonster_ChangeReference_UpdatesInvestigatorAttackKeys()
+        {
+            // Arrange
+            var data = new Dictionary<string, string>
+            {
+                { "attacks", "unarmed:2" }
+            };
+            var monster = new QuestData.CustomMonster("CustomMonsterOld", data, "test.ini");
+
+            // Act
+            monster.ChangeReference("CustomMonsterOld", "CustomMonsterNew");
+
+            // Assert
+            Assert.AreEqual("CustomMonsterNew.Attack_unarmed_1", monster.investigatorAttacks["unarmed"][0].key);
+            Assert.AreEqual("CustomMonsterNew.Attack_unarmed_2", monster.investigatorAttacks["unarmed"][1].key);
+        }
+
+        [Test]
+        public void CustomMonster_ParsesImagePlace_NormalizesBackslashes()
+        {
+            // Arrange
+            var data = new Dictionary<string, string>
+            {
+                { "image", @"img\token.png" },
+                { "imageplace", @"img\place.png" }
+            };
+
+            // Act
+            var monster = new QuestData.CustomMonster("CustomMonsterImg", data, "test.ini");
+
+            // Assert
+            Assert.AreEqual("img/token.png", monster.imagePath);
+            Assert.AreEqual("img/place.png", monster.imagePlace);
+        }
+
+        #endregion
     }
 }

@@ -1076,7 +1076,7 @@ public class QuestData
                 // Handle event removal
                 if (isRemoveOperation)
                 {
-                    eventNames.Remove(oldName);
+                    eventNames.RemoveAll(e => e.Equals(oldName));
                     continue;
                 }
                 
@@ -1090,14 +1090,14 @@ public class QuestData
                 }
             }
 
-            // If CustomMonster renamed update trigger
-            if (trigger.IndexOf("Defeated" + oldName) == 0)
+            // If CustomMonster renamed/removed update trigger
+            if (trigger.Equals("Defeated" + oldName))
             {
-                trigger = "Defeated" + newName;
+                trigger = isRemoveOperation ? string.Empty : "Defeated" + newName;
             }
-            if (trigger.IndexOf("DefeatedUnique" + oldName) == 0)
+            if (trigger.Equals("DefeatedUnique" + oldName))
             {
-                trigger = "DefeatedUnique" + newName;
+                trigger = isRemoveOperation ? string.Empty : "DefeatedUnique" + newName;
             }
 
             // component to add renamed
@@ -1676,7 +1676,8 @@ public class QuestData
             imagePlace = imagePath;
             if (data.ContainsKey("imageplace"))
             {
-                imagePlace = data["imageplace"];
+                string value = data["imageplace"];
+                imagePlace = value != null ? value.Replace('\\', '/') : value;
             }
 
 
@@ -1788,7 +1789,7 @@ public class QuestData
             {
                 r.Append("activation=").AppendLine(string.Join(" ", activations));
             }
-            if (healthDefined)
+            if (healthDefined || baseMonster.Length == 0)
             {
                 r.Append("health=").AppendLine(healthBase.ToString());
                 r.Append("healthperhero=").AppendLine(healthPerHero.ToString());
@@ -1802,11 +1803,11 @@ public class QuestData
                 r.Append("horrorevent=").AppendLine(horrorEvent);
             }
 
-            if (horrorDefined)
+            if (horrorDefined || baseMonster.Length == 0)
             {
                 r.Append("horror=").AppendLine(horror.ToString());
             }
-            if (awarenessDefined)
+            if (awarenessDefined || baseMonster.Length == 0)
             {
                 r.Append("awareness=").AppendLine(awareness.ToString());
             }
@@ -1827,6 +1828,22 @@ public class QuestData
         // When changing the name placement event need to update in array
         override public void ChangeReference(string oldName, string newName)
         {
+            if (oldName.Equals(sectionName) && newName.Length > 0)
+            {
+                string oldPrefix = oldName + ".";
+                string newPrefix = newName + ".";
+                foreach (List<StringKey> attacks in investigatorAttacks.Values)
+                {
+                    for (int i = 0; i < attacks.Count; i++)
+                    {
+                        if (attacks[i].key.StartsWith(oldPrefix))
+                        {
+                            attacks[i] = new StringKey(attacks[i].dict, newPrefix + attacks[i].key.Substring(oldPrefix.Length));
+                        }
+                    }
+                }
+            }
+
             for (int i = 0; i < activations.Length; i++)
             {
                 if (activations[i].Equals(oldName))
