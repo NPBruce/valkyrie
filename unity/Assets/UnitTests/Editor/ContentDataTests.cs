@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Assets.Scripts;
 using Assets.Scripts.Content;
 using System.Collections.Generic;
 using System.IO;
