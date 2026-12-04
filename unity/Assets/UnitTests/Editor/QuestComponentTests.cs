@@ -2876,5 +2876,188 @@ namespace Valkyrie.UnitTests
         }
 
         #endregion
+
+        #region Tile Pool Tests
+
+        [Test]
+        public void Tile_MultiCandidateSide_ParsesAndRoundTrips()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideA TileSideB TileSideC" }
+            };
+            var tile = new QuestData.Tile("Tile1", data, "test.ini");
+
+            Assert.AreEqual("TileSideA", tile.tileSideName);
+            Assert.AreEqual(3, tile.tileSideNames.Length);
+            Assert.IsTrue(tile.ToString().Contains("side=TileSideA TileSideB TileSideC"));
+        }
+
+        private static ContentData CreateContentDataWithTiles(params string[] tileSideNames)
+        {
+            var cd = (ContentData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(ContentData));
+            var contentField = typeof(ContentData).GetField("Content", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var contentMap = new Dictionary<System.Type, Dictionary<string, IContent>>();
+            var tileDict = new Dictionary<string, IContent>();
+            foreach (string name in tileSideNames)
+            {
+                var tileData = (TileSideData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(TileSideData));
+                tileData.sectionName = name;
+                tileDict[name] = tileData;
+            }
+            contentMap[typeof(TileSideData)] = tileDict;
+            contentField.SetValue(cd, contentMap);
+            return cd;
+        }
+
+        [Test]
+        public void SelectTileSide_FiltersByLoadedContentAndCachesSelection()
+        {
+            var cd = CreateContentDataWithTiles("TileSideLoaded");
+
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideMissingFromUnownedPack TileSideLoaded" }
+            };
+            var qTile = new QuestData.Tile("TilePool1", data, "test.ini");
+            var tileSelect = new Dictionary<string, string>();
+
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+
+            Assert.IsNotNull(selected);
+            Assert.AreEqual("TileSideLoaded", selected.sectionName);
+            Assert.AreEqual("TileSideLoaded", tileSelect["TilePool1"]);
+        }
+
+        [Test]
+        public void SelectTileSide_ReturnsCachedSelectionWhenAvailable()
+        {
+            var cd = CreateContentDataWithTiles("TileSideA", "TileSideB");
+
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideA TileSideB" }
+            };
+            var qTile = new QuestData.Tile("TilePool2", data, "test.ini");
+            var tileSelect = new Dictionary<string, string>
+            {
+                { "TilePool2", "TileSideB" }
+            };
+
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+
+            Assert.IsNotNull(selected);
+            Assert.AreEqual("TileSideB", selected.sectionName);
+        }
+
+        [Test]
+        public void SelectTileSide_ReturnsNullWhenNoCandidateLoaded()
+        {
+            var cd = CreateContentDataWithTiles();
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideMissing1 TileSideMissing2" }
+            };
+            var qTile = new QuestData.Tile("TilePool3", data, "test.ini");
+            var tileSelect = new Dictionary<string, string>();
+
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+
+            Assert.IsNull(selected);
+            Assert.IsFalse(tileSelect.ContainsKey("TilePool3"));
+        }
+
+        [Test]
+        public void Tile_SingleSide_ParsesAndRoundTrips()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideOnly" }
+            };
+            var tile = new QuestData.Tile("TileSingle", data, "test.ini");
+
+            Assert.AreEqual("TileSideOnly", tile.tileSideName);
+            Assert.AreEqual(1, tile.tileSideNames.Length);
+            Assert.IsTrue(tile.ToString().Contains("side=TileSideOnly"));
+        }
+
+        [Test]
+        public void TryFindTileSide_SupportsPrefixAndNullGuards()
+        {
+            var cd = CreateContentDataWithTiles("TileSideKitchen");
+
+            Assert.IsFalse(Quest.TryFindTileSide(null, "Kitchen", out _));
+            Assert.IsFalse(Quest.TryFindTileSide(cd, "", out _));
+            Assert.IsFalse(Quest.TryFindTileSide(cd, "Missing", out _));
+            Assert.IsTrue(Quest.TryFindTileSide(cd, "Kitchen", out TileSideData resolved));
+            Assert.AreEqual("TileSideKitchen", resolved.sectionName);
+        }
+
+        [Test]
+        public void SelectTileSide_MultipleLoadedCandidates_PicksOnlyLoadedCandidates()
+        {
+            var cd = CreateContentDataWithTiles("TileSideA", "TileSideB");
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideUnowned1 TileSideA TileSideB TileSideUnowned2" }
+            };
+            var qTile = new QuestData.Tile("TilePoolRand", data, "test.ini");
+            var seen = new HashSet<string>();
+
+            for (int i = 0; i < 30; i++)
+            {
+                var tileSelect = new Dictionary<string, string>();
+                TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+                Assert.IsNotNull(selected);
+                Assert.IsTrue(selected.sectionName == "TileSideA" || selected.sectionName == "TileSideB");
+                seen.Add(selected.sectionName);
+            }
+
+            Assert.AreEqual(2, seen.Count, "Both loaded tile candidates should be selectable across draws.");
+        }
+
+        [Test]
+        public void SelectTileSide_FallsBackWhenCachedSideNotLoaded()
+        {
+            var cd = CreateContentDataWithTiles("TileSideBase");
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideRemovedPack TileSideBase" }
+            };
+            var qTile = new QuestData.Tile("TilePoolFallback", data, "test.ini");
+            var tileSelect = new Dictionary<string, string>
+            {
+                { "TilePoolFallback", "TileSideRemovedPack" }
+            };
+
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+
+            Assert.IsNotNull(selected);
+            Assert.AreEqual("TileSideBase", selected.sectionName);
+            Assert.AreEqual("TileSideBase", tileSelect["TilePoolFallback"]);
+        }
+
+        [Test]
+        public void SelectTileSide_SaveLoadIniRoundTrip_PreservesSelection()
+        {
+            var cd = CreateContentDataWithTiles("TileSideA", "TileSideB");
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideA TileSideB" }
+            };
+            var qTile = new QuestData.Tile("TilePoolSave", data, "test.ini");
+
+            var saveIni = new ValkyrieTools.IniData();
+            saveIni.Add("SelectTile", "TilePoolSave", "TileSideB");
+            ValkyrieTools.IniData reloaded = ValkyrieTools.IniRead.ReadFromString(saveIni.ToString());
+
+            Dictionary<string, string> restoredSelect = reloaded.Get("SelectTile");
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, restoredSelect);
+
+            Assert.IsNotNull(selected);
+            Assert.AreEqual("TileSideB", selected.sectionName);
+        }
+
+        #endregion
     }
 }

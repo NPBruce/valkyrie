@@ -648,7 +648,16 @@ public class EventManager
                     return game.CurrentQuest.heroSelection[component.sectionName][0].heroData.name.Translate();
                 case "Tile":
                     // Replaced with the name of the Tile
-                    return game.cd.Get<TileSideData>(((QuestData.Tile)component).tileSideName).name.Translate();
+                    string sideName = ((QuestData.Tile)component).tileSideName;
+                    if (game.CurrentQuest.tileSelect != null && game.CurrentQuest.tileSelect.ContainsKey(component.sectionName))
+                    {
+                        sideName = game.CurrentQuest.tileSelect[component.sectionName];
+                    }
+                    if (Quest.TryFindTileSide(game.cd, sideName, out TileSideData resolvedTile))
+                    {
+                        return resolvedTile.name.Translate();
+                    }
+                    return component.sectionName;
                 case "CustomMonster":
                     // Replaced with the custom nonster name
                     return ((QuestData.CustomMonster)component).monsterName.Translate();

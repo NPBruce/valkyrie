@@ -195,6 +195,9 @@ public class EditorComponentTile : EditorComponent
     {
         Game game = Game.Get();
         tileComponent.tileSideName = tile.Split(" ".ToCharArray())[0];
+        tileComponent.tileSideNames = string.IsNullOrEmpty(tileComponent.tileSideName)
+            ? new string[0]
+            : new string[] { tileComponent.tileSideName };
         tileComponent.customImage = "";
         tileComponent.top = 0;
         tileComponent.left = 0;

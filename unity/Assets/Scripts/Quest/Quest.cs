@@ -96,6 +96,9 @@ public class Quest
     // Dictionary of picked monster types
     public Dictionary<string, string> monsterSelect;
 
+    // Dictionary of picked tile sides
+    public Dictionary<string, string> tileSelect;
+
     // game state variables
     public MoMPhase phase = MoMPhase.investigator;
 
@@ -218,6 +221,7 @@ public class Quest
         log = new QuestLog();
         eventList = new List<string>();
         monsterSelect = new Dictionary<string, string>();
+        tileSelect = new Dictionary<string, string>();
 
         start_time = DateTime.UtcNow;
         duration = 0;
@@ -707,6 +711,7 @@ public class Quest
         eventQuota = new Dictionary<string, int>();
         undo = new Stack<string>();
         monsterSelect = new Dictionary<string, string>();
+        tileSelect = new Dictionary<string, string>();
         itemSelect = new Dictionary<string, string>();
         itemInspect = new Dictionary<string, string>();
         shops = new Dictionary<string, List<string>>();
@@ -895,6 +900,12 @@ public class Quest
         {
             // Support old saves
             monsterSelect = new Dictionary<string, string>();
+        }
+
+        tileSelect = saveData.Get("SelectTile");
+        if (tileSelect == null)
+        {
+            tileSelect = new Dictionary<string, string>();
         }
 
         // Clear all tokens
@@ -1583,6 +1594,12 @@ public class Quest
             r += kv.Key + "=" + kv.Value + nl;
         }
 
+        r += "[SelectTile]" + nl;
+        foreach (KeyValuePair<string, string> kv in tileSelect)
+        {
+            r += kv.Key + "=" + kv.Value + nl;
+        }
+
         r += "[SelectItem]" + nl;
         foreach (KeyValuePair<string, string> kv in itemSelect)
         {
@@ -1627,6 +1644,57 @@ public class Quest
         }
 
         return r;
+    }
+
+    public static bool TryFindTileSide(ContentData cd, string sideName, out TileSideData tileData)
+    {
+        tileData = null;
+        if (cd == null || string.IsNullOrEmpty(sideName))
+        {
+            return false;
+        }
+        if (cd.TryGet(sideName, out tileData))
+        {
+            return true;
+        }
+        return cd.TryGet("TileSide" + sideName, out tileData);
+    }
+
+    public static TileSideData SelectTileSide(QuestData.Tile qTile, ContentData cd, Dictionary<string, string> tileSelect)
+    {
+        if (qTile == null || cd == null)
+        {
+            return null;
+        }
+        if (tileSelect != null && tileSelect.TryGetValue(qTile.sectionName, out string cached) && TryFindTileSide(cd, cached, out TileSideData cachedTile))
+        {
+            return cachedTile;
+        }
+
+        string[] candidates = (qTile.tileSideNames != null && qTile.tileSideNames.Length > 0)
+            ? qTile.tileSideNames
+            : (string.IsNullOrEmpty(qTile.tileSideName) ? new string[0] : new string[] { qTile.tileSideName });
+
+        List<string> valid = new List<string>();
+        foreach (string candidate in candidates)
+        {
+            if (TryFindTileSide(cd, candidate, out _))
+            {
+                valid.Add(candidate);
+            }
+        }
+        if (valid.Count == 0)
+        {
+            return null;
+        }
+
+        string chosen = valid.Count == 1 ? valid[0] : valid[Random.Range(0, valid.Count)];
+        if (tileSelect != null)
+        {
+            tileSelect[qTile.sectionName] = chosen;
+        }
+        TryFindTileSide(cd, chosen, out TileSideData result);
+        return result;
     }
 
     // Class for Tile components (use TileSide content data)
@@ -1678,11 +1746,7 @@ public class Quest
             else
             {
 
-            // Search for tile in content
-            if (!game.cd.TryGet(qTile.tileSideName, out cTile))
-            {
-                game.cd.TryGet("TileSide" + qTile.tileSideName, out cTile);
-            }
+            cTile = SelectTileSide(qTile, game.cd, game.CurrentQuest != null ? game.CurrentQuest.tileSelect : null);
 
             if (cTile == null)
             {
