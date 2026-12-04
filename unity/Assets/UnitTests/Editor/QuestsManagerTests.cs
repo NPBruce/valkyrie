@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.Serialization;
 using NUnit.Framework;
 using Assets.Scripts.Content;
 using ValkyrieTools;
@@ -22,11 +23,18 @@ namespace Valkyrie.UnitTests
             ValkyrieDebug.enabled = true;
         }
 
+        private static QuestData.Quest CreateTestQuest(string defaultLang = "English")
+        {
+            var quest = (QuestData.Quest)FormatterServices.GetUninitializedObject(typeof(QuestData.Quest));
+            quest.defaultLanguage = defaultLang;
+            quest.languages_name = new Dictionary<string, string>();
+            return quest;
+        }
+
         [Test]
         public void GetSortableQuestName_PrefersCurrentLanguage()
         {
-            var quest = new QuestData.Quest("test_quest", new Dictionary<string, string>());
-            quest.defaultLanguage = "English";
+            var quest = CreateTestQuest();
             quest.languages_name["English"] = "English Name";
             quest.languages_name["French"] = "French Name";
 
@@ -38,8 +46,7 @@ namespace Valkyrie.UnitTests
         [Test]
         public void GetSortableQuestName_FallsBackToDefaultLanguage()
         {
-            var quest = new QuestData.Quest("test_quest", new Dictionary<string, string>());
-            quest.defaultLanguage = "English";
+            var quest = CreateTestQuest();
             quest.languages_name["English"] = "English Name";
 
             string result = QuestsManager.GetSortableQuestName(quest, "test_quest", "German");
@@ -50,8 +57,7 @@ namespace Valkyrie.UnitTests
         [Test]
         public void GetSortableQuestName_MissingDefaultLanguage_FallsBackToFirstAvailable()
         {
-            var quest = new QuestData.Quest("test_quest", new Dictionary<string, string>());
-            quest.defaultLanguage = "English";
+            var quest = CreateTestQuest();
             quest.languages_name["Spanish"] = "Spanish Name";
 
             string result = QuestsManager.GetSortableQuestName(quest, "test_quest", "German");
@@ -62,8 +68,7 @@ namespace Valkyrie.UnitTests
         [Test]
         public void GetSortableQuestName_EmptyLanguagesName_FallsBackToQuestKey()
         {
-            var quest = new QuestData.Quest("test_quest", new Dictionary<string, string>());
-            quest.defaultLanguage = "English";
+            var quest = CreateTestQuest();
 
             string result = QuestsManager.GetSortableQuestName(quest, "test_quest", "German");
 
