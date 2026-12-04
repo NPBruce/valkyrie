@@ -1,6 +1,9 @@
 using NUnit.Framework;
 using Assets.Scripts.Content;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using ValkyrieTools;
 
 namespace Valkyrie.UnitTests
 {
@@ -55,6 +58,54 @@ namespace Valkyrie.UnitTests
 
             // Assert
             Assert.AreEqual("Boxed Content", name);
+        }
+
+        [Test]
+        public void GetPackData_MissingName_ReturnsNull()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "valkyrie_test_" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            ValkyrieDebug.enabled = false;
+            try
+            {
+                File.WriteAllText(Path.Combine(tempDir, ValkyrieConstants.ContentPackIniFile), "[ContentPack]\nid=TEST\n");
+                MethodInfo getPackData = typeof(ContentData).GetMethod("GetPackData", BindingFlags.NonPublic | BindingFlags.Static);
+
+                object result = getPackData.Invoke(null, new object[] { tempDir, "MoM", false });
+
+                Assert.IsNull(result);
+            }
+            finally
+            {
+                ValkyrieDebug.enabled = true;
+                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+            }
+        }
+
+        [Test]
+        public void GetPackData_LanguageDataMissingSpace_SkipsInvalidEntryAndLoadsPack()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "valkyrie_test_" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            ValkyrieDebug.enabled = false;
+            try
+            {
+                string ini = "[ContentPack]\nname=Test Pack\nid=TEST\n\n[LanguageData]\ninvalid_no_space\nval valid.txt\n";
+                File.WriteAllText(Path.Combine(tempDir, ValkyrieConstants.ContentPackIniFile), ini);
+                MethodInfo getPackData = typeof(ContentData).GetMethod("GetPackData", BindingFlags.NonPublic | BindingFlags.Static);
+
+                ContentPack pack = (ContentPack)getPackData.Invoke(null, new object[] { tempDir, "MoM", false });
+
+                Assert.IsNotNull(pack);
+                Assert.AreEqual("Test Pack", pack.name);
+                Assert.IsTrue(pack.localizationFiles.ContainsKey("val"));
+                Assert.AreEqual(1, pack.localizationFiles["val"].Count);
+            }
+            finally
+            {
+                ValkyrieDebug.enabled = true;
+                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+            }
         }
     }
 }

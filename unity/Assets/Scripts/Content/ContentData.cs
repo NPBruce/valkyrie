@@ -221,7 +221,14 @@ public class ContentData
     {
         foreach (string p in contentFiles)
         {
-            AddPackByGameType(checkGameType, packIsContainer, p);
+            try
+            {
+                AddPackByGameType(checkGameType, packIsContainer, p);
+            }
+            catch (Exception ex)
+            {
+                ValkyrieDebug.Log("Warning: Failed to load content pack '" + p + "': " + ex.Message);
+            }
         }
     }
 
@@ -311,6 +318,11 @@ public class ContentData
     {
         // Get all data from the file
         IniData d = IniRead.ReadFromIni(path + Path.DirectorySeparatorChar + ValkyrieConstants.ContentPackIniFile);
+        if (d == null)
+        {
+            ValkyrieDebug.Log("Warning: Could not read content_pack.ini in " + path + ", skipping pack.");
+            return null;
+        }
 
         // Some packs have a type
         string type = d.Get("ContentPack", "type");
@@ -337,31 +349,34 @@ public class ContentData
     {
         ContentPack pack = new ContentPack();
         pack.type = type;
-        // Todo: better error handling
         if (d == null)
         {
-            ValkyrieDebug.Log("Failed to get any data out of " + path + Path.DirectorySeparatorChar + "content_pack.ini!");
-            Application.Quit();
+            ValkyrieDebug.Log("Warning: Failed to get any data out of " + path + Path.DirectorySeparatorChar + "content_pack.ini, skipping pack.");
+            return null;
         }
 
         pack.name = d.Get("ContentPack", "name");
-        if (pack.name.Equals(""))
+        if (string.IsNullOrEmpty(pack.name))
         {
-            ValkyrieDebug.Log("Failed to get name data out of " + path + Path.DirectorySeparatorChar + "content_pack.ini!");
-            Application.Quit();
+            ValkyrieDebug.Log("Warning: Failed to get name data out of " + path + Path.DirectorySeparatorChar + "content_pack.ini, skipping pack.");
+            return null;
         }
 
         // id can be empty/missing
         pack.id = d.Get("ContentPack", "id");
 
         // If this is invalid we will just handle it later, not fatal
-        if (d.Get("ContentPack", "image").IndexOf("{import}") == 0)
+        string imageString = d.Get("ContentPack", "image");
+        if (!string.IsNullOrEmpty(imageString))
         {
-            pack.image = ImportPath() + d.Get("ContentPack", "image").Substring(8);
-        }
-        else
-        {
-            pack.image = path + Path.DirectorySeparatorChar + d.Get("ContentPack", "image");
+            if (imageString.IndexOf("{import}") == 0)
+            {
+                pack.image = ImportPath() + imageString.Substring(8);
+            }
+            else
+            {
+                pack.image = path + Path.DirectorySeparatorChar + imageString;
+            }
         }
 
         // Black description isn't fatal
@@ -406,6 +421,11 @@ public class ContentData
             foreach (string s in d.Get("LanguageData").Keys)
             {
                 int firstSpace = s.IndexOf(' ');
+                if (firstSpace <= 0 || firstSpace >= s.Length - 1)
+                {
+                    ValkyrieDebug.Log("Warning: Invalid LanguageData entry '" + s + "' in " + path + ", skipping.");
+                    continue;
+                }
                 string id = s.Substring(0, firstSpace);
                 string file = s.Substring(firstSpace + 1);
                 if (!dictFiles.ContainsKey(id))

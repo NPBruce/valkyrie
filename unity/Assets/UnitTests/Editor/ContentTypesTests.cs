@@ -1793,6 +1793,20 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("TileSide", TileSideData.type);
         }
 
+        [Test]
+        public void TokenData_WithWidthWithoutHeight_ParsesWidthCorrectly()
+        {
+            var content = new Dictionary<string, string>
+            {
+                { "width", "64" }
+            };
+
+            var data = new TokenData("TokenTest", content, TestPath);
+
+            Assert.AreEqual(64, data.width);
+            Assert.AreEqual(0, data.height);
+        }
+
         #endregion
     }
 }

@@ -1309,6 +1309,24 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("English value", result);
         }
 
+        [Test]
+        public void AddData_EmptyOrBlankLines_DoesNotThrow()
+        {
+            var dict = new DictionaryI18n(new string[] { ".,English" }, "English");
+
+            Assert.DoesNotThrow(() => dict.AddData(new string[0]));
+            Assert.DoesNotThrow(() => dict.AddData(new string[] { "", "   ", ".,English", "", "KEY,Value" }));
+            Assert.AreEqual("Value", dict.GetValue("KEY"));
+        }
+
+        [Test]
+        public void AddData_InvalidHeaderWithoutComma_DoesNotThrow()
+        {
+            var dict = new DictionaryI18n(new string[] { ".,English" }, "English");
+
+            Assert.DoesNotThrow(() => dict.AddData(new string[] { "InvalidHeaderNoComma", "KEY,Value" }));
+        }
+
         #endregion
     }
 }
