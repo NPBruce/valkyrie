@@ -2875,6 +2875,60 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void Puzzle_InvalidPuzzleLevel_DefaultsTo4()
+        {
+            var zeroData = new Dictionary<string, string> { { "puzzlelevel", "0" } };
+            var negData = new Dictionary<string, string> { { "puzzlelevel", "-3" } };
+            var badData = new Dictionary<string, string> { { "puzzlelevel", "abc" } };
+
+            Assert.AreEqual(4, new QuestData.Puzzle("P1", zeroData, "test.ini").puzzleLevel);
+            Assert.AreEqual(4, new QuestData.Puzzle("P2", negData, "test.ini").puzzleLevel);
+            Assert.AreEqual(4, new QuestData.Puzzle("P3", badData, "test.ini").puzzleLevel);
+        }
+
+        [Test]
+        public void Puzzle_TowerPuzzleLevelOver255_ClampsTo255()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "class", "tower" },
+                { "puzzlelevel", "999" }
+            };
+            var puzzle = new QuestData.Puzzle("P1", data, "test.ini");
+            Assert.AreEqual(255, puzzle.puzzleLevel);
+        }
+
+        [Test]
+        public void Puzzle_InvalidSolutionFormat_ClearsSolution()
+        {
+            var wrongLen = new Dictionary<string, string>
+            {
+                { "puzzlelevel", "4" },
+                { "puzzlesolution", "1 2" }
+            };
+            var nonInt = new Dictionary<string, string>
+            {
+                { "puzzlelevel", "4" },
+                { "puzzlesolution", "1 a 3 4" }
+            };
+
+            Assert.AreEqual("", new QuestData.Puzzle("P1", wrongLen, "test.ini").puzzleSolution);
+            Assert.AreEqual("", new QuestData.Puzzle("P2", nonInt, "test.ini").puzzleSolution);
+        }
+
+        [Test]
+        public void Puzzle_ValidSolutionFormat_PreservesSolution()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "puzzlelevel", "4" },
+                { "puzzlesolution", "1 2 3 4" }
+            };
+            var puzzle = new QuestData.Puzzle("P1", data, "test.ini");
+            Assert.AreEqual("1 2 3 4", puzzle.puzzleSolution);
+        }
+
         #endregion
     }
 }

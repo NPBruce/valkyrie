@@ -14,7 +14,22 @@ public class PuzzleTower : Puzzle
     /// <param name="depth">Minimum moves to solve puzzle</param>
     public PuzzleTower(int depth)
     {
+        if (depth < 0)
+        {
+            ValkyrieDebug.Log("Warning: Invalid tower puzzle depth " + depth + ", clamping to 0");
+            depth = 0;
+        }
+        else if (depth > 255)
+        {
+            ValkyrieDebug.Log("Warning: Tower puzzle depth " + depth + " exceeds 255, clamping to 255");
+            depth = 255;
+        }
+
         List<List<List<int>>> options = BuildPuzzles(depth);
+        if (options.Count == 0)
+        {
+            options = BuildPuzzles(0);
+        }
         List<List<int>> p = options[Random.Range(0, options.Count)];
 
         // Randomise tower order

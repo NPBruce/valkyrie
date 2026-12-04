@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Assets.Scripts.Content;
 using UnityEngine;
+using ValkyrieTools;
 
 // This round controller extends the standard controller for MoM specific round order
 public class RoundControllerMoM : RoundController
@@ -78,11 +79,24 @@ public class RoundControllerMoM : RoundController
             {
                 QuestMonster qm = game.CurrentQuest.monsters[i].monsterData as QuestMonster;
                 if (qm != null && qm.activations != null && qm.activations.Length == 1 &&
-                    qm.activations[0].IndexOf("Event") == 0
-                    && game.CurrentQuest.eManager.events[qm.activations[0]].Disabled())
+                    qm.activations[0].IndexOf("Event") == 0)
                 {
-                    // monster cannot be activated, mark as activated
-                    game.CurrentQuest.monsters[i].activated = true;
+                    if (!game.CurrentQuest.eManager.events.ContainsKey(qm.activations[0]))
+                    {
+                        ValkyrieDebug.Log("Warning: Missing activation event: " + qm.activations[0] + " for monster: " + qm.sectionName);
+                        game.CurrentQuest.log.Add(new Quest.LogEntry(
+                            "Warning: Missing activation event: " + qm.activations[0] + " for monster: " + qm.sectionName, true));
+                        game.CurrentQuest.monsters[i].activated = true;
+                    }
+                    else if (game.CurrentQuest.eManager.events[qm.activations[0]].Disabled())
+                    {
+                        // monster cannot be activated, mark as activated
+                        game.CurrentQuest.monsters[i].activated = true;
+                    }
+                    else
+                    {
+                        notActivated.Add(i);
+                    }
                 }
                 else
                 {
