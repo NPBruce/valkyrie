@@ -3100,6 +3100,27 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual(0f, overriddenVars.GetValue("$jungleMythos"));
         }
 
+        [Test]
+        public void CountAndFindMatchingItems_DetectsZeroMatchAndFallsBack()
+        {
+            var crowbar = (ItemData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(ItemData));
+            crowbar.traits = new string[] { "equipment", "common" };
+            var allItems = new Dictionary<string, ItemData>
+            {
+                { "ItemCommonCrowbar", crowbar }
+            };
+
+            var impossible = new QuestData.QItem("QItemCrowbar", new Dictionary<string, string>
+            {
+                { "traits", "weapon equipment common" }
+            }, "test.ini");
+
+            Assert.AreEqual(0, Quest.CountMatchingItems(impossible, allItems));
+            List<string> fallback = Quest.FindMatchingItemKeys(impossible, allItems, new List<string>(), 0, false);
+            Assert.AreEqual(1, fallback.Count);
+            Assert.AreEqual("ItemCommonCrowbar", fallback[0]);
+        }
+
         #endregion
     }
 }

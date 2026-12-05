@@ -380,62 +380,23 @@ public class Quest
             // we don't want duplicate in the shop
             exclude.AddRange(itemSelect.Values.ToList());
 
-            // Start a list of matches
-            List<string> list = new List<string>();
-            foreach (KeyValuePair<string, ItemData> kv in game.cd.GetAll<ItemData>())
-            {
-                bool next = false;
-
-                foreach (string t in qItem.traits)
-                {
-                    // Does the item have this trait?
-                    if (!kv.Value.ContainsTrait(t))
-                    {
-                        // Trait missing, exclude monster
-                        next = true;
-                    }
-                }
-
-                if (next) continue;
-
-                foreach (string t in exclude)
-                {
-                    if (t.Equals(kv.Key))
-                        next = true;
-                }
-
-                if (next) continue;
-
-
-                if (kv.Value.minFame > 0)
-                {
-                    if (kv.Value.minFame > fame) continue;
-                    if (kv.Value.maxFame < fame) continue;
-                }
-
-                // Must have one of these traits
-                bool oneFound = (qItem.traitpool.Length == 0);
-                foreach (string t in qItem.traitpool)
-                {
-                    // Does the item have this trait?
-                    if (kv.Value.ContainsTrait(t))
-                    {
-                        oneFound = true;
-                    }
-                }
-
-                // item has all traits
-                if (oneFound)
-                {
-                    list.Add(kv.Key);
-                }
-            }
+            IEnumerable<KeyValuePair<string, ItemData>> allItems = game.cd.GetAll<ItemData>();
+            List<string> list = FindMatchingItemKeys(qItem, allItems, exclude, fame, true);
 
             if (list.Count == 0)
             {
                 game.CurrentQuest.log.Add(new LogEntry("Warning: Unable to find an item for QItem: " + qItem.sectionName,
                     true));
-                return false;
+                // Fall back to matching any single requested trait so {c:QItem} does not render raw IDs
+                list = FindMatchingItemKeys(qItem, allItems, exclude, fame, false);
+                if (list.Count == 0)
+                {
+                    list = FindMatchingItemKeys(qItem, allItems, new List<string>(), fame, false);
+                }
+                if (list.Count == 0)
+                {
+                    return false;
+                }
             }
 
             // Pick item at random from candidates
@@ -444,6 +405,80 @@ public class Quest
         }
 
         return false;
+    }
+
+    /// <summary>Returns the count of items matching the QItem's traits and traitpool.</summary>
+    public static int CountMatchingItems(QuestData.QItem qItem, IEnumerable<KeyValuePair<string, ItemData>> allItems)
+    {
+        return FindMatchingItemKeys(qItem, allItems, new List<string>(), 0, true).Count;
+    }
+
+    /// <summary>Finds item keys matching the QItem's traits/traitpool (strict or single-trait fallback).</summary>
+    public static List<string> FindMatchingItemKeys(
+        QuestData.QItem qItem,
+        IEnumerable<KeyValuePair<string, ItemData>> allItems,
+        ICollection<string> exclude,
+        int fame,
+        bool requireAllTraits)
+    {
+        List<string> list = new List<string>();
+        foreach (KeyValuePair<string, ItemData> kv in allItems)
+        {
+            if (exclude.Contains(kv.Key)) continue;
+
+            if (fame > 0 && kv.Value.minFame > 0)
+            {
+                if (kv.Value.minFame > fame || kv.Value.maxFame < fame) continue;
+            }
+
+            if (requireAllTraits)
+            {
+                bool missingTrait = false;
+                foreach (string t in qItem.traits)
+                {
+                    if (!kv.Value.ContainsTrait(t))
+                    {
+                        missingTrait = true;
+                        break;
+                    }
+                }
+                if (missingTrait) continue;
+
+                bool oneFound = (qItem.traitpool.Length == 0);
+                foreach (string t in qItem.traitpool)
+                {
+                    if (kv.Value.ContainsTrait(t))
+                    {
+                        oneFound = true;
+                        break;
+                    }
+                }
+                if (oneFound)
+                {
+                    list.Add(kv.Key);
+                }
+            }
+            else
+            {
+                bool anyMatch = false;
+                foreach (string t in qItem.traits)
+                {
+                    if (kv.Value.ContainsTrait(t)) { anyMatch = true; break; }
+                }
+                if (!anyMatch)
+                {
+                    foreach (string t in qItem.traitpool)
+                    {
+                        if (kv.Value.ContainsTrait(t)) { anyMatch = true; break; }
+                    }
+                }
+                if (anyMatch)
+                {
+                    list.Add(kv.Key);
+                }
+            }
+        }
+        return list;
     }
 
     public bool RuntimeMonsterSelection(string spawn_name)
