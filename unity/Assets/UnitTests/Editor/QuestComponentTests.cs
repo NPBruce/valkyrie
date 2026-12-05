@@ -3177,6 +3177,7 @@ namespace Valkyrie.UnitTests
 
             List<string> warnings = QuestValidator.Validate(qd, true, null, dict);
             Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("never removed")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("not on a 3.5-unit tile seam")));
             Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("outside placed tiles")));
             Assert.IsTrue(warnings.Exists(w => w.Contains("TileHall") && w.Contains("no vartests guard")));
             Assert.IsTrue(warnings.Exists(w => w.Contains("EventA") && w.Contains("2 QItems")));
