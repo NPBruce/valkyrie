@@ -146,6 +146,23 @@ public class EditorComponentItem : EditorComponent
             traitOffset++;
         }
         if (offset < traitOffset) offset = traitOffset;
+
+        if ((itemComponent.traits.Length + itemComponent.traitpool.Length) > 0 && game.cd != null)
+        {
+            int matchCount = Quest.CountMatchingItems(itemComponent, game.cd.GetAll<ItemData>());
+            ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+            ui.SetLocation(0, offset, 19, 1);
+            if (matchCount == 0)
+            {
+                ui.SetText("Warning: 0 matching items for selected traits", Color.red);
+            }
+            else
+            {
+                ui.SetText("Matching items: " + matchCount, Color.gray);
+            }
+            offset++;
+        }
+
         offset++;
 
         offset = AddInspect(offset);
