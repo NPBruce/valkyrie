@@ -107,7 +107,7 @@ public class Audio : MonoBehaviour
         foreach (string s in fileNames)
         {
             string fileName = s;
-            using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, AudioType.UNKNOWN))
+            using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, GetAudioType(fileName)))
             {
                 yield return uwr.SendWebRequest();
 #if UNITY_2020_2_OR_NEWER
@@ -131,9 +131,17 @@ public class Audio : MonoBehaviour
         if (audioSource.isPlaying) fadeOut = true;
     }
 
+    private static AudioType GetAudioType(string fileName)
+    {
+        if (fileName.EndsWith(".ogg", System.StringComparison.OrdinalIgnoreCase)) return AudioType.OGGVORBIS;
+        if (fileName.EndsWith(".wav", System.StringComparison.OrdinalIgnoreCase)) return AudioType.WAV;
+        if (fileName.EndsWith(".mp3", System.StringComparison.OrdinalIgnoreCase)) return AudioType.MPEG;
+        return AudioType.UNKNOWN;
+    }
+
     public IEnumerator PlayEffect(string fileName)
     {
-        using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, AudioType.UNKNOWN))
+        using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, GetAudioType(fileName)))
         {
             yield return uwr.SendWebRequest();
 #if UNITY_2020_2_OR_NEWER
@@ -146,7 +154,15 @@ public class Audio : MonoBehaviour
             }
             else
             {
-                audioSourceEffect.PlayOneShot(UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(uwr), effectVolume);
+                AudioClip clip = UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(uwr);
+                if (clip != null)
+                {
+                    audioSourceEffect.PlayOneShot(clip, effectVolume);
+                    if (clip.length > 0f)
+                    {
+                        yield return new WaitForSeconds(clip.length);
+                    }
+                }
             }
         }
     }
