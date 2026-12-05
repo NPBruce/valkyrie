@@ -23,6 +23,7 @@ public static class QuestValidator
         }
 
         CheckExploreTokens(qd, warnings);
+        CheckExploreSeamAndTwoWay(qd, warnings);
         CheckDuplicateTileAdds(qd, warnings);
         CheckMultiQItemEvents(qd, isMoM, warnings);
         CheckQItemMatches(qd, allItems, warnings);
@@ -65,6 +66,64 @@ public static class QuestValidator
             if (!removedComponents.Contains(token.sectionName))
             {
                 warnings.Add(token.sectionName + ": Explore/Sight token is never removed by any event (may retrigger).");
+            }
+        }
+    }
+
+    private static float DistanceToGrid(float value, float step)
+    {
+        float rem = Mathf.Abs(value % step);
+        return Mathf.Min(rem, step - rem);
+    }
+
+    private static void CheckExploreSeamAndTwoWay(QuestData qd, List<string> warnings)
+    {
+        Dictionary<string, List<QuestData.Event>> tileAdders = new Dictionary<string, List<QuestData.Event>>();
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Event ev = qc as QuestData.Event;
+            if (ev == null || qc is QuestData.Token) continue;
+            foreach (string added in ev.addComponents)
+            {
+                if (!qd.components.TryGetValue(added, out QuestData.QuestComponent t) || !(t is QuestData.Tile)) continue;
+                if (!tileAdders.TryGetValue(added, out List<QuestData.Event> list))
+                {
+                    list = new List<QuestData.Event>();
+                    tileAdders[added] = list;
+                }
+                list.Add(ev);
+            }
+        }
+
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Token token = qc as QuestData.Token;
+            if (token == null || !IsExploreToken(token) || !token.locationSpecified) continue;
+
+            // Explore/door markers should sit on a 3.5-unit tile grid seam (x or y)
+            if (DistanceToGrid(token.location.x, 3.5f) > 0.25f && DistanceToGrid(token.location.y, 3.5f) > 0.25f)
+            {
+                warnings.Add(token.sectionName + ": Explore/door marker at (" + token.location.x + ", " + token.location.y + ") is not on a 3.5-unit tile seam.");
+            }
+
+            if (token.buttons == null || token.buttons.Count == 0 || token.buttons[0].EventNames == null || token.buttons[0].EventNames.Count == 0) continue;
+            string targetEventName = token.buttons[0].EventNames[0];
+            if (!qd.components.TryGetValue(targetEventName, out QuestData.QuestComponent evQc)) continue;
+            QuestData.Event targetEv = evQc as QuestData.Event;
+            if (targetEv == null) continue;
+
+            foreach (string added in targetEv.addComponents)
+            {
+                if (!tileAdders.TryGetValue(added, out List<QuestData.Event> otherAdders) || otherAdders.Count < 2) continue;
+                foreach (QuestData.Event otherEv in otherAdders)
+                {
+                    if (otherEv == targetEv) continue;
+                    bool hasVarGuard = otherEv.tests != null && otherEv.tests.VarTestsComponents.Count > 0;
+                    if (Array.IndexOf(otherEv.removeComponents, token.sectionName) < 0 && !hasVarGuard)
+                    {
+                        warnings.Add(token.sectionName + ": Links to " + added + " which is also added by " + otherEv.sectionName + " without removing " + token.sectionName + " or guarding with vartests.");
+                    }
+                }
             }
         }
     }
