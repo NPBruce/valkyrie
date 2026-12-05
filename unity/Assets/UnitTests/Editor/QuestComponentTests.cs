@@ -2875,6 +2875,19 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void CalculateAvailableXP_IncludesPartyAndPerHeroXP()
+        {
+            var vars = new VarManager();
+            vars.vars["$%xp"] = 2f;
+            vars.vars["$xpHero1"] = 3f;
+            vars.vars["$%xpHero2"] = 5f;
+
+            Assert.AreEqual(6, Quest.Hero.CalculateAvailableXP(1, 1, vars, null, null));
+            Assert.AreEqual(7, Quest.Hero.CalculateAvailableXP(0, 2, vars, null, null));
+            Assert.AreEqual(2, Quest.Hero.CalculateAvailableXP(0, 3, vars, null, null));
+        }
+
         #endregion
     }
 }
