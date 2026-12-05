@@ -967,7 +967,11 @@ public class EditorComponentEvent : EditorComponent
             QuestData.Door door = new QuestData.Door(target);
             Game.Get().CurrentQuest.qd.components.Add(target, door);
 
+#if UNITY_2022_2_OR_NEWER
             CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
+            CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
             door.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             door.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -984,7 +988,11 @@ public class EditorComponentEvent : EditorComponent
             QuestData.Tile tile = new QuestData.Tile(target);
             Game.Get().CurrentQuest.qd.components.Add(target, tile);
 
+#if UNITY_2022_2_OR_NEWER
             CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
+            CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
             tile.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             tile.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -1001,7 +1009,11 @@ public class EditorComponentEvent : EditorComponent
             QuestData.Token token = new QuestData.Token(target);
             Game.Get().CurrentQuest.qd.components.Add(target, token);
 
+#if UNITY_2022_2_OR_NEWER
             CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
+            CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
             token.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             token.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 

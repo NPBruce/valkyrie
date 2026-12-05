@@ -349,7 +349,11 @@ public class QuestEditorData {
         QuestData.Tile tile = new QuestData.Tile("Tile" + index);
         game.CurrentQuest.qd.components.Add("Tile" + index, tile);
 
+#if UNITY_2022_2_OR_NEWER
         CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
+        CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
         tile.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
         tile.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -369,7 +373,11 @@ public class QuestEditorData {
         QuestData.Door door = new QuestData.Door("Door" + index);
         game.CurrentQuest.qd.components.Add("Door" + index, door);
 
+#if UNITY_2022_2_OR_NEWER
         CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
+        CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
         door.location.x = game.gameType.SelectionRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.SelectionRound());
         door.location.y = game.gameType.SelectionRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.SelectionRound());
 
@@ -389,7 +397,11 @@ public class QuestEditorData {
         QuestData.Token token = new QuestData.Token("Token" + index);
         game.CurrentQuest.qd.components.Add("Token" + index, token);
 
+#if UNITY_2022_2_OR_NEWER
         CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
+        CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
         token.location.x = game.gameType.SelectionRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.SelectionRound());
         token.location.y = game.gameType.SelectionRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.SelectionRound());
 

@@ -89,13 +89,21 @@ class DataDownloader : MonoBehaviour
         UnityWebRequest www_get = UnityWebRequest.Get(uri);
         yield return www_get.SendWebRequest();
 
+#if UNITY_2020_2_OR_NEWER
         if (www_get.result == UnityWebRequest.Result.ConnectionError)
+#else
+        if (www_get.isNetworkError)
+#endif
         {
             // Most probably a connection error
             Debug.Log("Error downloading data : most probably a connectivity issue (please check your internet connection)");
             callback_action("ERROR NETWORK", true, uri);
         }
+#if UNITY_2020_2_OR_NEWER
         else if (www_get.result == UnityWebRequest.Result.ProtocolError)
+#else
+        else if (www_get.isHttpError)
+#endif
         {
             // Most probably a connection error
             Debug.Log("Error downloading data : HTTP error " + www_get.responseCode + " most probably a connection error (server error)");
@@ -127,13 +135,21 @@ class DataDownloaderImage : MonoBehaviour
         UnityWebRequest www_get = UnityWebRequestTexture.GetTexture(uri);
         yield return www_get.SendWebRequest();
 
+#if UNITY_2020_2_OR_NEWER
         if (www_get.result == UnityWebRequest.Result.ConnectionError)
+#else
+        if (www_get.isNetworkError)
+#endif
         {
             // Most probably a connection error
             Debug.Log("Error downloading data : most probably a connectivity issue (please check your internet connection)");
             callback_action_img(null, true, uri);
         }
+#if UNITY_2020_2_OR_NEWER
         else if (www_get.result == UnityWebRequest.Result.ProtocolError)
+#else
+        else if (www_get.isHttpError)
+#endif
         {
             // Most probably a connection error
             Debug.Log("Error downloading data : HTTP error " + www_get.responseCode + " most probably a connection error (server error)");
@@ -169,13 +185,21 @@ class DataUploader : MonoBehaviour
 
         yield return www_post.SendWebRequest();
 
+#if UNITY_2020_2_OR_NEWER
         if (www_post.result == UnityWebRequest.Result.ConnectionError)
+#else
+        if (www_post.isNetworkError)
+#endif
         {
             // Most probably a connection error
             callback_action("ERROR NETWORK", true);
             Debug.Log("Error uploading data : most probably a connectivity issue (please check your internet connection)");
         }
+#if UNITY_2020_2_OR_NEWER
         else if (www_post.result == UnityWebRequest.Result.ProtocolError)
+#else
+        else if (www_post.isHttpError)
+#endif
         {
             // Most probably a connection error
             callback_action(www_post.error + " " + www_post.responseCode, true);

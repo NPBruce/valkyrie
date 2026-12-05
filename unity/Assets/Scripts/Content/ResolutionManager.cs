@@ -18,8 +18,13 @@ namespace Assets.Scripts
                 .Select(g =>
                 {
                     // pick the highest refresh rate available for that resolution
+#if UNITY_2022_2_OR_NEWER
                     var best = g.OrderByDescending(x => x.refreshRateRatio.value).First();
                     return new Resolution { width = best.width, height = best.height, refreshRateRatio = best.refreshRateRatio };
+#else
+                    var best = g.OrderByDescending(x => x.refreshRate).First();
+                    return new Resolution { width = best.width, height = best.height, refreshRate = best.refreshRate };
+#endif
                 })
                 .OrderBy(r => r.width)
                 .ThenBy(r => r.height)
@@ -34,7 +39,11 @@ namespace Assets.Scripts
             {
                 width = Screen.width,
                 height = Screen.height,
+#if UNITY_2022_2_OR_NEWER
                 refreshRateRatio = Screen.currentResolution.refreshRateRatio
+#else
+                refreshRate = Screen.currentResolution.refreshRate
+#endif
             };
         }
 

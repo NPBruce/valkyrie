@@ -706,7 +706,11 @@ public class ContentData
                     var op = uwr.SendWebRequest();
                     while (!op.isDone) { }
 
+#if UNITY_2020_2_OR_NEWER
                     if (uwr.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
+#else
+                    if (uwr.isNetworkError || uwr.isHttpError)
+#endif
                     {
                         throw new Exception(uwr.error);
                     }
@@ -788,7 +792,11 @@ public class ContentData
                     var op = uwr.SendWebRequest();
                     while (!op.isDone) { }
 
+#if UNITY_2020_2_OR_NEWER
                     if (uwr.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
+#else
+                    if (uwr.isNetworkError || uwr.isHttpError)
+#endif
                     {
                         throw new Exception(uwr.error);
                     }
