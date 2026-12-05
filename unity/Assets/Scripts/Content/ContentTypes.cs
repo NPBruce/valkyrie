@@ -29,6 +29,7 @@ public class TileSideData : GenericData
     public float pxPerSquare;
     public float aspect = 0;
     public string reverse = "";
+    public string[] doors = new string[0];
     public new static string type = "TileSide";
 
     public TileSideData(string name, Dictionary<string, string> content, string path, List<string> sets = null) : base(name, content, path, type, sets)
@@ -72,6 +73,35 @@ public class TileSideData : GenericData
         {
             reverse = content["reverse"];
         }
+
+        // Optional doorway edge declarations (e.g. "N S E:1.75")
+        if (content.ContainsKey("doors"))
+        {
+            doors = content["doors"].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+        }
+    }
+
+    /// <summary>Returns true if this TileSide declares a doorway on the given world-space edge (N/E/S/W) after rotation.</summary>
+    public bool HasDoorOnEdge(string worldEdge, int rotation = 0)
+    {
+        if (doors == null || doors.Length == 0 || string.IsNullOrEmpty(worldEdge))
+        {
+            return false;
+        }
+        int steps = (((rotation % 360) + 360) % 360) / 90;
+        string[] order = { "N", "W", "S", "E" };
+        foreach (string entry in doors)
+        {
+            string localEdge = entry.Split(':')[0].ToUpperInvariant();
+            int idx = System.Array.IndexOf(order, localEdge);
+            if (idx < 0) continue;
+            string rotated = order[(idx + steps) % 4];
+            if (rotated == worldEdge.ToUpperInvariant())
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }
 
