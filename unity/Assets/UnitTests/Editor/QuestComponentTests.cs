@@ -3121,6 +3121,68 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("ItemCommonCrowbar", fallback[0]);
         }
 
+        [Test]
+        public void DictionaryI18n_FindMalformedQuoteLines_DetectsBackslashQuotes()
+        {
+            string[] lines = new string[]
+            {
+                ".,English",
+                "Key1,\"Valid \"\"CSV\"\" quotes\"",
+                "Key2,\"Broken \\\"escaped\\\" quotes\""
+            };
+
+            List<int> bad = Assets.Scripts.Content.DictionaryI18n.FindMalformedQuoteLines(lines);
+            Assert.AreEqual(1, bad.Count);
+            Assert.AreEqual(3, bad[0]);
+        }
+
+        [Test]
+        public void QuestValidator_FlagsExploreRetriggerDuplicateTileMultiQItemBareQItemAndOffTile()
+        {
+            var qd = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qd.components = new Dictionary<string, QuestData.QuestComponent>();
+
+            var tile = new QuestData.Tile("TileHall", new Dictionary<string, string>
+            {
+                { "xposition", "0" },
+                { "yposition", "0" },
+                { "side", "TileSideHall" }
+            }, "test.ini");
+            qd.components.Add("TileHall", tile);
+
+            var explore = new QuestData.Token("TokenExploreDoor", new Dictionary<string, string>
+            {
+                { "type", "TokenExplore" },
+                { "xposition", "-5" },
+                { "yposition", "5" }
+            }, null, "test.ini");
+            qd.components.Add("TokenExploreDoor", explore);
+
+            var ev1 = new QuestData.Event("EventA", new Dictionary<string, string>
+            {
+                { "add", "TileHall QItemA QItemB" }
+            }, "test.ini", 0);
+            var ev2 = new QuestData.Event("EventB", new Dictionary<string, string>
+            {
+                { "add", "TileHall" }
+            }, "test.ini", 0);
+            qd.components.Add("EventA", ev1);
+            qd.components.Add("EventB", ev2);
+
+            var dict = new Assets.Scripts.Content.DictionaryI18n(new string[]
+            {
+                ".,English",
+                "EventA.text,Take QItemCrowbar."
+            });
+
+            List<string> warnings = QuestValidator.Validate(qd, true, null, dict);
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("never removed")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("outside placed tiles")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileHall") && w.Contains("no vartests guard")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("EventA") && w.Contains("2 QItems")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("QItemCrowbar")));
+        }
+
         #endregion
     }
 }
