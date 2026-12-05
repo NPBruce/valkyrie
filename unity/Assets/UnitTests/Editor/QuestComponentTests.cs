@@ -2875,6 +2875,24 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void TileSideData_ParsesDoorsAndRotatesEdges()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "name", "Test Tile" },
+                { "pps", "100" },
+                { "doors", "N E:1.75" }
+            };
+            var side = new TileSideData("TileSideTest", data, "test.ini");
+
+            Assert.IsTrue(side.HasDoorOnEdge("N", 0));
+            Assert.IsTrue(side.HasDoorOnEdge("E", 0));
+            Assert.IsFalse(side.HasDoorOnEdge("S", 0));
+            Assert.IsTrue(side.HasDoorOnEdge("W", 90));
+            Assert.IsTrue(side.HasDoorOnEdge("N", 90));
+        }
+
         #endregion
     }
 }
