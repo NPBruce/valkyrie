@@ -655,11 +655,7 @@ public class EditorComponentCustomMonster : EditorComponent
         string toAdd = key;
         if (key.Equals("{NEW:Activation}"))
         {
-            while (game.CurrentQuest.qd.components.ContainsKey("Activation" + i))
-            {
-                i++;
-            }
-            toAdd = "Activation" + i;
+            toAdd = QuestEditorData.NextComponentName("Activation", monsterComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Activation(toAdd));
         }
 
@@ -708,12 +704,7 @@ public class EditorComponentCustomMonster : EditorComponent
             string toAdd = key;
             if (toAdd.Equals("{NEW:Event}"))
             {
-                int i = 0;
-                while (game.CurrentQuest.qd.components.ContainsKey("Event" + i))
-                {
-                    i++;
-                }
-                toAdd = "Event" + i;
+                toAdd = QuestEditorData.NextComponentName("Event", monsterComponent.sectionName, game.CurrentQuest.qd.components);
                 Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Event(toAdd));
             }
             monsterComponent.activations = new string[1];
@@ -992,12 +983,7 @@ public class EditorComponentCustomMonster : EditorComponent
         string toAdd = evade;
         if (toAdd.Equals("{NEW:Event}"))
         {
-            int i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Event" + i))
-            {
-                i++;
-            }
-            toAdd = "Event" + i;
+            toAdd = QuestEditorData.NextComponentName("Event", monsterComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Event(toAdd));
         }
         monsterComponent.evadeEvent = toAdd;
@@ -1025,12 +1011,7 @@ public class EditorComponentCustomMonster : EditorComponent
         string toAdd = horror;
         if (toAdd.Equals("{NEW:Event}"))
         {
-            int i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Event" + i))
-            {
-                i++;
-            }
-            toAdd = "Event" + i;
+            toAdd = QuestEditorData.NextComponentName("Event", monsterComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Event(toAdd));
         }
         monsterComponent.horrorEvent = toAdd;

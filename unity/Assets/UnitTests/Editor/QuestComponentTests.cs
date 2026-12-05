@@ -2875,6 +2875,22 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void NextComponentName_DerivesFromParentAndIncrements()
+        {
+            var existing = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "Event_A_barbara0", null },
+                { "Event_A_barbara1", null },
+                { "Event0", null }
+            };
+
+            Assert.AreEqual("Event_A_barbara2", QuestEditorData.NextComponentName("Event", "Token_A_barbara", existing));
+            Assert.AreEqual("Event_A_barbara2", QuestEditorData.NextComponentName("Event", "_A_barbara3", existing));
+            Assert.AreEqual("Event1", QuestEditorData.NextComponentName("Event", "Event0", existing));
+            Assert.AreEqual("Spawn_A_barbara0", QuestEditorData.NextComponentName("Spawn", "Token_A_barbara", existing));
+        }
+
         #endregion
     }
 }

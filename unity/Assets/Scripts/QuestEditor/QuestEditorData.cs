@@ -585,4 +585,36 @@ public class QuestEditorData {
         if (count == 1) SelectComponent(last);
         if (count > 1) select.Draw();
     }
+
+    private static readonly string[] ComponentTypePrefixes =
+    {
+        "CustomMonster", "Activation", "MPlace", "Puzzle", "QItem",
+        "Event", "Token", "Spawn", "Door", "Tile", "UI"
+    };
+
+    public static string NextComponentName(string typePrefix, string parentName, IDictionary<string, QuestData.QuestComponent> existing)
+    {
+        string suffix = "";
+        if (!string.IsNullOrEmpty(parentName))
+        {
+            suffix = parentName;
+            foreach (string prefix in ComponentTypePrefixes)
+            {
+                if (suffix.StartsWith(prefix, System.StringComparison.Ordinal))
+                {
+                    suffix = suffix.Substring(prefix.Length);
+                    break;
+                }
+            }
+            suffix = suffix.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+        }
+
+        string baseName = typePrefix + suffix;
+        int i = 0;
+        while (existing != null && existing.ContainsKey(baseName + i))
+        {
+            i++;
+        }
+        return baseName + i;
+    }
 }
