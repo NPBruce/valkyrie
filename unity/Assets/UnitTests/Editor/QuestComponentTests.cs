@@ -2875,6 +2875,22 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void NextComponentName_DerivesFromParentAndIncrements()
+        {
+            var existing = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "Event_A_barbara0", null },
+                { "Event_A_barbara1", null },
+                { "Event0", null }
+            };
+
+            Assert.AreEqual("Event_A_barbara2", QuestEditorData.NextComponentName("Event", "Token_A_barbara", existing));
+            Assert.AreEqual("Event_A_barbara2", QuestEditorData.NextComponentName("Event", "_A_barbara3", existing));
+            Assert.AreEqual("Event1", QuestEditorData.NextComponentName("Event", "Event0", existing));
+            Assert.AreEqual("Spawn_A_barbara0", QuestEditorData.NextComponentName("Spawn", "Token_A_barbara", existing));
+        }
+
         #endregion
 
         #region Tile Pool Tests
@@ -3056,6 +3072,19 @@ namespace Valkyrie.UnitTests
 
             Assert.IsNotNull(selected);
             Assert.AreEqual("TileSideB", selected.sectionName);
+        }
+
+        [Test]
+        public void CalculateAvailableXP_IncludesPartyAndPerHeroXP()
+        {
+            var vars = new VarManager();
+            vars.vars["$%xp"] = 2f;
+            vars.vars["$xpHero1"] = 3f;
+            vars.vars["$%xpHero2"] = 5f;
+
+            Assert.AreEqual(6, Quest.Hero.CalculateAvailableXP(1, 1, vars, null, null));
+            Assert.AreEqual(7, Quest.Hero.CalculateAvailableXP(0, 2, vars, null, null));
+            Assert.AreEqual(2, Quest.Hero.CalculateAvailableXP(0, 3, vars, null, null));
         }
 
         #endregion

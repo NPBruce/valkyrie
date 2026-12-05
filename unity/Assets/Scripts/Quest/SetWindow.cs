@@ -8,6 +8,7 @@ public class SetWindow
     private StringKey SET_FIRE = new StringKey("val", "SET_FIRE");
     private StringKey CLEAR_FIRE = new StringKey("val", "CLEAR_FIRE");
     private StringKey INVESTIGATOR_ELIMINATED = new StringKey("val", "INVESTIGATOR_ELIMINATED");
+    private StringKey CLEAR_ELIMINATED = new StringKey("val", "CLEAR_ELIMINATED");
 
     // Construct and display
     public SetWindow()
@@ -39,9 +40,17 @@ public class SetWindow
         ui.SetLocation(UIScaler.GetHCenter(-8), 14, 16, 2);
         if (game.CurrentQuest.vars.GetValue("#eliminated") > 0)
         {
-            ui.SetText(INVESTIGATOR_ELIMINATED, Color.gray);
-            ui.SetButton(Uneliminate);
-            new UIElementBorder(ui, Color.gray);
+            if (IsEliminateLocked(game.CurrentQuest.vars))
+            {
+                ui.SetText(INVESTIGATOR_ELIMINATED, Color.gray);
+                new UIElementBorder(ui, Color.gray);
+            }
+            else
+            {
+                ui.SetText(CLEAR_ELIMINATED);
+                ui.SetButton(Uneliminate);
+                new UIElementBorder(ui);
+            }
         }
         else
         {
@@ -80,10 +89,15 @@ public class SetWindow
         new SetWindow();
     }
 
+    public static bool IsEliminateLocked(VarManager vars)
+    {
+        return vars != null && vars.GetValue("#eliminatedcomplete") > 0.1f;
+    }
+
     public void Uneliminate()
     {
         Game game = Game.Get();
-        if (game.CurrentQuest.vars.GetValue("#eliminatedcomplete") > 0.1f)
+        if (IsEliminateLocked(game.CurrentQuest.vars))
         {
             return;
         }

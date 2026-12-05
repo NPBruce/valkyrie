@@ -2525,16 +2525,29 @@ public class Quest
             }
         }
 
+        public static int CalculateAvailableXP(int baseXp, int heroId, VarManager vars, IEnumerable<string> skills, ContentData cd)
+        {
+            int aXP = baseXp;
+            if (vars != null)
+            {
+                aXP += Mathf.RoundToInt(vars.GetValue("$%xp"))
+                    + Mathf.RoundToInt(vars.GetValue("$xpHero" + heroId))
+                    + Mathf.RoundToInt(vars.GetValue("$%xpHero" + heroId));
+            }
+            if (skills != null && cd != null)
+            {
+                foreach (string s in skills)
+                {
+                    aXP -= cd.Get<SkillData>(s).xp;
+                }
+            }
+            return aXP;
+        }
+
         public int AvailableXP()
         {
             Game game = Game.Get();
-            int aXP = xp + Mathf.RoundToInt(game.CurrentQuest.vars.GetValue("$%xp"));
-            foreach (string s in skills)
-            {
-                aXP -= game.cd.Get<SkillData>(s).xp;
-            }
-
-            return aXP;
+            return CalculateAvailableXP(xp, id, game.CurrentQuest.vars, skills, game.cd);
         }
 
         // Save hero to string for saves/undo

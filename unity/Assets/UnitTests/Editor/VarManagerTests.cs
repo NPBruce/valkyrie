@@ -707,6 +707,17 @@ namespace Valkyrie.UnitTests
             return op;
         }
 
+        [Test]
+        public void SetWindow_IsEliminateLocked_ChecksEliminatedComplete()
+        {
+            var vars = new VarManager();
+            Assert.IsFalse(SetWindow.IsEliminateLocked(null));
+            Assert.IsFalse(SetWindow.IsEliminateLocked(vars));
+
+            vars.vars["#eliminatedcomplete"] = 1f;
+            Assert.IsTrue(SetWindow.IsEliminateLocked(vars));
+        }
+
         #endregion
     }
 }

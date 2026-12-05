@@ -387,12 +387,7 @@ public class EditorComponentItem : EditorComponent
         string toAdd = eventName;
         if (eventName.Equals("{NEW:Event}"))
         {
-            int i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Event" + i))
-            {
-                i++;
-            }
-            toAdd = "Event" + i;
+            toAdd = QuestEditorData.NextComponentName("Event", itemComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Event(toAdd));
         }
 
