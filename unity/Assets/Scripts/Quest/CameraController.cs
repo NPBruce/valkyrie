@@ -290,7 +290,7 @@ public class CameraController : MonoBehaviour {
     // Update minimum camera pan
     public static void SetCameraMin(Vector2 min)
     {
-        CameraController cc = GameObject.FindObjectOfType<CameraController>();
+        CameraController cc = Object.FindAnyObjectByType<CameraController>();
         cc.minPanX = Mathf.RoundToInt(min.x);
         cc.minPanY = Mathf.RoundToInt(min.y);
         cc.minLimit = true;
@@ -299,7 +299,7 @@ public class CameraController : MonoBehaviour {
     // Update maximum camera pan
     public static void SetCameraMax(Vector2 max)
     {
-        CameraController cc = GameObject.FindObjectOfType<CameraController>();
+        CameraController cc = Object.FindAnyObjectByType<CameraController>();
         cc.maxPanX = Mathf.RoundToInt(max.x);
         cc.maxPanY = Mathf.RoundToInt(max.y);
         cc.maxLimit = true;
@@ -313,7 +313,7 @@ public class CameraController : MonoBehaviour {
             return;
         }
 
-        CameraController cc = GameObject.FindObjectOfType<CameraController>();
+        CameraController cc = Object.FindAnyObjectByType<CameraController>();
         cc.targetSet = true;
 
         cc.camTarget = new Vector3(pos.x, pos.y, cc.gameObject.transform.position.z);

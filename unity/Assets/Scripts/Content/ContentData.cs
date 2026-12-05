@@ -706,7 +706,7 @@ public class ContentData
                     var op = uwr.SendWebRequest();
                     while (!op.isDone) { }
 
-                    if (uwr.isNetworkError || uwr.isHttpError)
+                    if (uwr.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
                     {
                         throw new Exception(uwr.error);
                     }
@@ -788,7 +788,7 @@ public class ContentData
                     var op = uwr.SendWebRequest();
                     while (!op.isDone) { }
 
-                    if (uwr.isNetworkError || uwr.isHttpError)
+                    if (uwr.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
                     {
                         throw new Exception(uwr.error);
                     }

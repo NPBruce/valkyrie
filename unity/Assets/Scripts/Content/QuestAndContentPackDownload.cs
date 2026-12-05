@@ -62,7 +62,7 @@ public class QuestAndContentPackDownload : MonoBehaviour
     public void Save(string key, bool isContentPack)
     {
         // in case of error during download, do nothing
-        if (download.isNetworkError || download.isHttpError || download.downloadedBytes <= 0)
+        if (download.result != UnityEngine.Networking.UnityWebRequest.Result.Success || download.downloadedBytes <= 0)
             return;
 
         // Write to disk
@@ -129,7 +129,7 @@ public class QuestAndContentPackDownload : MonoBehaviour
         download = UnityEngine.Networking.UnityWebRequest.Get(file);
         new LoadingScreen(download, new StringKey("val", "DOWNLOAD_PACKAGE").Translate());
         yield return download.SendWebRequest();
-        if (download.isNetworkError || download.isHttpError)
+        if (download.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
         {
             // fixme not fatal
             ValkyrieDebug.Log("Error while downloading :" + file);

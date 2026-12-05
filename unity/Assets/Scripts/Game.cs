@@ -145,7 +145,7 @@ public class Game : MonoBehaviour
     {
         if (game == null)
         {
-            game = FindObjectOfType<Game>();
+            game = FindAnyObjectByType<Game>();
         }
         
         return game;
@@ -184,13 +184,13 @@ public class Game : MonoBehaviour
         }
 
         // Find the common objects we use.  These are created by unity.
-        cc = FindObjectOfType<CameraController>();
+        cc = FindAnyObjectByType<CameraController>();
         uICanvas = GameObject.Find("UICanvas").GetComponent<Canvas>();
         boardCanvas = GameObject.Find("BoardCanvas").GetComponent<Canvas>();
         tokenCanvas = GameObject.Find("TokenCanvas").GetComponent<Canvas>();
-        tokenBoard = FindObjectOfType<TokenBoard>();
-        heroCanvas = FindObjectOfType<HeroCanvas>();
-        monsterCanvas = FindObjectOfType<MonsterCanvas>();
+        tokenBoard = FindAnyObjectByType<TokenBoard>();
+        heroCanvas = FindAnyObjectByType<HeroCanvas>();
+        monsterCanvas = FindAnyObjectByType<MonsterCanvas>();
 
         // Create some things
         uiScaler = new UIScaler(uICanvas);

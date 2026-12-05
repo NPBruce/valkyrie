@@ -110,7 +110,7 @@ public class Audio : MonoBehaviour
             using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, AudioType.UNKNOWN))
             {
                 yield return uwr.SendWebRequest();
-                if (!uwr.isNetworkError && !uwr.isHttpError)
+                if (uwr.result == UnityEngine.Networking.UnityWebRequest.Result.Success)
                 {
                     newMusic.Add(UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(uwr));
                 }
@@ -132,7 +132,7 @@ public class Audio : MonoBehaviour
         using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, AudioType.UNKNOWN))
         {
             yield return uwr.SendWebRequest();
-            if (uwr.isNetworkError || uwr.isHttpError)
+            if (uwr.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
             {
                 ValkyrieDebug.Log("Warning: Unable to load audio: " + fileName + " Error: " + uwr.error);
             }

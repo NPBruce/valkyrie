@@ -967,7 +967,7 @@ public class EditorComponentEvent : EditorComponent
             QuestData.Door door = new QuestData.Door(target);
             Game.Get().CurrentQuest.qd.components.Add(target, door);
 
-            CameraController cc = GameObject.FindObjectOfType<CameraController>();
+            CameraController cc = Object.FindAnyObjectByType<CameraController>();
             door.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             door.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -984,7 +984,7 @@ public class EditorComponentEvent : EditorComponent
             QuestData.Tile tile = new QuestData.Tile(target);
             Game.Get().CurrentQuest.qd.components.Add(target, tile);
 
-            CameraController cc = GameObject.FindObjectOfType<CameraController>();
+            CameraController cc = Object.FindAnyObjectByType<CameraController>();
             tile.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             tile.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -1001,7 +1001,7 @@ public class EditorComponentEvent : EditorComponent
             QuestData.Token token = new QuestData.Token(target);
             Game.Get().CurrentQuest.qd.components.Add(target, token);
 
-            CameraController cc = GameObject.FindObjectOfType<CameraController>();
+            CameraController cc = Object.FindAnyObjectByType<CameraController>();
             token.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             token.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
