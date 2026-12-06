@@ -308,23 +308,7 @@ public class EventManager
 
         if (e.qEvent is QuestData.Puzzle)
         {
-            QuestData.Puzzle p = e.qEvent as QuestData.Puzzle;
-            if (p.puzzleClass.Equals("slide"))
-            {
-                new PuzzleSlideWindow(e);
-            }
-            if (p.puzzleClass.Equals("code"))
-            {
-                new PuzzleCodeWindow(e);
-            }
-            if (p.puzzleClass.Equals("image"))
-            {
-                new PuzzleImageWindow(e);
-            }
-            if (p.puzzleClass.Equals("tower"))
-            {
-                new PuzzleTowerWindow(e);
-            }
+            OpenPuzzleWindow(e);
             return;
         }
 
@@ -391,22 +375,21 @@ public class EventManager
 
         if (e.qEvent is QuestData.Puzzle)
         {
-            QuestData.Puzzle p = e.qEvent as QuestData.Puzzle;
-            if (p.puzzleClass.Equals("slide"))
-            {
-                new PuzzleSlideWindow(e);
-            }
-            if (p.puzzleClass.Equals("code"))
-            {
-                new PuzzleCodeWindow(e);
-            }
-            if (p.puzzleClass.Equals("image"))
-            {
-                new PuzzleImageWindow(e);
-            }
+            OpenPuzzleWindow(e);
             return;
         }
         new DialogWindow(e);
+    }
+
+    private static void OpenPuzzleWindow(Event e)
+    {
+        QuestData.Puzzle p = e.qEvent as QuestData.Puzzle;
+        if (p.puzzleClass.Equals("slide")) new PuzzleSlideWindow(e);
+        else if (p.puzzleClass.Equals("code")) new PuzzleCodeWindow(e);
+        else if (p.puzzleClass.Equals("image")) new PuzzleImageWindow(e);
+        else if (p.puzzleClass.Equals("tower")) new PuzzleTowerWindow(e);
+        else if (p.puzzleClass.Equals("pipe")) new PuzzlePipeWindow(e);
+        else if (p.puzzleClass.Equals("rotate")) new PuzzleRotateWindow(e);
     }
 
     // Event ended
