@@ -943,6 +943,8 @@ public class QuestData
         public bool hasRelativeOffset = false;
         public UnityEngine.Vector2 relativeOffset = UnityEngine.Vector2.zero;
         public string flare = "";
+        public float duration = 0f;
+        public string[] cutsceneBeats = new string[0];
 
         public string text_key { get { return genKey("text"); } }
 
@@ -1101,6 +1103,14 @@ public class QuestData
             {
                 flare = data["flare"];
             }
+            if (data.ContainsKey("duration"))
+            {
+                float.TryParse(data["duration"], NumberStyles.Float, CultureInfo.InvariantCulture, out duration);
+            }
+            if (data.ContainsKey("cutscene"))
+            {
+                cutsceneBeats = data["cutscene"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
+            }
         }
 
         // Check all references when a component name is changed
@@ -1214,6 +1224,14 @@ public class QuestData
             if (!string.IsNullOrEmpty(flare))
             {
                 r += "flare=" + flare + nl;
+            }
+            if (duration > 0f)
+            {
+                r += "duration=" + duration.ToString(CultureInfo.InvariantCulture) + nl;
+            }
+            if (cutsceneBeats != null && cutsceneBeats.Length > 0)
+            {
+                r += "cutscene=" + string.Join(" ", cutsceneBeats) + nl;
             }
             if (quotaVar.Length > 0)
             {
