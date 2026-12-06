@@ -262,6 +262,48 @@ public class Quest
         }
 
         vars.SetValue("#round", 1);
+        ApplyScenarioVariant(qd.quest, vars, eManager);
+    }
+
+    /// <summary>Selects a scenario variant from quest.variants, sets $variant/$variant_&lt;name&gt;, and queues any matching Event.</summary>
+    public static string ApplyScenarioVariant(QuestData.Quest quest, VarManager varManager, EventManager eventManager = null, System.Random rng = null)
+    {
+        if (quest == null || quest.variants == null || quest.variants.Length == 0 || varManager == null)
+        {
+            return string.Empty;
+        }
+
+        int index = -1;
+        if (varManager.vars.TryGetValue("$variant", out float preset))
+        {
+            int pIdx = Mathf.RoundToInt(preset) - 1;
+            if (pIdx >= 0 && pIdx < quest.variants.Length) index = pIdx;
+        }
+        if (index < 0)
+        {
+            System.Random rand = rng ?? new System.Random();
+            index = rand.Next(quest.variants.Length);
+        }
+
+        string chosen = quest.variants[index];
+        varManager.vars["$variant"] = index + 1;
+        varManager.vars["$variant_" + chosen] = 1f;
+        if (eventManager != null && eventManager.events != null && eventManager.events.ContainsKey(chosen))
+        {
+            eventManager.QueueEvent(chosen);
+        }
+        return chosen;
+    }
+
+    /// <summary>Returns true if data contains any trait listed in excludedTraits.</summary>
+    public static bool HasExcludedTrait(GenericData data, string[] excludedTraits)
+    {
+        if (data == null || excludedTraits == null || excludedTraits.Length == 0) return false;
+        foreach (string t in excludedTraits)
+        {
+            if (data.ContainsTrait(t)) return true;
+        }
+        return false;
     }
 
     public void GenerateItemSelection()
@@ -370,6 +412,7 @@ public class Quest
             List<string> list = new List<string>();
             foreach (KeyValuePair<string, ItemData> kv in game.cd.GetAll<ItemData>())
             {
+                if (HasExcludedTrait(kv.Value, qItem.traitExclude)) continue;
                 bool next = false;
 
                 foreach (string t in qItem.traits)
@@ -533,6 +576,7 @@ public class Quest
             List<string> list = new List<string>();
             foreach (KeyValuePair<string, MonsterData> kv in game.cd.GetAll<MonsterData>())
             {
+                if (HasExcludedTrait(kv.Value, spawn.mTraitsExclude)) continue;
                 bool allFound = true;
                 foreach (string t in spawn.mTraitsRequired)
                 {
