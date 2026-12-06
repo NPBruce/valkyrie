@@ -157,12 +157,32 @@ namespace Assets.Scripts.Content
             }
         }
 
+        /// <summary>Returns 1-based line numbers containing backslash-escaped quotes (\") instead of CSV "".</summary>
+        public static List<int> FindMalformedQuoteLines(string[] languageData)
+        {
+            List<int> badLines = new List<int>();
+            if (languageData == null) return badLines;
+            for (int i = 0; i < languageData.Length; i++)
+            {
+                if (languageData[i] != null && languageData[i].Contains("\\\""))
+                {
+                    badLines.Add(i + 1);
+                }
+            }
+            return badLines;
+        }
+
         /// <summary>
         /// Add language data to dictionary
         /// </summary>
         /// <param name="languageData">Language data</param>
         public void AddData(string[] languageData)
         {
+            foreach (int lineNo in FindMalformedQuoteLines(languageData))
+            {
+                ValkyrieDebug.Log("Warning: Backslash-escaped quote (\\\") in localization line " + lineNo + "; use \"\" for CSV quotes.");
+            }
+
             List<string> rawDataToAdd = new List<string>();
 
             List<string> currentEntry = new List<string>();

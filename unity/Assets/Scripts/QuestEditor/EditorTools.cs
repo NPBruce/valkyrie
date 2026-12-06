@@ -31,12 +31,12 @@ public class EditorTools
 
         ui = new UIElement();
         ui.SetLocation((UIScaler.GetWidthUnits() - 18) / 2, 8, 18, 2);
-        ui.SetText(VALIDATE_SCENARIO, Color.grey);
+        ui.SetText(VALIDATE_SCENARIO);
         ui.SetFont(game.gameType.GetHeaderFont());
         ui.SetFontSize(UIScaler.GetMediumFont());
         ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
         ui.SetButton(Validate_Scenario);
-        new UIElementBorder(ui, Color.grey);
+        new UIElementBorder(ui);
 
         ui = new UIElement();
         ui.SetLocation((UIScaler.GetWidthUnits() - 18) / 2, 11, 18, 2);
@@ -80,7 +80,54 @@ public class EditorTools
     /// </summary>
     private static void Validate_Scenario()
     {
+        Destroyer.Dialog();
+        Game game = Game.Get();
+        DictionaryI18n questDict = null;
+        LocalizationRead.dicts.TryGetValue("qst", out questDict);
+        List<string> warnings = QuestValidator.Validate(
+            game.CurrentQuest.qd,
+            game.gameType is MoMGameType,
+            game.cd.GetAll<ItemData>(),
+            questDict,
+            game.cd.GetAll<TileSideData>());
 
+        foreach (string w in warnings)
+        {
+            ValkyrieDebug.Log("Validation warning: " + w);
+        }
+
+        UIElement ui = new UIElement();
+        ui.SetLocation((UIScaler.GetWidthUnits() - 26) / 2, 4, 26, 20);
+        new UIElementBorder(ui);
+
+        UIElementScrollVertical scroll = new UIElementScrollVertical();
+        scroll.SetLocation((UIScaler.GetWidthUnits() - 24) / 2, 5, 24, 15);
+        new UIElementBorder(scroll);
+
+        if (warnings.Count == 0)
+        {
+            ui = new UIElement(Game.DIALOG, scroll.GetScrollTransform());
+            ui.SetLocation(0.5f, 0.5f, 22, 1.5f);
+            ui.SetText("No validation issues found.", Color.green);
+        }
+        else
+        {
+            float y = 0.2f;
+            foreach (string w in warnings)
+            {
+                ui = new UIElement(Game.DIALOG, scroll.GetScrollTransform());
+                ui.SetLocation(0.2f, y, 22, 1.5f);
+                ui.SetText(w, Color.yellow);
+                y += 1.6f;
+            }
+            scroll.SetScrollSize(y);
+        }
+
+        ui = new UIElement();
+        ui.SetLocation((UIScaler.GetWidthUnits() - 10) / 2, 21, 10, 2);
+        ui.SetText(CommonStringKeys.CLOSE);
+        ui.SetButton(Destroyer.Dialog);
+        new UIElementBorder(ui);
     }
 
     /// <summary>
