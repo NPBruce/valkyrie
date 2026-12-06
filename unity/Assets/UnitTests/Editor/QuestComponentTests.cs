@@ -3202,6 +3202,46 @@ namespace Valkyrie.UnitTests
             Assert.IsTrue(side.HasDoorOnEdge("N", 90));
         }
 
+        [Test]
+        public void QuestValidator_FlagsDisconnectedTilesMissingRefsAndInfiniteCycle()
+        {
+            var qd = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qd.components = new Dictionary<string, QuestData.QuestComponent>();
+
+            var tile1 = new QuestData.Tile("TileStart", new Dictionary<string, string>
+            {
+                { "xposition", "0" }, { "yposition", "0" }, { "side", "TileSideA" }
+            }, "test.ini");
+            var tileIsland = new QuestData.Tile("TileIsland", new Dictionary<string, string>
+            {
+                { "xposition", "30" }, { "yposition", "-30" }, { "side", "TileSideB" }
+            }, "test.ini");
+            qd.components.Add("TileStart", tile1);
+            qd.components.Add("TileIsland", tileIsland);
+
+            var start = new QuestData.Event("EventStart", new Dictionary<string, string>
+            {
+                { "add", "TileStart MissingToken" }
+            }, "test.ini", 0);
+            var loopA = new QuestData.Event("EventLoopA", new Dictionary<string, string>
+            {
+                { "display", "false" }, { "buttons", "1" }, { "event1", "EventLoopB" }
+            }, "test.ini", 0);
+            var loopB = new QuestData.Event("EventLoopB", new Dictionary<string, string>
+            {
+                { "display", "false" }, { "buttons", "1" }, { "event1", "EventLoopA" }
+            }, "test.ini", 0);
+            qd.components.Add("EventStart", start);
+            qd.components.Add("EventLoopA", loopA);
+            qd.components.Add("EventLoopB", loopB);
+
+            List<string> warnings = QuestValidator.Validate(qd, true, null, null);
+            Assert.IsTrue(warnings.Exists(w => w.Contains("MissingToken")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileIsland") && w.Contains("unreachable")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileIsland") && w.Contains("disconnected")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("Infinite display=false")));
+        }
+
         #endregion
     }
 }
