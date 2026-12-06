@@ -183,6 +183,8 @@ public class EventManager
             return;
         }
 
+        Quest.TryResolveDynamicLocation(e.qEvent, game.CurrentQuest.boardItems, game.CurrentQuest.qd.components, game.cd.GetAll<TileSideData>());
+
         // Play audio
         if (game.cd.TryGet(e.qEvent.audio, out AudioData audioData))
         {
