@@ -2526,6 +2526,7 @@ public class Quest
 
         // State
         public bool activated = false;
+        public int activationDelay = 0;
         public bool minionStarted = false;
 
         public bool masterStarted = false;
@@ -2534,6 +2535,25 @@ public class Quest
         public int damage = 0;
 
         // Quest specific info
+        /// <summary>Returns true if this monster can activate in the current Mythos phase.</summary>
+        public bool CanActivate()
+        {
+            return !activated && activationDelay <= 0;
+        }
+
+        /// <summary>Resets per-round activation flags and decrements any activation delay.</summary>
+        public void ResetForNextRound()
+        {
+            activated = false;
+            minionStarted = false;
+            masterStarted = false;
+            currentActivation = null;
+            if (activationDelay > 0)
+            {
+                activationDelay--;
+            }
+        }
+
         public bool unique = false;
         public StringKey uniqueText = StringKey.NULL;
         public StringKey uniqueTitle = StringKey.NULL;
@@ -2551,6 +2571,7 @@ public class Quest
             monsterData = monsterEvent.cMonster;
             spawnEventName = monsterEvent.qMonster.sectionName;
             activated = monsterEvent.qMonster.activated;
+            activationDelay = monsterEvent.qMonster.activationDelay;
             unique = monsterEvent.qMonster.unique;
             uniqueTitle = monsterEvent.GetUniqueTitle();
             uniqueText = monsterEvent.qMonster.uniqueText;
