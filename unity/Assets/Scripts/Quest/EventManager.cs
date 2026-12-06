@@ -277,7 +277,7 @@ public class EventManager
         }
 
         // Highlight a space on the board
-        if (e.qEvent.highlight)
+        if (e.qEvent.highlight || !string.IsNullOrEmpty(e.qEvent.flare))
         {
             game.tokenBoard.AddHighlight(e.qEvent);
         }
@@ -386,7 +386,7 @@ public class EventManager
         }
 
         // Highlight a space on the board
-        if (e.qEvent.highlight)
+        if (e.qEvent.highlight || !string.IsNullOrEmpty(e.qEvent.flare))
         {
             game.tokenBoard.AddHighlight(e.qEvent);
         }

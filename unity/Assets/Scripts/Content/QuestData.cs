@@ -697,6 +697,7 @@ public class QuestData
         public bool unique = false;
         public float uniqueHealthBase = 0;
         public float uniqueHealthHero = 0;
+        public int activationDelay = 0;
         public string[] mTypes;
         public string[] mTraitsRequired;
         public string[] mTraitsPool;
@@ -793,6 +794,10 @@ public class QuestData
             if (data.ContainsKey("uniquehealthhero"))
             {
                 float.TryParse(data["uniquehealthhero"], NumberStyles.Float, CultureInfo.InvariantCulture, out uniqueHealthHero);
+            }
+            if (data.ContainsKey("activationdelay"))
+            {
+                int.TryParse(data["activationdelay"], out activationDelay);
             }
         }
 
@@ -891,6 +896,10 @@ public class QuestData
             {
                 r += "activated=true" + nl;
             }
+            if (activationDelay > 0)
+            {
+                r += "activationdelay=" + activationDelay + nl;
+            }
             return r;
         }
     }
@@ -922,6 +931,7 @@ public class QuestData
         public string targetToken = "";
         public bool hasRelativeOffset = false;
         public UnityEngine.Vector2 relativeOffset = UnityEngine.Vector2.zero;
+        public string flare = "";
 
         public string text_key { get { return genKey("text"); } }
 
@@ -1076,6 +1086,10 @@ public class QuestData
                 hasRelativeOffset = true;
                 relativeOffset = location;
             }
+            if (data.ContainsKey("flare"))
+            {
+                flare = data["flare"];
+            }
         }
 
         // Check all references when a component name is changed
@@ -1185,6 +1199,10 @@ public class QuestData
             if (!string.IsNullOrEmpty(targetToken))
             {
                 r += "targettoken=" + targetToken + nl;
+            }
+            if (!string.IsNullOrEmpty(flare))
+            {
+                r += "flare=" + flare + nl;
             }
             if (quotaVar.Length > 0)
             {
