@@ -3245,6 +3245,20 @@ namespace Valkyrie.UnitTests
             Assert.IsTrue(warnings.Exists(w => w.Contains("TileIsland") && w.Contains("unreachable")));
             Assert.IsTrue(warnings.Exists(w => w.Contains("TileIsland") && w.Contains("disconnected")));
             Assert.IsTrue(warnings.Exists(w => w.Contains("Infinite display=false")));
+
+            var smallSide = new TileSideData("TileSideSmall", new Dictionary<string, string>
+            {
+                { "name", "Small" }, { "pps", "100" }, { "traits", "small" }
+            }, "test.ini");
+            var qdSmall = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qdSmall.components = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "TileSmall", new QuestData.Tile("TileSmall", new Dictionary<string, string> { { "xposition", "0" }, { "yposition", "0" }, { "side", "TileSideSmall" } }, "test.ini") },
+                { "TokenOnEmptyHalf", new QuestData.Token("TokenOnEmptyHalf", new Dictionary<string, string> { { "type", "TokenSearch" }, { "xposition", "5.5" }, { "yposition", "-1.75" } }, null, "test.ini") }
+            };
+            var sideList = new Dictionary<string, TileSideData> { { "TileSideSmall", smallSide } };
+            List<string> smallWarnings = QuestValidator.Validate(qdSmall, true, null, null, sideList);
+            Assert.IsTrue(smallWarnings.Exists(w => w.Contains("TokenOnEmptyHalf") && w.Contains("outside placed tiles")));
         }
 
         #endregion

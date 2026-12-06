@@ -14,7 +14,8 @@ public static class QuestValidator
         QuestData qd,
         bool isMoM,
         IEnumerable<KeyValuePair<string, ItemData>> allItems,
-        DictionaryI18n questDict)
+        DictionaryI18n questDict,
+        IEnumerable<KeyValuePair<string, TileSideData>> tileSides = null)
     {
         List<string> warnings = new List<string>();
         if (qd == null || qd.components == null)
@@ -22,21 +23,49 @@ public static class QuestValidator
             return warnings;
         }
 
+        Dictionary<string, TileSideData> sideMap = BuildTileSideMap(tileSides);
         CheckExploreTokens(qd, warnings);
         CheckExploreSeamAndTwoWay(qd, warnings);
         CheckDuplicateTileAdds(qd, warnings);
         CheckMissingReferences(qd, warnings);
-        CheckOverlappingTiles(qd, warnings);
+        CheckOverlappingTiles(qd, sideMap, warnings);
         CheckWallTokens(qd, warnings);
-        CheckCameraAndSpawnBounds(qd, warnings);
+        CheckCameraAndSpawnBounds(qd, sideMap, warnings);
         CheckInfiniteEventCycles(qd, warnings);
-        CheckGraphConnectedness(qd, warnings);
+        CheckGraphConnectedness(qd, sideMap, warnings);
         CheckMultiQItemEvents(qd, isMoM, warnings);
         CheckQItemMatches(qd, allItems, warnings);
         CheckBareQItemLocalization(questDict, warnings);
-        CheckOffTileTokens(qd, warnings);
+        CheckOffTileTokens(qd, sideMap, warnings);
 
         return warnings;
+    }
+
+    private static Dictionary<string, TileSideData> BuildTileSideMap(IEnumerable<KeyValuePair<string, TileSideData>> tileSides)
+    {
+        Dictionary<string, TileSideData> map = new Dictionary<string, TileSideData>();
+        if (tileSides == null) return map;
+        foreach (KeyValuePair<string, TileSideData> kv in tileSides)
+        {
+            map[kv.Key] = kv.Value;
+        }
+        return map;
+    }
+
+    private static Vector2 GetTileSize(QuestData.Tile tile, Dictionary<string, TileSideData> sideMap)
+    {
+        Vector2 size = new Vector2(7f, 7f);
+        if (sideMap != null && !string.IsNullOrEmpty(tile.tileSideName) && sideMap.TryGetValue(tile.tileSideName, out TileSideData side))
+        {
+            if (side.ContainsTrait("small"))
+            {
+                if (side.aspect > 1.2f) size = new Vector2(7f, 3.5f);
+                else if (side.aspect > 0f && side.aspect < 0.8f) size = new Vector2(3.5f, 7f);
+                else size = new Vector2(3.5f, 3.5f);
+            }
+        }
+        int rot = ((tile.rotation % 360) + 360) % 360;
+        return (rot == 90 || rot == 270) ? new Vector2(size.y, size.x) : size;
     }
 
     private static bool IsExploreToken(QuestData.Token token)
@@ -260,7 +289,7 @@ public static class QuestValidator
         }
     }
 
-    private static void CheckOffTileTokens(QuestData qd, List<string> warnings)
+    private static void CheckOffTileTokens(QuestData qd, Dictionary<string, TileSideData> sideMap, List<string> warnings)
     {
         List<QuestData.Tile> tiles = new List<QuestData.Tile>();
         foreach (QuestData.QuestComponent qc in qd.components.Values)
@@ -281,10 +310,10 @@ public static class QuestValidator
             bool insideAnyTile = false;
             foreach (QuestData.Tile tile in tiles)
             {
-                // Standard MoM/D2E tiles span at most 7x7 from their top-left anchor (with 0.5 margin for edge tokens)
+                Vector2 sz = GetTileSize(tile, sideMap);
                 float minX = tile.location.x - 0.5f;
-                float maxX = tile.location.x + 7.5f;
-                float minY = tile.location.y - 7.5f;
+                float maxX = tile.location.x + sz.x + 0.5f;
+                float minY = tile.location.y - sz.y - 0.5f;
                 float maxY = tile.location.y + 0.5f;
                 if (token.location.x >= minX && token.location.x <= maxX &&
                     token.location.y >= minY && token.location.y <= maxY)
@@ -340,7 +369,7 @@ public static class QuestValidator
         }
     }
 
-    private static void CheckOverlappingTiles(QuestData qd, List<string> warnings)
+    private static void CheckOverlappingTiles(QuestData qd, Dictionary<string, TileSideData> sideMap, List<string> warnings)
     {
         List<QuestData.Tile> tiles = new List<QuestData.Tile>();
         HashSet<string> removedTiles = new HashSet<string>();
@@ -357,10 +386,16 @@ public static class QuestValidator
 
         for (int i = 0; i < tiles.Count; i++)
         {
+            Vector2 szA = GetTileSize(tiles[i], sideMap);
             for (int j = i + 1; j < tiles.Count; j++)
             {
                 if (removedTiles.Contains(tiles[i].sectionName) || removedTiles.Contains(tiles[j].sectionName)) continue;
-                if (Vector2.Distance(tiles[i].location, tiles[j].location) < 0.5f)
+                Vector2 szB = GetTileSize(tiles[j], sideMap);
+                bool xOverlap = tiles[i].location.x < tiles[j].location.x + szB.x - 0.25f &&
+                                tiles[j].location.x < tiles[i].location.x + szA.x - 0.25f;
+                bool yOverlap = tiles[i].location.y > tiles[j].location.y - szB.y + 0.25f &&
+                                tiles[j].location.y > tiles[i].location.y - szA.y + 0.25f;
+                if (xOverlap && yOverlap)
                 {
                     warnings.Add(tiles[i].sectionName + " and " + tiles[j].sectionName + ": Overlapping tiles at (" + tiles[i].location.x + ", " + tiles[i].location.y + ").");
                 }
@@ -394,7 +429,7 @@ public static class QuestValidator
         }
     }
 
-    private static void CheckCameraAndSpawnBounds(QuestData qd, List<string> warnings)
+    private static void CheckCameraAndSpawnBounds(QuestData qd, Dictionary<string, TileSideData> sideMap, List<string> warnings)
     {
         List<QuestData.Tile> tiles = new List<QuestData.Tile>();
         QuestData.Event minCam = null;
@@ -417,8 +452,9 @@ public static class QuestValidator
         {
             foreach (QuestData.Tile tile in tiles)
             {
-                if (maxCam.location.x < tile.location.x || minCam.location.x > tile.location.x + 7f ||
-                    maxCam.location.y < tile.location.y - 7f || minCam.location.y > tile.location.y)
+                Vector2 sz = GetTileSize(tile, sideMap);
+                if (maxCam.location.x < tile.location.x || minCam.location.x > tile.location.x + sz.x ||
+                    maxCam.location.y < tile.location.y - sz.y || minCam.location.y > tile.location.y)
                 {
                     warnings.Add(tile.sectionName + ": Tile falls outside EventMinCam/EventMaxCam camera bounds.");
                 }
@@ -433,8 +469,9 @@ public static class QuestValidator
             bool inside = false;
             foreach (QuestData.Tile tile in tiles)
             {
-                if (qc.location.x >= tile.location.x - 1f && qc.location.x <= tile.location.x + 8f &&
-                    qc.location.y >= tile.location.y - 8f && qc.location.y <= tile.location.y + 1f)
+                Vector2 sz = GetTileSize(tile, sideMap);
+                if (qc.location.x >= tile.location.x - 1f && qc.location.x <= tile.location.x + sz.x + 1f &&
+                    qc.location.y >= tile.location.y - sz.y - 1f && qc.location.y <= tile.location.y + 1f)
                 {
                     inside = true;
                     break;
@@ -476,7 +513,7 @@ public static class QuestValidator
         }
     }
 
-    private static void CheckGraphConnectedness(QuestData qd, List<string> warnings)
+    private static void CheckGraphConnectedness(QuestData qd, Dictionary<string, TileSideData> sideMap, List<string> warnings)
     {
         // 1. Event-graph reachability from EventStart, triggered events, and QItem inspect hooks
         Queue<string> queue = new Queue<string>();
@@ -553,12 +590,14 @@ public static class QuestValidator
             int idx = sq.Dequeue();
             count++;
             QuestData.Tile a = tiles[idx];
+            Vector2 szA = GetTileSize(a, sideMap);
             for (int j = 0; j < tiles.Count; j++)
             {
                 if (seen[j]) continue;
                 QuestData.Tile b = tiles[j];
-                bool xTouch = a.location.x <= b.location.x + 7.5f && b.location.x <= a.location.x + 7.5f;
-                bool yTouch = a.location.y >= b.location.y - 7.5f && b.location.y >= a.location.y - 7.5f;
+                Vector2 szB = GetTileSize(b, sideMap);
+                bool xTouch = a.location.x <= b.location.x + szB.x + 0.5f && b.location.x <= a.location.x + szA.x + 0.5f;
+                bool yTouch = a.location.y >= b.location.y - szB.y - 0.5f && b.location.y >= a.location.y - szA.y - 0.5f;
                 if (xTouch && yTouch)
                 {
                     seen[j] = true;
