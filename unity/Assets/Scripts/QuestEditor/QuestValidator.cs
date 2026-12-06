@@ -25,6 +25,12 @@ public static class QuestValidator
         CheckExploreTokens(qd, warnings);
         CheckExploreSeamAndTwoWay(qd, warnings);
         CheckDuplicateTileAdds(qd, warnings);
+        CheckMissingReferences(qd, warnings);
+        CheckOverlappingTiles(qd, warnings);
+        CheckWallTokens(qd, warnings);
+        CheckCameraAndSpawnBounds(qd, warnings);
+        CheckInfiniteEventCycles(qd, warnings);
+        CheckGraphConnectedness(qd, warnings);
         CheckMultiQItemEvents(qd, isMoM, warnings);
         CheckQItemMatches(qd, allItems, warnings);
         CheckBareQItemLocalization(questDict, warnings);
@@ -291,6 +297,282 @@ public static class QuestValidator
             if (!insideAnyTile)
             {
                 warnings.Add(token.sectionName + ": Position (" + token.location.x + ", " + token.location.y + ") is outside placed tiles.");
+            }
+        }
+    }
+
+    private static void CheckMissingReferences(QuestData qd, List<string> warnings)
+    {
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Event ev = qc as QuestData.Event;
+            if (ev != null)
+            {
+                foreach (string s in ev.addComponents)
+                {
+                    if (!qd.components.ContainsKey(s))
+                        warnings.Add(ev.sectionName + ": add= references missing component '" + s + "'.");
+                }
+                foreach (string s in ev.removeComponents)
+                {
+                    if (!qd.components.ContainsKey(s))
+                        warnings.Add(ev.sectionName + ": remove= references missing component '" + s + "'.");
+                }
+                if (ev.buttons != null)
+                {
+                    foreach (QuestButtonData btn in ev.buttons)
+                    {
+                        if (btn.EventNames == null) continue;
+                        foreach (string target in btn.EventNames)
+                        {
+                            if (!string.IsNullOrEmpty(target) && !qd.components.ContainsKey(target))
+                                warnings.Add(ev.sectionName + ": button references missing event '" + target + "'.");
+                        }
+                    }
+                }
+            }
+
+            QuestData.QItem qItem = qc as QuestData.QItem;
+            if (qItem != null && !string.IsNullOrEmpty(qItem.inspect) && !qd.components.ContainsKey(qItem.inspect))
+            {
+                warnings.Add(qItem.sectionName + ": inspect= references missing event '" + qItem.inspect + "'.");
+            }
+        }
+    }
+
+    private static void CheckOverlappingTiles(QuestData qd, List<string> warnings)
+    {
+        List<QuestData.Tile> tiles = new List<QuestData.Tile>();
+        HashSet<string> removedTiles = new HashSet<string>();
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Tile t = qc as QuestData.Tile;
+            if (t != null && t.locationSpecified) tiles.Add(t);
+            QuestData.Event ev = qc as QuestData.Event;
+            if (ev != null)
+            {
+                foreach (string r in ev.removeComponents) removedTiles.Add(r);
+            }
+        }
+
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            for (int j = i + 1; j < tiles.Count; j++)
+            {
+                if (removedTiles.Contains(tiles[i].sectionName) || removedTiles.Contains(tiles[j].sectionName)) continue;
+                if (Vector2.Distance(tiles[i].location, tiles[j].location) < 0.5f)
+                {
+                    warnings.Add(tiles[i].sectionName + " and " + tiles[j].sectionName + ": Overlapping tiles at (" + tiles[i].location.x + ", " + tiles[i].location.y + ").");
+                }
+            }
+        }
+    }
+
+    private static void CheckWallTokens(QuestData qd, List<string> warnings)
+    {
+        List<QuestData.Token> walls = new List<QuestData.Token>();
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Token token = qc as QuestData.Token;
+            if (token == null || !token.locationSpecified) continue;
+            bool isWall = token.tokenName.IndexOf("Wall", StringComparison.OrdinalIgnoreCase) >= 0
+                || token.sectionName.StartsWith("TokenWall", StringComparison.Ordinal);
+            if (!isWall) continue;
+
+            if (DistanceToGrid(token.location.x, 3.5f) > 0.25f && DistanceToGrid(token.location.y, 3.5f) > 0.25f)
+            {
+                warnings.Add(token.sectionName + ": Wall marker at (" + token.location.x + ", " + token.location.y + ") is not on a 3.5-unit tile seam.");
+            }
+            foreach (QuestData.Token prev in walls)
+            {
+                if (Vector2.Distance(prev.location, token.location) < 0.1f)
+                {
+                    warnings.Add(token.sectionName + ": Duplicate wall marker at same position as " + prev.sectionName + ".");
+                }
+            }
+            walls.Add(token);
+        }
+    }
+
+    private static void CheckCameraAndSpawnBounds(QuestData qd, List<string> warnings)
+    {
+        List<QuestData.Tile> tiles = new List<QuestData.Tile>();
+        QuestData.Event minCam = null;
+        QuestData.Event maxCam = null;
+
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Tile t = qc as QuestData.Tile;
+            if (t != null && t.locationSpecified) tiles.Add(t);
+            QuestData.Event ev = qc as QuestData.Event;
+            if (ev != null)
+            {
+                if (ev.minCam) minCam = ev;
+                if (ev.maxCam) maxCam = ev;
+            }
+        }
+        if (tiles.Count == 0) return;
+
+        if (minCam != null && maxCam != null)
+        {
+            foreach (QuestData.Tile tile in tiles)
+            {
+                if (maxCam.location.x < tile.location.x || minCam.location.x > tile.location.x + 7f ||
+                    maxCam.location.y < tile.location.y - 7f || minCam.location.y > tile.location.y)
+                {
+                    warnings.Add(tile.sectionName + ": Tile falls outside EventMinCam/EventMaxCam camera bounds.");
+                }
+            }
+        }
+
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            if (!(qc is QuestData.Spawn) && !(qc is QuestData.MPlace)) continue;
+            if (!qc.locationSpecified) continue;
+
+            bool inside = false;
+            foreach (QuestData.Tile tile in tiles)
+            {
+                if (qc.location.x >= tile.location.x - 1f && qc.location.x <= tile.location.x + 8f &&
+                    qc.location.y >= tile.location.y - 8f && qc.location.y <= tile.location.y + 1f)
+                {
+                    inside = true;
+                    break;
+                }
+            }
+            if (!inside)
+            {
+                warnings.Add(qc.sectionName + ": Spawn/MPlace position (" + qc.location.x + ", " + qc.location.y + ") is outside placed tiles.");
+            }
+        }
+    }
+
+    private static void CheckInfiniteEventCycles(QuestData qd, List<string> warnings)
+    {
+        HashSet<string> visited = new HashSet<string>();
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Event start = qc as QuestData.Event;
+            if (start == null || visited.Contains(start.sectionName)) continue;
+
+            HashSet<string> stack = new HashSet<string>();
+            QuestData.Event cur = start;
+            while (cur != null && !cur.display && (cur.tests == null || cur.tests.VarTestsComponents.Count == 0))
+            {
+                if (stack.Contains(cur.sectionName))
+                {
+                    warnings.Add(cur.sectionName + ": Infinite display=false event cycle with no vartests guard.");
+                    break;
+                }
+                if (visited.Contains(cur.sectionName)) break;
+                visited.Add(cur.sectionName);
+                stack.Add(cur.sectionName);
+
+                if (cur.buttons == null || cur.buttons.Count == 0 || cur.buttons[0].EventNames == null || cur.buttons[0].EventNames.Count == 0)
+                    break;
+                qd.components.TryGetValue(cur.buttons[0].EventNames[0], out QuestData.QuestComponent nextQc);
+                cur = nextQc as QuestData.Event;
+            }
+        }
+    }
+
+    private static void CheckGraphConnectedness(QuestData qd, List<string> warnings)
+    {
+        // 1. Event-graph reachability from EventStart, triggered events, and QItem inspect hooks
+        Queue<string> queue = new Queue<string>();
+        HashSet<string> reachable = new HashSet<string>();
+
+        if (qd.components.ContainsKey("EventStart"))
+        {
+            queue.Enqueue("EventStart");
+            reachable.Add("EventStart");
+        }
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Event ev = qc as QuestData.Event;
+            if (ev != null && !string.IsNullOrEmpty(ev.trigger) && reachable.Add(ev.sectionName))
+                queue.Enqueue(ev.sectionName);
+
+            QuestData.QItem qi = qc as QuestData.QItem;
+            if (qi != null && !string.IsNullOrEmpty(qi.inspect) && qd.components.ContainsKey(qi.inspect) && reachable.Add(qi.inspect))
+                queue.Enqueue(qi.inspect);
+        }
+
+        if (reachable.Count > 0)
+        {
+            while (queue.Count > 0)
+            {
+                if (!qd.components.TryGetValue(queue.Dequeue(), out QuestData.QuestComponent qc)) continue;
+                QuestData.Event ev = qc as QuestData.Event;
+                if (ev == null) continue;
+
+                foreach (string added in ev.addComponents)
+                {
+                    if (qd.components.ContainsKey(added) && reachable.Add(added))
+                        queue.Enqueue(added);
+                }
+                if (ev.buttons != null)
+                {
+                    foreach (QuestButtonData btn in ev.buttons)
+                    {
+                        if (btn.EventNames == null) continue;
+                        foreach (string target in btn.EventNames)
+                        {
+                            if (qd.components.ContainsKey(target) && reachable.Add(target))
+                                queue.Enqueue(target);
+                        }
+                    }
+                }
+            }
+
+            foreach (QuestData.QuestComponent qc in qd.components.Values)
+            {
+                if (qc is QuestData.Tile && !reachable.Contains(qc.sectionName))
+                {
+                    warnings.Add(qc.sectionName + ": Tile is unreachable from EventStart/triggers (disconnected graph).");
+                }
+            }
+        }
+
+        // 2. Spatial tile-island connectedness (touching/overlapping tiles)
+        List<QuestData.Tile> tiles = new List<QuestData.Tile>();
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            QuestData.Tile t = qc as QuestData.Tile;
+            if (t != null && t.locationSpecified) tiles.Add(t);
+        }
+        if (tiles.Count < 2) return;
+
+        bool[] seen = new bool[tiles.Count];
+        Queue<int> sq = new Queue<int>();
+        seen[0] = true;
+        sq.Enqueue(0);
+        int count = 0;
+        while (sq.Count > 0)
+        {
+            int idx = sq.Dequeue();
+            count++;
+            QuestData.Tile a = tiles[idx];
+            for (int j = 0; j < tiles.Count; j++)
+            {
+                if (seen[j]) continue;
+                QuestData.Tile b = tiles[j];
+                bool xTouch = a.location.x <= b.location.x + 7.5f && b.location.x <= a.location.x + 7.5f;
+                bool yTouch = a.location.y >= b.location.y - 7.5f && b.location.y >= a.location.y - 7.5f;
+                if (xTouch && yTouch)
+                {
+                    seen[j] = true;
+                    sq.Enqueue(j);
+                }
+            }
+        }
+
+        if (count < tiles.Count)
+        {
+            for (int i = 0; i < tiles.Count; i++)
+            {
+                if (!seen[i])
+                    warnings.Add(tiles[i].sectionName + ": Spatial tile island is disconnected from " + tiles[0].sectionName + ".");
             }
         }
     }
