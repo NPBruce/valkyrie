@@ -163,6 +163,8 @@ public class EditorComponentPuzzle : EditorComponentEvent
         select.AddItem(new StringKey("val", "code"));
         select.AddItem(new StringKey("val", "image"));
         select.AddItem(new StringKey("val", "tower"));
+        select.AddItem("pipe", "pipe");
+        select.AddItem("rotate", "rotate");
         select.Draw();
     }
 
