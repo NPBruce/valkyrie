@@ -30,6 +30,7 @@ public class TileSideData : GenericData
     public float aspect = 0;
     public string reverse = "";
     public string[] doors = new string[0];
+    public UnityEngine.Vector2 gridSize = UnityEngine.Vector2.zero;
     public new static string type = "TileSide";
 
     public TileSideData(string name, Dictionary<string, string> content, string path, List<string> sets = null) : base(name, content, path, type, sets)
@@ -79,6 +80,26 @@ public class TileSideData : GenericData
         {
             doors = content["doors"].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
         }
+
+        // Optional world-unit footprint (e.g. "7 3.5") for editor/validator bounds
+        if (content.ContainsKey("size"))
+        {
+            string[] parts = content["size"].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2 &&
+                float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float w) &&
+                float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float h))
+            {
+                gridSize = new UnityEngine.Vector2(w, h);
+            }
+        }
+    }
+
+    /// <summary>Returns world-space width/height after rotation, defaulting to 7x7 if size= is unset.</summary>
+    public UnityEngine.Vector2 GetWorldSize(int rotation = 0)
+    {
+        UnityEngine.Vector2 size = gridSize.x > 0f && gridSize.y > 0f ? gridSize : new UnityEngine.Vector2(7f, 7f);
+        int rot = ((rotation % 360) + 360) % 360;
+        return (rot == 90 || rot == 270) ? new UnityEngine.Vector2(size.y, size.x) : size;
     }
 
     /// <summary>Returns true if this TileSide declares a doorway on the given world-space edge (N/E/S/W) after rotation.</summary>
