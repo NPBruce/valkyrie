@@ -54,18 +54,23 @@ public static class QuestValidator
 
     private static Vector2 GetTileSize(QuestData.Tile tile, Dictionary<string, TileSideData> sideMap)
     {
-        Vector2 size = new Vector2(7f, 7f);
         if (sideMap != null && !string.IsNullOrEmpty(tile.tileSideName) && sideMap.TryGetValue(tile.tileSideName, out TileSideData side))
         {
+            if (side.gridSize.x > 0f && side.gridSize.y > 0f)
+            {
+                return side.GetWorldSize(tile.rotation);
+            }
+            Vector2 fallback = new Vector2(7f, 7f);
             if (side.ContainsTrait("small"))
             {
-                if (side.aspect > 1.2f) size = new Vector2(7f, 3.5f);
-                else if (side.aspect > 0f && side.aspect < 0.8f) size = new Vector2(3.5f, 7f);
-                else size = new Vector2(3.5f, 3.5f);
+                if (side.aspect > 1.2f) fallback = new Vector2(7f, 3.5f);
+                else if (side.aspect > 0f && side.aspect < 0.8f) fallback = new Vector2(3.5f, 7f);
+                else fallback = new Vector2(3.5f, 3.5f);
             }
+            int r = ((tile.rotation % 360) + 360) % 360;
+            return (r == 90 || r == 270) ? new Vector2(fallback.y, fallback.x) : fallback;
         }
-        int rot = ((tile.rotation % 360) + 360) % 360;
-        return (rot == 90 || rot == 270) ? new Vector2(size.y, size.x) : size;
+        return new Vector2(7f, 7f);
     }
 
     private static bool IsExploreToken(QuestData.Token token)
