@@ -958,16 +958,15 @@ public class EditorComponentEvent : EditorComponent
         int i;
         if (component.Equals("{NEW:Door}"))
         {
-            i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Door" + i))
-            {
-                i++;
-            }
-            target = "Door" + i;
+            target = QuestEditorData.NextComponentName("Door", eventComponent.sectionName, game.CurrentQuest.qd.components);
             QuestData.Door door = new QuestData.Door(target);
             Game.Get().CurrentQuest.qd.components.Add(target, door);
 
+#if UNITY_2022_2_OR_NEWER
+            CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
             CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
             door.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             door.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -975,16 +974,15 @@ public class EditorComponentEvent : EditorComponent
         }
         if (component.Equals("{NEW:Tile}"))
         {
-            i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Tile" + i))
-            {
-                i++;
-            }
-            target = "Tile" + i;
+            target = QuestEditorData.NextComponentName("Tile", eventComponent.sectionName, game.CurrentQuest.qd.components);
             QuestData.Tile tile = new QuestData.Tile(target);
             Game.Get().CurrentQuest.qd.components.Add(target, tile);
 
+#if UNITY_2022_2_OR_NEWER
+            CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
             CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
             tile.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             tile.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -992,16 +990,15 @@ public class EditorComponentEvent : EditorComponent
         }
         if (component.Equals("{NEW:Token}"))
         {
-            i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Token" + i))
-            {
-                i++;
-            }
-            target = "Token" + i;
+            target = QuestEditorData.NextComponentName("Token", eventComponent.sectionName, game.CurrentQuest.qd.components);
             QuestData.Token token = new QuestData.Token(target);
             Game.Get().CurrentQuest.qd.components.Add(target, token);
 
+#if UNITY_2022_2_OR_NEWER
+            CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
             CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
             token.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
             token.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -1009,22 +1006,12 @@ public class EditorComponentEvent : EditorComponent
         }
         if (component.Equals("{NEW:UI}"))
         {
-            i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("UI" + i))
-            {
-                i++;
-            }
-            target = "UI" + i;
+            target = QuestEditorData.NextComponentName("UI", eventComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(target, new QuestData.UI(target));
         }
         if (component.Equals("{NEW:QItem}"))
         {
-            i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("QItem" + i))
-            {
-                i++;
-            }
-            target = "QItem" + i;
+            target = QuestEditorData.NextComponentName("QItem", eventComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(target, new QuestData.QItem(target));
         }
 
@@ -1266,34 +1253,19 @@ public class EditorComponentEvent : EditorComponent
         Game game = Game.Get();
         if (eventName.Equals("{NEW:Event}"))
         {
-            int i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Event" + i))
-            {
-                i++;
-            }
-            toAdd = "Event" + i;
+            toAdd = QuestEditorData.NextComponentName("Event", eventComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Event(toAdd));
         }
 
         if (eventName.Equals("{NEW:Spawn}"))
         {
-            int i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Spawn" + i))
-            {
-                i++;
-            }
-            toAdd = "Spawn" + i;
+            toAdd = QuestEditorData.NextComponentName("Spawn", eventComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Spawn(toAdd));
         }
 
         if (eventName.Equals("{NEW:Puzzle}"))
         {
-            int i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Puzzle" + i))
-            {
-                i++;
-            }
-            toAdd = "Puzzle" + i;
+            toAdd = QuestEditorData.NextComponentName("Puzzle", eventComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Puzzle(toAdd));
         }
 

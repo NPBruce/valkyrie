@@ -58,7 +58,29 @@ public class DialogWindow {
             CreateWindow();
         }
 
+        if (eventData.qEvent.duration > 0f)
+        {
+            GameObject timerObj = new GameObject("CutsceneTimer");
+            timerObj.tag = Game.DIALOG;
+            CutsceneAutoAdvance timer = timerObj.AddComponent<CutsceneAutoAdvance>();
+            timer.Begin(eventData.qEvent.duration, delegate { onButton(1); });
+        }
+
         DrawItem();
+    }
+
+    private class CutsceneAutoAdvance : MonoBehaviour
+    {
+        public void Begin(float seconds, System.Action onElapsed)
+        {
+            StartCoroutine(Run(seconds, onElapsed));
+        }
+
+        private System.Collections.IEnumerator Run(float seconds, System.Action onElapsed)
+        {
+            yield return new WaitForSeconds(seconds);
+            if (onElapsed != null) onElapsed();
+        }
     }
 
     public void CreateWindow()

@@ -372,6 +372,12 @@ public class TokenBoard : MonoBehaviour {
     // Add highlight for event
     public void AddHighlight(QuestData.Event e)
     {
+        if (!string.IsNullOrEmpty(e.flare))
+        {
+            AddTileFlares(e);
+        }
+        if (!e.highlight) return;
+
         string item = "";
         int items = 0;
         foreach (string s in e.addComponents)
@@ -389,6 +395,52 @@ public class TokenBoard : MonoBehaviour {
         else
         {
             AddItem(e.location, item);
+        }
+    }
+
+    private void AddTileFlares(QuestData.Event e)
+    {
+        Game game = Game.Get();
+        List<string> targets = new List<string>();
+        if (e.flare.Equals("true", System.StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (string s in e.addComponents)
+            {
+                if (s.StartsWith("Tile", System.StringComparison.Ordinal)) targets.Add(s);
+            }
+        }
+        else
+        {
+            targets.AddRange(e.flare.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        foreach (string tileName in targets)
+        {
+            if (!game.CurrentQuest.qd.components.TryGetValue(tileName, out QuestData.QuestComponent qc)) continue;
+            QuestData.Tile qt = qc as QuestData.Tile;
+            if (qt == null) continue;
+
+            Vector2 size = new Vector2(7f, 7f);
+            if (game.cd.TryGet(qt.tileSideName, out TileSideData side))
+            {
+                if (side.ContainsTrait("small"))
+                {
+                    if (side.aspect > 1.2f) size = new Vector2(7f, 3.5f);
+                    else if (side.aspect > 0f && side.aspect < 0.8f) size = new Vector2(3.5f, 7f);
+                    else size = new Vector2(3.5f, 3.5f);
+                }
+                int rot = ((qt.rotation % 360) + 360) % 360;
+                if (rot == 90 || rot == 270) size = new Vector2(size.y, size.x);
+            }
+
+            GameObject flareObj = new GameObject("TileFlare_" + tileName);
+            flareObj.tag = Game.DIALOG;
+            flareObj.transform.SetParent(game.tokenCanvas.transform);
+            UnityEngine.UI.Image img = flareObj.AddComponent<UnityEngine.UI.Image>();
+            img.color = new Color(1f, 0.85f, 0.25f, 0.32f);
+            img.rectTransform.pivot = new Vector2(0f, 1f);
+            img.rectTransform.sizeDelta = size;
+            flareObj.transform.position = new Vector3(qt.location.x, qt.location.y, 0f);
         }
     }
 

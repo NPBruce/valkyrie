@@ -2875,6 +2875,528 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void NextComponentName_DerivesFromParentAndIncrements()
+        {
+            var existing = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "Event_A_barbara0", null },
+                { "Event_A_barbara1", null },
+                { "Event0", null }
+            };
+
+            Assert.AreEqual("Event_A_barbara2", QuestEditorData.NextComponentName("Event", "Token_A_barbara", existing));
+            Assert.AreEqual("Event_A_barbara2", QuestEditorData.NextComponentName("Event", "_A_barbara3", existing));
+            Assert.AreEqual("Event1", QuestEditorData.NextComponentName("Event", "Event0", existing));
+            Assert.AreEqual("Spawn_A_barbara0", QuestEditorData.NextComponentName("Spawn", "Token_A_barbara", existing));
+        }
+
+        #endregion
+
+        #region Tile Pool Tests
+
+        [Test]
+        public void Tile_MultiCandidateSide_ParsesAndRoundTrips()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideA TileSideB TileSideC" }
+            };
+            var tile = new QuestData.Tile("Tile1", data, "test.ini");
+
+            Assert.AreEqual("TileSideA", tile.tileSideName);
+            Assert.AreEqual(3, tile.tileSideNames.Length);
+            Assert.IsTrue(tile.ToString().Contains("side=TileSideA TileSideB TileSideC"));
+        }
+
+        private static ContentData CreateContentDataWithTiles(params string[] tileSideNames)
+        {
+            var cd = (ContentData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(ContentData));
+            var contentField = typeof(ContentData).GetField("Content", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var contentMap = new Dictionary<System.Type, Dictionary<string, IContent>>();
+            var tileDict = new Dictionary<string, IContent>();
+            foreach (string name in tileSideNames)
+            {
+                var tileData = (TileSideData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(TileSideData));
+                tileData.sectionName = name;
+                tileDict[name] = tileData;
+            }
+            contentMap[typeof(TileSideData)] = tileDict;
+            contentField.SetValue(cd, contentMap);
+            return cd;
+        }
+
+        [Test]
+        public void SelectTileSide_FiltersByLoadedContentAndCachesSelection()
+        {
+            var cd = CreateContentDataWithTiles("TileSideLoaded");
+
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideMissingFromUnownedPack TileSideLoaded" }
+            };
+            var qTile = new QuestData.Tile("TilePool1", data, "test.ini");
+            var tileSelect = new Dictionary<string, string>();
+
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+
+            Assert.IsNotNull(selected);
+            Assert.AreEqual("TileSideLoaded", selected.sectionName);
+            Assert.AreEqual("TileSideLoaded", tileSelect["TilePool1"]);
+        }
+
+        [Test]
+        public void SelectTileSide_ReturnsCachedSelectionWhenAvailable()
+        {
+            var cd = CreateContentDataWithTiles("TileSideA", "TileSideB");
+
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideA TileSideB" }
+            };
+            var qTile = new QuestData.Tile("TilePool2", data, "test.ini");
+            var tileSelect = new Dictionary<string, string>
+            {
+                { "TilePool2", "TileSideB" }
+            };
+
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+
+            Assert.IsNotNull(selected);
+            Assert.AreEqual("TileSideB", selected.sectionName);
+        }
+
+        [Test]
+        public void SelectTileSide_ReturnsNullWhenNoCandidateLoaded()
+        {
+            var cd = CreateContentDataWithTiles();
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideMissing1 TileSideMissing2" }
+            };
+            var qTile = new QuestData.Tile("TilePool3", data, "test.ini");
+            var tileSelect = new Dictionary<string, string>();
+
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+
+            Assert.IsNull(selected);
+            Assert.IsFalse(tileSelect.ContainsKey("TilePool3"));
+        }
+
+        [Test]
+        public void Tile_SingleSide_ParsesAndRoundTrips()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideOnly" }
+            };
+            var tile = new QuestData.Tile("TileSingle", data, "test.ini");
+
+            Assert.AreEqual("TileSideOnly", tile.tileSideName);
+            Assert.AreEqual(1, tile.tileSideNames.Length);
+            Assert.IsTrue(tile.ToString().Contains("side=TileSideOnly"));
+        }
+
+        [Test]
+        public void TryFindTileSide_SupportsPrefixAndNullGuards()
+        {
+            var cd = CreateContentDataWithTiles("TileSideKitchen");
+
+            Assert.IsFalse(Quest.TryFindTileSide(null, "Kitchen", out _));
+            Assert.IsFalse(Quest.TryFindTileSide(cd, "", out _));
+            Assert.IsFalse(Quest.TryFindTileSide(cd, "Missing", out _));
+            Assert.IsTrue(Quest.TryFindTileSide(cd, "Kitchen", out TileSideData resolved));
+            Assert.AreEqual("TileSideKitchen", resolved.sectionName);
+        }
+
+        [Test]
+        public void SelectTileSide_MultipleLoadedCandidates_PicksOnlyLoadedCandidates()
+        {
+            var cd = CreateContentDataWithTiles("TileSideA", "TileSideB");
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideUnowned1 TileSideA TileSideB TileSideUnowned2" }
+            };
+            var qTile = new QuestData.Tile("TilePoolRand", data, "test.ini");
+            var seen = new HashSet<string>();
+
+            for (int i = 0; i < 30; i++)
+            {
+                var tileSelect = new Dictionary<string, string>();
+                TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+                Assert.IsNotNull(selected);
+                Assert.IsTrue(selected.sectionName == "TileSideA" || selected.sectionName == "TileSideB");
+                seen.Add(selected.sectionName);
+            }
+
+            Assert.AreEqual(2, seen.Count, "Both loaded tile candidates should be selectable across draws.");
+        }
+
+        [Test]
+        public void SelectTileSide_FallsBackWhenCachedSideNotLoaded()
+        {
+            var cd = CreateContentDataWithTiles("TileSideBase");
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideRemovedPack TileSideBase" }
+            };
+            var qTile = new QuestData.Tile("TilePoolFallback", data, "test.ini");
+            var tileSelect = new Dictionary<string, string>
+            {
+                { "TilePoolFallback", "TileSideRemovedPack" }
+            };
+
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, tileSelect);
+
+            Assert.IsNotNull(selected);
+            Assert.AreEqual("TileSideBase", selected.sectionName);
+            Assert.AreEqual("TileSideBase", tileSelect["TilePoolFallback"]);
+        }
+
+        [Test]
+        public void SelectTileSide_SaveLoadIniRoundTrip_PreservesSelection()
+        {
+            var cd = CreateContentDataWithTiles("TileSideA", "TileSideB");
+            var data = new Dictionary<string, string>
+            {
+                { "side", "TileSideA TileSideB" }
+            };
+            var qTile = new QuestData.Tile("TilePoolSave", data, "test.ini");
+
+            var saveIni = new ValkyrieTools.IniData();
+            saveIni.Add("SelectTile", "TilePoolSave", "TileSideB");
+            ValkyrieTools.IniData reloaded = ValkyrieTools.IniRead.ReadFromString(saveIni.ToString());
+
+            Dictionary<string, string> restoredSelect = reloaded.Get("SelectTile");
+            TileSideData selected = Quest.SelectTileSide(qTile, cd, restoredSelect);
+
+            Assert.IsNotNull(selected);
+            Assert.AreEqual("TileSideB", selected.sectionName);
+        }
+
+        [Test]
+        public void CalculateAvailableXP_IncludesPartyAndPerHeroXP()
+        {
+            var vars = new VarManager();
+            vars.vars["$%xp"] = 2f;
+            vars.vars["$xpHero1"] = 3f;
+            vars.vars["$%xpHero2"] = 5f;
+
+            Assert.AreEqual(6, Quest.Hero.CalculateAvailableXP(1, 1, vars, null, null));
+            Assert.AreEqual(7, Quest.Hero.CalculateAvailableXP(0, 2, vars, null, null));
+            Assert.AreEqual(2, Quest.Hero.CalculateAvailableXP(0, 3, vars, null, null));
+        }
+
+        [Test]
+        public void InitializeDefaultVars_SetsJungleMythosUnlessOverridden()
+        {
+            var defaultVars = new VarManager();
+            Quest.InitializeDefaultVars(defaultVars);
+            Assert.AreEqual(1f, defaultVars.GetValue("$jungleMythos"));
+
+            var overriddenVars = new VarManager();
+            overriddenVars.vars["$jungleMythos"] = 0f;
+            Quest.InitializeDefaultVars(overriddenVars);
+            Assert.AreEqual(0f, overriddenVars.GetValue("$jungleMythos"));
+        }
+
+        [Test]
+        public void CountAndFindMatchingItems_DetectsZeroMatchAndFallsBack()
+        {
+            var crowbar = (ItemData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(ItemData));
+            crowbar.traits = new string[] { "equipment", "common" };
+            var allItems = new Dictionary<string, ItemData>
+            {
+                { "ItemCommonCrowbar", crowbar }
+            };
+
+            var impossible = new QuestData.QItem("QItemCrowbar", new Dictionary<string, string>
+            {
+                { "traits", "weapon equipment common" }
+            }, "test.ini");
+
+            Assert.AreEqual(0, Quest.CountMatchingItems(impossible, allItems));
+            List<string> fallback = Quest.FindMatchingItemKeys(impossible, allItems, new List<string>(), 0, false);
+            Assert.AreEqual(1, fallback.Count);
+            Assert.AreEqual("ItemCommonCrowbar", fallback[0]);
+        }
+
+        [Test]
+        public void DictionaryI18n_FindMalformedQuoteLines_DetectsBackslashQuotes()
+        {
+            string[] lines = new string[]
+            {
+                ".,English",
+                "Key1,\"Valid \"\"CSV\"\" quotes\"",
+                "Key2,\"Broken \\\"escaped\\\" quotes\""
+            };
+
+            List<int> bad = Assets.Scripts.Content.DictionaryI18n.FindMalformedQuoteLines(lines);
+            Assert.AreEqual(1, bad.Count);
+            Assert.AreEqual(3, bad[0]);
+        }
+
+        [Test]
+        public void QuestValidator_FlagsExploreRetriggerDuplicateTileMultiQItemBareQItemAndOffTile()
+        {
+            var qd = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qd.components = new Dictionary<string, QuestData.QuestComponent>();
+
+            var tile = new QuestData.Tile("TileHall", new Dictionary<string, string>
+            {
+                { "xposition", "0" },
+                { "yposition", "0" },
+                { "side", "TileSideHall" }
+            }, "test.ini");
+            qd.components.Add("TileHall", tile);
+
+            var explore = new QuestData.Token("TokenExploreDoor", new Dictionary<string, string>
+            {
+                { "type", "TokenExplore" },
+                { "xposition", "-5" },
+                { "yposition", "5" }
+            }, null, "test.ini");
+            qd.components.Add("TokenExploreDoor", explore);
+
+            var ev1 = new QuestData.Event("EventA", new Dictionary<string, string>
+            {
+                { "add", "TileHall QItemA QItemB" }
+            }, "test.ini", 0);
+            var ev2 = new QuestData.Event("EventB", new Dictionary<string, string>
+            {
+                { "add", "TileHall" }
+            }, "test.ini", 0);
+            qd.components.Add("EventA", ev1);
+            qd.components.Add("EventB", ev2);
+
+            var dict = new Assets.Scripts.Content.DictionaryI18n(new string[]
+            {
+                ".,English",
+                "EventA.text,Take QItemCrowbar."
+            });
+
+            List<string> warnings = QuestValidator.Validate(qd, true, null, dict);
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("never removed")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("not on a 3.5-unit tile seam")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("outside placed tiles")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileHall") && w.Contains("no vartests guard")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("EventA") && w.Contains("2 QItems")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("QItemCrowbar")));
+        }
+
+        [Test]
+        public void TileSideData_ParsesDoorsAndRotatesEdges()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "name", "Test Tile" },
+                { "pps", "100" },
+                { "size", "7 3.5" },
+                { "doors", "N E:1.75" }
+            };
+            var side = new TileSideData("TileSideTest", data, "test.ini");
+
+            Assert.AreEqual(7f, side.GetWorldSize(0).x);
+            Assert.AreEqual(3.5f, side.GetWorldSize(0).y);
+            Assert.AreEqual(3.5f, side.GetWorldSize(90).x);
+            Assert.AreEqual(7f, side.GetWorldSize(90).y);
+            Assert.IsTrue(side.HasDoorOnEdge("N", 0));
+            Assert.IsTrue(side.HasDoorOnEdge("E", 0));
+            Assert.IsFalse(side.HasDoorOnEdge("S", 0));
+            Assert.IsTrue(side.HasDoorOnEdge("W", 90));
+            Assert.IsTrue(side.HasDoorOnEdge("N", 90));
+        }
+
+        [Test]
+        public void QuestValidator_FlagsDisconnectedTilesMissingRefsAndInfiniteCycle()
+        {
+            var qd = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qd.components = new Dictionary<string, QuestData.QuestComponent>();
+
+            var tile1 = new QuestData.Tile("TileStart", new Dictionary<string, string>
+            {
+                { "xposition", "0" }, { "yposition", "0" }, { "side", "TileSideA" }
+            }, "test.ini");
+            var tileIsland = new QuestData.Tile("TileIsland", new Dictionary<string, string>
+            {
+                { "xposition", "30" }, { "yposition", "-30" }, { "side", "TileSideB" }
+            }, "test.ini");
+            qd.components.Add("TileStart", tile1);
+            qd.components.Add("TileIsland", tileIsland);
+
+            var start = new QuestData.Event("EventStart", new Dictionary<string, string>
+            {
+                { "add", "TileStart MissingToken" }
+            }, "test.ini", 0);
+            var loopA = new QuestData.Event("EventLoopA", new Dictionary<string, string>
+            {
+                { "display", "false" }, { "buttons", "1" }, { "event1", "EventLoopB" }
+            }, "test.ini", 0);
+            var loopB = new QuestData.Event("EventLoopB", new Dictionary<string, string>
+            {
+                { "display", "false" }, { "buttons", "1" }, { "event1", "EventLoopA" }
+            }, "test.ini", 0);
+            qd.components.Add("EventStart", start);
+            qd.components.Add("EventLoopA", loopA);
+            qd.components.Add("EventLoopB", loopB);
+
+            List<string> warnings = QuestValidator.Validate(qd, true, null, null);
+            Assert.IsTrue(warnings.Exists(w => w.Contains("MissingToken")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileIsland") && w.Contains("unreachable")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileIsland") && w.Contains("disconnected")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("Infinite display=false")));
+
+            var smallSide = new TileSideData("TileSideSmall", new Dictionary<string, string>
+            {
+                { "name", "Small" }, { "pps", "100" }, { "traits", "small" }
+            }, "test.ini");
+            var qdSmall = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qdSmall.components = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "TileSmall", new QuestData.Tile("TileSmall", new Dictionary<string, string> { { "xposition", "0" }, { "yposition", "0" }, { "side", "TileSideSmall" } }, "test.ini") },
+                { "TokenOnEmptyHalf", new QuestData.Token("TokenOnEmptyHalf", new Dictionary<string, string> { { "type", "TokenSearch" }, { "xposition", "5.5" }, { "yposition", "-1.75" } }, null, "test.ini") }
+            };
+            var sideList = new Dictionary<string, TileSideData> { { "TileSideSmall", smallSide } };
+            List<string> smallWarnings = QuestValidator.Validate(qdSmall, true, null, null, sideList);
+            Assert.IsTrue(smallWarnings.Exists(w => w.Contains("TokenOnEmptyHalf") && w.Contains("outside placed tiles")));
+        }
+
+        [Test]
+        public void TryResolveDynamicLocation_ResolvesTargetTileOffsetAndTargetToken()
+        {
+            var tile = new QuestData.Tile("TileDining", new Dictionary<string, string>
+            {
+                { "xposition", "14" }, { "yposition", "0" }, { "side", "TileSideDining" }
+            }, "test.ini");
+            var spawnPoint = new QuestData.Token("TokenSpawnPoint1", new Dictionary<string, string>
+            {
+                { "type", "TokenSearch" }, { "xposition", "10" }, { "yposition", "-5" }
+            }, null, "test.ini");
+            var components = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "TileDining", tile },
+                { "TokenSpawnPoint1", spawnPoint }
+            };
+
+            var evTile = new QuestData.Event("EventRelTile", new Dictionary<string, string>
+            {
+                { "targettile", "TileDining" }, { "xposition", "1.75" }, { "yposition", "-1.75" }
+            }, "test.ini", 0);
+            Assert.IsTrue(Quest.TryResolveDynamicLocation(evTile, null, components, null, new System.Random(1)));
+            Assert.AreEqual(15.75f, evTile.location.x, 0.01f);
+            Assert.AreEqual(-1.75f, evTile.location.y, 0.01f);
+
+            var evToken = new QuestData.Event("EventRelToken", new Dictionary<string, string>
+            {
+                { "targettoken", "TokenSpawnPoint1" }
+            }, "test.ini", 0);
+            Assert.IsTrue(Quest.TryResolveDynamicLocation(evToken, null, components, null, new System.Random(1)));
+            Assert.AreEqual(10f, evToken.location.x, 0.01f);
+            Assert.AreEqual(-5f, evToken.location.y, 0.01f);
+        }
+
+        [Test]
+        public void MonsterActivationDelay_And_EventFlare_ParseAndTick()
+        {
+            var spawn = new QuestData.Spawn("SpawnDelayed", new Dictionary<string, string>
+            {
+                { "monster", "MonsterCultist" },
+                { "activationdelay", "2" }
+            }, null, "test.ini");
+            Assert.AreEqual(2, spawn.activationDelay);
+            Assert.IsTrue(spawn.ToString().Contains("activationdelay=2"));
+
+            var m = (Quest.Monster)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(Quest.Monster));
+            m.activationDelay = spawn.activationDelay;
+            Assert.IsFalse(m.CanActivate());
+            m.ResetForNextRound();
+            Assert.AreEqual(1, m.activationDelay);
+            Assert.IsFalse(m.CanActivate());
+            m.ResetForNextRound();
+            Assert.AreEqual(0, m.activationDelay);
+            Assert.IsTrue(m.CanActivate());
+
+            var ev = new QuestData.Event("EventFlare", new Dictionary<string, string>
+            {
+                { "flare", "TileHall" }
+            }, "test.ini", 0);
+            Assert.AreEqual("TileHall", ev.flare);
+            Assert.IsTrue(ev.ToString().Contains("flare=TileHall"));
+        }
+
+        [Test]
+        public void ScenarioVariant_And_TraitExclude_WorkAsExpected()
+        {
+            var quest = (QuestData.Quest)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData.Quest));
+            quest.variants = new string[] { "VariantA", "VariantB" };
+
+            var vars = new VarManager();
+            string chosen = Quest.ApplyScenarioVariant(quest, vars, null, new System.Random(0));
+            Assert.IsTrue(chosen == "VariantA" || chosen == "VariantB");
+            Assert.AreEqual(1f, vars.GetValue("$variant_" + chosen));
+
+            var sword = (ItemData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(ItemData));
+            sword.traits = new string[] { "weapon", "arcane" };
+            var qItem = new QuestData.QItem("QItemExclude", new Dictionary<string, string>
+            {
+                { "traits", "weapon" },
+                { "traitexclude", "arcane" }
+            }, "test.ini");
+            Assert.IsTrue(Quest.HasExcludedTrait(sword, qItem.traitExclude));
+            Assert.IsTrue(qItem.ToString().Contains("traitexclude=arcane"));
+        }
+
+        [Test]
+        public void PuzzlePipe_And_PuzzleRotate_SolveAndRoundTrip()
+        {
+            var pipe = new PuzzlePipe(1, new System.Random(42));
+            Assert.IsFalse(pipe.Solved());
+            for (int i = 0; i < pipe.rotations.Length; i++) pipe.rotations[i] = 0;
+            Assert.IsTrue(pipe.Solved());
+            string pipeIni = pipe.ToString("TestPipe");
+            Assert.IsTrue(pipeIni.Contains("[PuzzlePipeTestPipe]"));
+
+            var rot = new PuzzleRotate(3, 4, new System.Random(7));
+            Assert.IsFalse(rot.Solved());
+            for (int i = 0; i < rot.positions.Length; i++) rot.positions[i] = 0;
+            Assert.IsTrue(rot.Solved());
+            string rotIni = rot.ToString("TestRot");
+            Assert.IsTrue(rotIni.Contains("[PuzzleRotateTestRot]"));
+        }
+
+        [Test]
+        public void CutsceneSequencer_ParsesDurationAndQueuesBeatsInOrder()
+        {
+            var ev = new QuestData.Event("EventIntro", new Dictionary<string, string>
+            {
+                { "duration", "4.5" },
+                { "cutscene", "Beat1 Beat2 Beat3" }
+            }, "test.ini", 0);
+            Assert.AreEqual(4.5f, ev.duration, 0.01f);
+            Assert.AreEqual(3, ev.cutsceneBeats.Length);
+            Assert.IsTrue(ev.ToString().Contains("duration=4.5"));
+            Assert.IsTrue(ev.ToString().Contains("cutscene=Beat1 Beat2 Beat3"));
+
+            var stack = new Stack<EventManager.Event>();
+            var b1 = (EventManager.Event)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(EventManager.Event));
+            b1.qEvent = new QuestData.Event("Beat1");
+            var b2 = (EventManager.Event)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(EventManager.Event));
+            b2.qEvent = new QuestData.Event("Beat2");
+            var b3 = (EventManager.Event)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(EventManager.Event));
+            b3.qEvent = new QuestData.Event("Beat3");
+            var map = new Dictionary<string, EventManager.Event>
+            {
+                { "Beat1", b1 },
+                { "Beat2", b2 },
+                { "Beat3", b3 }
+            };
+            EventManager.QueueCutsceneBeats(ev, stack, map);
+            Assert.AreEqual(3, stack.Count);
+            Assert.AreEqual("Beat1", stack.Pop().qEvent.sectionName);
+            Assert.AreEqual("Beat2", stack.Pop().qEvent.sectionName);
+            Assert.AreEqual("Beat3", stack.Pop().qEvent.sectionName);
+        }
+
         #endregion
     }
 }

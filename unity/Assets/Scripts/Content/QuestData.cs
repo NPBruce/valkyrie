@@ -243,6 +243,7 @@ public class QuestData
         new public static string type = "Tile";
         public int rotation = 0;
         public string tileSideName;
+        public string[] tileSideNames;
         public string customImage = "";
         public float top = 0;
         public float left = 0;
@@ -255,6 +256,7 @@ public class QuestData
             Game game = Game.Get();
             source = "tiles.ini";
             tileSideName = game.cd.Keys<TileSideData>().FirstOrDefault();
+            tileSideNames = string.IsNullOrEmpty(tileSideName) ? new string[0] : new string[] { tileSideName };
         }
 
         // Create tile from ini data
@@ -271,9 +273,14 @@ public class QuestData
 
             // Find the tileside that is used
             tileSideName = "";
+            tileSideNames = new string[0];
             if (data.ContainsKey("side"))
             {
-                tileSideName = data["side"];
+                tileSideNames = data["side"].Split(new char[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+                if (tileSideNames.Length > 0)
+                {
+                    tileSideName = tileSideNames[0];
+                }
             }
             if (data.ContainsKey("customImage"))
             {
@@ -302,7 +309,11 @@ public class QuestData
             string nl = System.Environment.NewLine;
             string r = base.ToString();
 
-            if (tileSideName.Length > 0)
+            if (tileSideNames != null && tileSideNames.Length > 1)
+            {
+                r += "side=" + string.Join(" ", tileSideNames) + nl;
+            }
+            else if (tileSideName.Length > 0)
             {
                 r += "side=" + tileSideName + nl;
             }
@@ -686,9 +697,11 @@ public class QuestData
         public bool unique = false;
         public float uniqueHealthBase = 0;
         public float uniqueHealthHero = 0;
+        public int activationDelay = 0;
         public string[] mTypes;
         public string[] mTraitsRequired;
         public string[] mTraitsPool;
+        public string[] mTraitsExclude;
 
         public string uniquetitle_key { get { return genKey("uniquetitle"); } }
         public string uniquetext_key { get { return genKey("uniquetext"); } }
@@ -709,6 +722,7 @@ public class QuestData
             
             mTraitsRequired = new string[0];
             mTraitsPool = new string[0];
+            mTraitsExclude = new string[0];
 
             // Initialise array
             int maxHeroes = 4;
@@ -750,6 +764,11 @@ public class QuestData
             {
                 mTraitsPool = data["traitpool"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
             }
+            mTraitsExclude = new string[0];
+            if (data.ContainsKey("traitexclude"))
+            {
+                mTraitsExclude = data["traitexclude"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
+            }
 
             // Array of placements by hero count
             int maxHeroes = 4;
@@ -782,6 +801,10 @@ public class QuestData
             if (data.ContainsKey("uniquehealthhero"))
             {
                 float.TryParse(data["uniquehealthhero"], NumberStyles.Float, CultureInfo.InvariantCulture, out uniqueHealthHero);
+            }
+            if (data.ContainsKey("activationdelay"))
+            {
+                int.TryParse(data["activationdelay"], out activationDelay);
             }
         }
 
@@ -880,6 +903,14 @@ public class QuestData
             {
                 r += "activated=true" + nl;
             }
+            if (activationDelay > 0)
+            {
+                r += "activationdelay=" + activationDelay + nl;
+            }
+            if (mTraitsExclude != null && mTraitsExclude.Length > 0)
+            {
+                r += "traitexclude=" + string.Join(" ", mTraitsExclude) + nl;
+            }
             return r;
         }
     }
@@ -907,6 +938,13 @@ public class QuestData
         public string quotaVar = "";
         public string audio = "";
         public List<string> music;
+        public string targetTile = "";
+        public string targetToken = "";
+        public bool hasRelativeOffset = false;
+        public UnityEngine.Vector2 relativeOffset = UnityEngine.Vector2.zero;
+        public string flare = "";
+        public float duration = 0f;
+        public string[] cutsceneBeats = new string[0];
 
         public string text_key { get { return genKey("text"); } }
 
@@ -1048,6 +1086,31 @@ public class QuestData
                     music[i] = music[i].Replace('\\', '/');
                 }
             }
+            if (data.ContainsKey("targettile"))
+            {
+                targetTile = data["targettile"];
+            }
+            if (data.ContainsKey("targettoken"))
+            {
+                targetToken = data["targettoken"];
+            }
+            if ((!string.IsNullOrEmpty(targetTile) || !string.IsNullOrEmpty(targetToken)) && locationSpecified)
+            {
+                hasRelativeOffset = true;
+                relativeOffset = location;
+            }
+            if (data.ContainsKey("flare"))
+            {
+                flare = data["flare"];
+            }
+            if (data.ContainsKey("duration"))
+            {
+                float.TryParse(data["duration"], NumberStyles.Float, CultureInfo.InvariantCulture, out duration);
+            }
+            if (data.ContainsKey("cutscene"))
+            {
+                cutsceneBeats = data["cutscene"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
+            }
         }
 
         // Check all references when a component name is changed
@@ -1149,6 +1212,26 @@ public class QuestData
             if (!heroListName.Equals(""))
             {
                 r += "hero=" + heroListName + nl;
+            }
+            if (!string.IsNullOrEmpty(targetTile))
+            {
+                r += "targettile=" + targetTile + nl;
+            }
+            if (!string.IsNullOrEmpty(targetToken))
+            {
+                r += "targettoken=" + targetToken + nl;
+            }
+            if (!string.IsNullOrEmpty(flare))
+            {
+                r += "flare=" + flare + nl;
+            }
+            if (duration > 0f)
+            {
+                r += "duration=" + duration.ToString(CultureInfo.InvariantCulture) + nl;
+            }
+            if (cutsceneBeats != null && cutsceneBeats.Length > 0)
+            {
+                r += "cutscene=" + string.Join(" ", cutsceneBeats) + nl;
             }
             if (quotaVar.Length > 0)
             {
@@ -1929,6 +2012,7 @@ public class QuestData
         public string[] itemName;
         public string[] traits;
         public string[] traitpool;
+        public string[] traitExclude = new string[0];
         public bool starting = false;
         public string inspect = "";
 
@@ -1982,6 +2066,10 @@ public class QuestData
             {
                 traitpool = new string[0];
             }
+            if (data.ContainsKey("traitexclude"))
+            {
+                traitExclude = data["traitexclude"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
+            }
             if (data.ContainsKey("inspect"))
             {
                 inspect = data["inspect"];
@@ -2026,6 +2114,10 @@ public class QuestData
                 r = r.Substring(0, r.Length - 1) + nl;
             }
 
+            if (traitExclude != null && traitExclude.Length > 0)
+            {
+                r += "traitexclude=" + string.Join(" ", traitExclude) + nl;
+            }
             if (inspect.Length > 0)
             {
                 r += "inspect=" + inspect + nl;
@@ -2087,6 +2179,7 @@ public class QuestData
         public string image = "";
 
         public int minHero = 2;
+        public string[] variants = new string[0];
         public int maxHero = 5;
         public float difficulty = 0;
         public int lengthMin = 0;
@@ -2307,6 +2400,10 @@ public class QuestData
             {
                 float.TryParse(iniData["difficulty"], out difficulty);
             }
+            if (iniData.ContainsKey("variants"))
+            {
+                variants = iniData["variants"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
+            }
 
             if (iniData.ContainsKey("lengthmin"))
             {
@@ -2414,6 +2511,10 @@ public class QuestData
             if (difficulty != 0)
             {
                 r.Append("difficulty=").AppendLine(difficulty.ToString());
+            }
+            if (variants != null && variants.Length > 0)
+            {
+                r.Append("variants=").AppendLine(string.Join(" ", variants));
             }
 
             if (lengthMin != 0)

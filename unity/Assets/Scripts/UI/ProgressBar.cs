@@ -38,7 +38,11 @@ public class ProgressBar : MonoBehaviour {
             {
                 fill = download.downloadProgress * size;
             }
+#if UNITY_2020_2_OR_NEWER
+            else if (download.result == UnityEngine.Networking.UnityWebRequest.Result.Success)
+#else
             else if (!download.isNetworkError && !download.isHttpError)
+#endif
             {
                 fill = size;
             }
