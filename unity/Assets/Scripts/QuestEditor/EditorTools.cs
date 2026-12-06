@@ -88,7 +88,8 @@ public class EditorTools
             game.CurrentQuest.qd,
             game.gameType is MoMGameType,
             game.cd.GetAll<ItemData>(),
-            questDict);
+            questDict,
+            game.cd.GetAll<TileSideData>());
 
         foreach (string w in warnings)
         {
