@@ -3324,6 +3324,28 @@ namespace Valkyrie.UnitTests
             Assert.IsTrue(ev.ToString().Contains("flare=TileHall"));
         }
 
+        [Test]
+        public void ScenarioVariant_And_TraitExclude_WorkAsExpected()
+        {
+            var quest = (QuestData.Quest)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData.Quest));
+            quest.variants = new string[] { "VariantA", "VariantB" };
+
+            var vars = new VarManager();
+            string chosen = Quest.ApplyScenarioVariant(quest, vars, null, new System.Random(0));
+            Assert.IsTrue(chosen == "VariantA" || chosen == "VariantB");
+            Assert.AreEqual(1f, vars.GetValue("$variant_" + chosen));
+
+            var sword = (ItemData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(ItemData));
+            sword.traits = new string[] { "weapon", "arcane" };
+            var qItem = new QuestData.QItem("QItemExclude", new Dictionary<string, string>
+            {
+                { "traits", "weapon" },
+                { "traitexclude", "arcane" }
+            }, "test.ini");
+            Assert.IsTrue(Quest.HasExcludedTrait(sword, qItem.traitExclude));
+            Assert.IsTrue(qItem.ToString().Contains("traitexclude=arcane"));
+        }
+
         #endregion
     }
 }

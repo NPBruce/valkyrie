@@ -701,6 +701,7 @@ public class QuestData
         public string[] mTypes;
         public string[] mTraitsRequired;
         public string[] mTraitsPool;
+        public string[] mTraitsExclude;
 
         public string uniquetitle_key { get { return genKey("uniquetitle"); } }
         public string uniquetext_key { get { return genKey("uniquetext"); } }
@@ -721,6 +722,7 @@ public class QuestData
             
             mTraitsRequired = new string[0];
             mTraitsPool = new string[0];
+            mTraitsExclude = new string[0];
 
             // Initialise array
             int maxHeroes = 4;
@@ -761,6 +763,11 @@ public class QuestData
             if (data.ContainsKey("traitpool"))
             {
                 mTraitsPool = data["traitpool"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
+            }
+            mTraitsExclude = new string[0];
+            if (data.ContainsKey("traitexclude"))
+            {
+                mTraitsExclude = data["traitexclude"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
             }
 
             // Array of placements by hero count
@@ -899,6 +906,10 @@ public class QuestData
             if (activationDelay > 0)
             {
                 r += "activationdelay=" + activationDelay + nl;
+            }
+            if (mTraitsExclude != null && mTraitsExclude.Length > 0)
+            {
+                r += "traitexclude=" + string.Join(" ", mTraitsExclude) + nl;
             }
             return r;
         }
@@ -1983,6 +1994,7 @@ public class QuestData
         public string[] itemName;
         public string[] traits;
         public string[] traitpool;
+        public string[] traitExclude = new string[0];
         public bool starting = false;
         public string inspect = "";
 
@@ -2036,6 +2048,10 @@ public class QuestData
             {
                 traitpool = new string[0];
             }
+            if (data.ContainsKey("traitexclude"))
+            {
+                traitExclude = data["traitexclude"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
+            }
             if (data.ContainsKey("inspect"))
             {
                 inspect = data["inspect"];
@@ -2080,6 +2096,10 @@ public class QuestData
                 r = r.Substring(0, r.Length - 1) + nl;
             }
 
+            if (traitExclude != null && traitExclude.Length > 0)
+            {
+                r += "traitexclude=" + string.Join(" ", traitExclude) + nl;
+            }
             if (inspect.Length > 0)
             {
                 r += "inspect=" + inspect + nl;
@@ -2141,6 +2161,7 @@ public class QuestData
         public string image = "";
 
         public int minHero = 2;
+        public string[] variants = new string[0];
         public int maxHero = 5;
         public float difficulty = 0;
         public int lengthMin = 0;
@@ -2361,6 +2382,10 @@ public class QuestData
             {
                 float.TryParse(iniData["difficulty"], out difficulty);
             }
+            if (iniData.ContainsKey("variants"))
+            {
+                variants = iniData["variants"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
+            }
 
             if (iniData.ContainsKey("lengthmin"))
             {
@@ -2468,6 +2493,10 @@ public class QuestData
             if (difficulty != 0)
             {
                 r.Append("difficulty=").AppendLine(difficulty.ToString());
+            }
+            if (variants != null && variants.Length > 0)
+            {
+                r.Append("variants=").AppendLine(string.Join(" ", variants));
             }
 
             if (lengthMin != 0)
