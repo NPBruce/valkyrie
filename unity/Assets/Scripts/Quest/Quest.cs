@@ -285,6 +285,117 @@ public class Quest
         }
     }
 
+    /// <summary>Resolves targettile / targettoken on an Event or Spawn into world coordinates.</summary>
+    public static bool TryResolveDynamicLocation(
+        QuestData.Event qEvent,
+        Dictionary<string, BoardComponent> boardItems,
+        Dictionary<string, QuestData.QuestComponent> allComponents,
+        IEnumerable<KeyValuePair<string, TileSideData>> tileSides = null,
+        System.Random rng = null)
+    {
+        if (qEvent == null || (string.IsNullOrEmpty(qEvent.targetTile) && string.IsNullOrEmpty(qEvent.targetToken)))
+        {
+            return false;
+        }
+        System.Random rand = rng ?? new System.Random();
+
+        if (!string.IsNullOrEmpty(qEvent.targetToken))
+        {
+            string[] names = qEvent.targetToken.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            List<Vector2> candidates = new List<Vector2>();
+            foreach (string n in names)
+            {
+                if (boardItems != null && boardItems.TryGetValue(n, out BoardComponent bc) && bc is Token tok)
+                {
+                    candidates.Add(tok.qToken.location);
+                }
+            }
+            if (candidates.Count == 0 && allComponents != null)
+            {
+                foreach (string n in names)
+                {
+                    if (allComponents.TryGetValue(n, out QuestData.QuestComponent qc) && qc.locationSpecified)
+                    {
+                        candidates.Add(qc.location);
+                    }
+                }
+            }
+            if (candidates.Count == 0) return false;
+
+            Vector2 chosen = candidates[rand.Next(candidates.Count)];
+            qEvent.location = qEvent.hasRelativeOffset ? chosen + qEvent.relativeOffset : chosen;
+            qEvent.locationSpecified = true;
+            return true;
+        }
+
+        List<QuestData.Tile> tileCandidates = new List<QuestData.Tile>();
+        if (qEvent.targetTile.Trim() == "*")
+        {
+            if (boardItems != null)
+            {
+                foreach (BoardComponent bc in boardItems.Values)
+                {
+                    if (bc is Tile activeTile) tileCandidates.Add(activeTile.qTile);
+                }
+            }
+            if (tileCandidates.Count == 0 && allComponents != null)
+            {
+                foreach (QuestData.QuestComponent qc in allComponents.Values)
+                {
+                    if (qc is QuestData.Tile qt && qt.locationSpecified) tileCandidates.Add(qt);
+                }
+            }
+        }
+        else
+        {
+            string[] names = qEvent.targetTile.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            foreach (string n in names)
+            {
+                if (boardItems != null && boardItems.TryGetValue(n, out BoardComponent bc) && bc is Tile activeTile)
+                {
+                    tileCandidates.Add(activeTile.qTile);
+                }
+            }
+            if (tileCandidates.Count == 0 && allComponents != null)
+            {
+                foreach (string n in names)
+                {
+                    if (allComponents.TryGetValue(n, out QuestData.QuestComponent qc) && qc is QuestData.Tile qt)
+                    {
+                        tileCandidates.Add(qt);
+                    }
+                }
+            }
+        }
+        if (tileCandidates.Count == 0) return false;
+
+        QuestData.Tile selectedTile = tileCandidates[rand.Next(tileCandidates.Count)];
+        if (qEvent.hasRelativeOffset)
+        {
+            qEvent.location = selectedTile.location + qEvent.relativeOffset;
+        }
+        else
+        {
+            Vector2 centerOffset = new Vector2(3.5f, -3.5f);
+            if (tileSides != null)
+            {
+                foreach (KeyValuePair<string, TileSideData> kv in tileSides)
+                {
+                    if (kv.Key == selectedTile.tileSideName)
+                    {
+                        centerOffset = kv.Value.ContainsTrait("small")
+                            ? new Vector2(1.75f, -1.75f)
+                            : new Vector2(3.5f, -3.5f);
+                        break;
+                    }
+                }
+            }
+            qEvent.location = selectedTile.location + centerOffset;
+        }
+        qEvent.locationSpecified = true;
+        return true;
+    }
+
     public void GenerateItemSelection()
     {
         // Clear shops
