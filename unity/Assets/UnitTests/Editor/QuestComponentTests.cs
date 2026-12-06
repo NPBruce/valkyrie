@@ -2882,10 +2882,15 @@ namespace Valkyrie.UnitTests
             {
                 { "name", "Test Tile" },
                 { "pps", "100" },
+                { "size", "7 3.5" },
                 { "doors", "N E:1.75" }
             };
             var side = new TileSideData("TileSideTest", data, "test.ini");
 
+            Assert.AreEqual(7f, side.GetWorldSize(0).x);
+            Assert.AreEqual(3.5f, side.GetWorldSize(0).y);
+            Assert.AreEqual(3.5f, side.GetWorldSize(90).x);
+            Assert.AreEqual(7f, side.GetWorldSize(90).y);
             Assert.IsTrue(side.HasDoorOnEdge("N", 0));
             Assert.IsTrue(side.HasDoorOnEdge("E", 0));
             Assert.IsFalse(side.HasDoorOnEdge("S", 0));
