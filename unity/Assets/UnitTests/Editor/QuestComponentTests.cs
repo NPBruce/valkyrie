@@ -3346,6 +3346,24 @@ namespace Valkyrie.UnitTests
             Assert.IsTrue(qItem.ToString().Contains("traitexclude=arcane"));
         }
 
+        [Test]
+        public void PuzzlePipe_And_PuzzleRotate_SolveAndRoundTrip()
+        {
+            var pipe = new PuzzlePipe(1, new System.Random(42));
+            Assert.IsFalse(pipe.Solved());
+            for (int i = 0; i < pipe.rotations.Length; i++) pipe.rotations[i] = 0;
+            Assert.IsTrue(pipe.Solved());
+            string pipeIni = pipe.ToString("TestPipe");
+            Assert.IsTrue(pipeIni.Contains("[PuzzlePipeTestPipe]"));
+
+            var rot = new PuzzleRotate(3, 4, new System.Random(7));
+            Assert.IsFalse(rot.Solved());
+            for (int i = 0; i < rot.positions.Length; i++) rot.positions[i] = 0;
+            Assert.IsTrue(rot.Solved());
+            string rotIni = rot.ToString("TestRot");
+            Assert.IsTrue(rotIni.Contains("[PuzzleRotateTestRot]"));
+        }
+
         #endregion
     }
 }
