@@ -153,6 +153,24 @@ public class EventManager
         return true;
     }
 
+    /// <summary>Pushes cutscene beat events onto the stack in reverse order so beat 1 runs first.</summary>
+    public static void QueueCutsceneBeats(QuestData.Event qEvent, Stack<Event> stack, Dictionary<string, Event> eventMap = null)
+    {
+        if (qEvent == null || qEvent.cutsceneBeats == null || qEvent.cutsceneBeats.Length == 0 || stack == null)
+        {
+            return;
+        }
+        Dictionary<string, Event> map = eventMap ?? Game.Get().CurrentQuest.eManager.events;
+        for (int i = qEvent.cutsceneBeats.Length - 1; i >= 0; i--)
+        {
+            string beatName = qEvent.cutsceneBeats[i];
+            if (map.TryGetValue(beatName, out Event beatEvent))
+            {
+                stack.Push(beatEvent);
+            }
+        }
+    }
+
     // Trigger next event in stack
     public void TriggerEvent()
     {
@@ -217,6 +235,7 @@ public class EventManager
 
         // Perform var operations
         game.CurrentQuest.vars.Perform(e.qEvent.operations);
+        QueueCutsceneBeats(e.qEvent, eventStack);
         // Update morale change
         if (game.gameType is D2EGameType)
         {

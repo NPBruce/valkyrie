@@ -2875,6 +2875,39 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void CutsceneSequencer_ParsesDurationAndQueuesBeatsInOrder()
+        {
+            var ev = new QuestData.Event("EventIntro", new Dictionary<string, string>
+            {
+                { "duration", "4.5" },
+                { "cutscene", "Beat1 Beat2 Beat3" }
+            }, "test.ini", 0);
+            Assert.AreEqual(4.5f, ev.duration, 0.01f);
+            Assert.AreEqual(3, ev.cutsceneBeats.Length);
+            Assert.IsTrue(ev.ToString().Contains("duration=4.5"));
+            Assert.IsTrue(ev.ToString().Contains("cutscene=Beat1 Beat2 Beat3"));
+
+            var stack = new Stack<EventManager.Event>();
+            var b1 = (EventManager.Event)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(EventManager.Event));
+            b1.qEvent = new QuestData.Event("Beat1");
+            var b2 = (EventManager.Event)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(EventManager.Event));
+            b2.qEvent = new QuestData.Event("Beat2");
+            var b3 = (EventManager.Event)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(EventManager.Event));
+            b3.qEvent = new QuestData.Event("Beat3");
+            var map = new Dictionary<string, EventManager.Event>
+            {
+                { "Beat1", b1 },
+                { "Beat2", b2 },
+                { "Beat3", b3 }
+            };
+            EventManager.QueueCutsceneBeats(ev, stack, map);
+            Assert.AreEqual(3, stack.Count);
+            Assert.AreEqual("Beat1", stack.Pop().qEvent.sectionName);
+            Assert.AreEqual("Beat2", stack.Pop().qEvent.sectionName);
+            Assert.AreEqual("Beat3", stack.Pop().qEvent.sectionName);
+        }
+
         #endregion
     }
 }
