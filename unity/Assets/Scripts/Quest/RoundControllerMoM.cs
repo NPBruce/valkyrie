@@ -74,7 +74,7 @@ public class RoundControllerMoM : RoundController
         // Get the index of all monsters that haven't activated
         for (int i = 0; i < game.CurrentQuest.monsters.Count; i++)
         {
-            if (!game.CurrentQuest.monsters[i].activated)
+            if (game.CurrentQuest.monsters[i].CanActivate())
             {
                 QuestMonster qm = game.CurrentQuest.monsters[i].monsterData as QuestMonster;
                 if (qm != null && qm.activations != null && qm.activations.Length == 1 &&
@@ -200,10 +200,7 @@ public class RoundControllerMoM : RoundController
         //  Clear monster activations
         foreach (Quest.Monster m in game.CurrentQuest.monsters)
         {
-            m.activated = false;
-            m.minionStarted = false;
-            m.masterStarted = false;
-            m.currentActivation = null;
+            m.ResetForNextRound();
         }
 
         // Advance to next round

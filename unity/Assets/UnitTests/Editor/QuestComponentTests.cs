@@ -2875,6 +2875,35 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void MonsterActivationDelay_And_EventFlare_ParseAndTick()
+        {
+            var spawn = new QuestData.Spawn("SpawnDelayed", new Dictionary<string, string>
+            {
+                { "monster", "MonsterCultist" },
+                { "activationdelay", "2" }
+            }, null, "test.ini");
+            Assert.AreEqual(2, spawn.activationDelay);
+            Assert.IsTrue(spawn.ToString().Contains("activationdelay=2"));
+
+            var m = (Quest.Monster)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(Quest.Monster));
+            m.activationDelay = spawn.activationDelay;
+            Assert.IsFalse(m.CanActivate());
+            m.ResetForNextRound();
+            Assert.AreEqual(1, m.activationDelay);
+            Assert.IsFalse(m.CanActivate());
+            m.ResetForNextRound();
+            Assert.AreEqual(0, m.activationDelay);
+            Assert.IsTrue(m.CanActivate());
+
+            var ev = new QuestData.Event("EventFlare", new Dictionary<string, string>
+            {
+                { "flare", "TileHall" }
+            }, "test.ini", 0);
+            Assert.AreEqual("TileHall", ev.flare);
+            Assert.IsTrue(ev.ToString().Contains("flare=TileHall"));
+        }
+
         #endregion
     }
 }
