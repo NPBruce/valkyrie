@@ -2875,6 +2875,40 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void TryResolveDynamicLocation_ResolvesTargetTileOffsetAndTargetToken()
+        {
+            var tile = new QuestData.Tile("TileDining", new Dictionary<string, string>
+            {
+                { "xposition", "14" }, { "yposition", "0" }, { "side", "TileSideDining" }
+            }, "test.ini");
+            var spawnPoint = new QuestData.Token("TokenSpawnPoint1", new Dictionary<string, string>
+            {
+                { "type", "TokenSearch" }, { "xposition", "10" }, { "yposition", "-5" }
+            }, null, "test.ini");
+            var components = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "TileDining", tile },
+                { "TokenSpawnPoint1", spawnPoint }
+            };
+
+            var evTile = new QuestData.Event("EventRelTile", new Dictionary<string, string>
+            {
+                { "targettile", "TileDining" }, { "xposition", "1.75" }, { "yposition", "-1.75" }
+            }, "test.ini", 0);
+            Assert.IsTrue(Quest.TryResolveDynamicLocation(evTile, null, components, null, new System.Random(1)));
+            Assert.AreEqual(15.75f, evTile.location.x, 0.01f);
+            Assert.AreEqual(-1.75f, evTile.location.y, 0.01f);
+
+            var evToken = new QuestData.Event("EventRelToken", new Dictionary<string, string>
+            {
+                { "targettoken", "TokenSpawnPoint1" }
+            }, "test.ini", 0);
+            Assert.IsTrue(Quest.TryResolveDynamicLocation(evToken, null, components, null, new System.Random(1)));
+            Assert.AreEqual(10f, evToken.location.x, 0.01f);
+            Assert.AreEqual(-5f, evToken.location.y, 0.01f);
+        }
+
         #endregion
     }
 }

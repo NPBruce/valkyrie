@@ -907,6 +907,10 @@ public class QuestData
         public string quotaVar = "";
         public string audio = "";
         public List<string> music;
+        public string targetTile = "";
+        public string targetToken = "";
+        public bool hasRelativeOffset = false;
+        public UnityEngine.Vector2 relativeOffset = UnityEngine.Vector2.zero;
 
         public string text_key { get { return genKey("text"); } }
 
@@ -1048,6 +1052,19 @@ public class QuestData
                     music[i] = music[i].Replace('\\', '/');
                 }
             }
+            if (data.ContainsKey("targettile"))
+            {
+                targetTile = data["targettile"];
+            }
+            if (data.ContainsKey("targettoken"))
+            {
+                targetToken = data["targettoken"];
+            }
+            if ((!string.IsNullOrEmpty(targetTile) || !string.IsNullOrEmpty(targetToken)) && locationSpecified)
+            {
+                hasRelativeOffset = true;
+                relativeOffset = location;
+            }
         }
 
         // Check all references when a component name is changed
@@ -1149,6 +1166,14 @@ public class QuestData
             if (!heroListName.Equals(""))
             {
                 r += "hero=" + heroListName + nl;
+            }
+            if (!string.IsNullOrEmpty(targetTile))
+            {
+                r += "targettile=" + targetTile + nl;
+            }
+            if (!string.IsNullOrEmpty(targetToken))
+            {
+                r += "targettoken=" + targetToken + nl;
             }
             if (quotaVar.Length > 0)
             {
