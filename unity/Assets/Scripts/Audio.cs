@@ -15,6 +15,7 @@ public class Audio : MonoBehaviour
     public int musicIndex = 0;
     public float effectVolume;
     public float musicVolume;
+    public float voiceVolume = 1f;
     public List<AudioClip> defaultQuestMusic;
 
     void Start()
@@ -36,6 +37,18 @@ public class Audio : MonoBehaviour
         vSet = game.config.data.Get("UserConfig", "effects");
         float.TryParse(vSet, out effectVolume);
         if (vSet.Length == 0) effectVolume = 1;
+
+        voiceVolume = ResolveVoiceVolume(game.config.data.Get("UserConfig", "voice"), effectVolume);
+    }
+
+    /// <summary>Parses UserConfig voice volume, falling back to effectVolume if unset.</summary>
+    public static float ResolveVoiceVolume(string voiceSetting, float fallbackEffectVolume)
+    {
+        if (!string.IsNullOrEmpty(voiceSetting) && float.TryParse(voiceSetting, out float parsed))
+        {
+            return Mathf.Clamp01(parsed);
+        }
+        return Mathf.Clamp01(fallbackEffectVolume);
     }
 
     private void FixedUpdate()
@@ -85,9 +98,9 @@ public class Audio : MonoBehaviour
         if (files.Count > 0) StartCoroutine(PlayEffect(files[Random.Range(0, files.Count)]));
     }
 
-    public void Play(string file)
+    public void Play(string file, bool isVoice = false)
     {
-        if (file.Length > 0) StartCoroutine(PlayEffect(file));
+        if (file.Length > 0) StartCoroutine(PlayEffect(file, isVoice ? voiceVolume : -1f));
     }
 
     public void PlayTest()
@@ -127,7 +140,7 @@ public class Audio : MonoBehaviour
         if (audioSource.isPlaying) fadeOut = true;
     }
 
-    public IEnumerator PlayEffect(string fileName)
+    public IEnumerator PlayEffect(string fileName, float volumeOverride = -1f)
     {
         using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, AudioType.UNKNOWN))
         {
@@ -138,7 +151,8 @@ public class Audio : MonoBehaviour
             }
             else
             {
-                audioSourceEffect.PlayOneShot(UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(uwr), effectVolume);
+                float vol = volumeOverride >= 0f ? volumeOverride : effectVolume;
+                audioSourceEffect.PlayOneShot(UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(uwr), vol);
             }
         }
     }

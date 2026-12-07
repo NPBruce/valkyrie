@@ -2875,6 +2875,15 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void Audio_ResolveVoiceVolume_FallsBackAndClamps()
+        {
+            Assert.AreEqual(0.6f, Audio.ResolveVoiceVolume("", 0.6f), 0.001f);
+            Assert.AreEqual(0.25f, Audio.ResolveVoiceVolume("0.25", 0.8f), 0.001f);
+            Assert.AreEqual(1f, Audio.ResolveVoiceVolume("1.5", 0.8f), 0.001f);
+            Assert.AreEqual(0f, Audio.ResolveVoiceVolume("-0.2", 0.8f), 0.001f);
+        }
+
         #endregion
     }
 }
