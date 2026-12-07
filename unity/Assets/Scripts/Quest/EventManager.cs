@@ -233,6 +233,10 @@ public class EventManager
                 game.audioControl.PlayAmbient(Quest.FindLocalisedMultimediaFile(e.qEvent.ambient, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)));
             }
         }
+        else if (TextToSpeech.IsEnabled())
+        {
+            TextToSpeech.Speak(e.GetText());
+        }
 
         // Set Music
         if (e.qEvent.music.Count > 0)
@@ -457,6 +461,7 @@ public class EventManager
     // Event ended
     public void EndEvent(QuestData.Event eventData, int state=0)
     {
+        TextToSpeech.Stop();
         // Get list of next events
         List<string> eventList = new List<string>();
         if (eventData.buttons.Count > state)
