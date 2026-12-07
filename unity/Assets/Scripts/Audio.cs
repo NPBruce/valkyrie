@@ -7,6 +7,7 @@ public class Audio : MonoBehaviour
 {
     public AudioSource audioSource;
     public AudioSource audioSourceEffect;
+    public AudioSource audioSourceAmbient;
     public GameObject effectsObject;
     public AudioClip eventClip;
     public List<AudioClip> music;
@@ -36,6 +37,12 @@ public class Audio : MonoBehaviour
         vSet = game.config.data.Get("UserConfig", "effects");
         float.TryParse(vSet, out effectVolume);
         if (vSet.Length == 0) effectVolume = 1;
+
+        GameObject ambientObj = new GameObject("audioambient");
+        ambientObj.transform.SetParent(game.cc.gameObject.transform);
+        audioSourceAmbient = ambientObj.AddComponent<AudioSource>();
+        audioSourceAmbient.loop = true;
+        audioSourceAmbient.volume = musicVolume;
     }
 
     private void FixedUpdate()
@@ -169,5 +176,43 @@ public class Audio : MonoBehaviour
     {
         if(audioSourceEffect!=null)
             audioSourceEffect.Stop();
+    }
+
+    public void PlayAmbient(string file)
+    {
+        if (string.IsNullOrEmpty(file) || file.Equals("none") || file.Equals("stop"))
+        {
+            StopAmbient();
+            return;
+        }
+        StartCoroutine(PlayAmbientLoop(file));
+    }
+
+    public void StopAmbient()
+    {
+        if (audioSourceAmbient != null)
+        {
+            audioSourceAmbient.Stop();
+            audioSourceAmbient.clip = null;
+        }
+    }
+
+    private IEnumerator PlayAmbientLoop(string fileName)
+    {
+        using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, AudioType.UNKNOWN))
+        {
+            yield return uwr.SendWebRequest();
+            if (uwr.isNetworkError || uwr.isHttpError)
+            {
+                ValkyrieDebug.Log("Warning: Unable to load ambient audio: " + fileName + " Error: " + uwr.error);
+            }
+            else if (audioSourceAmbient != null)
+            {
+                audioSourceAmbient.clip = UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(uwr);
+                audioSourceAmbient.loop = true;
+                audioSourceAmbient.volume = musicVolume;
+                audioSourceAmbient.Play();
+            }
+        }
     }
 }

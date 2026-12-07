@@ -182,6 +182,10 @@ public class EventManager
             TriggerEvent();
             return;
         }
+        if (e.qEvent != null && e.qEvent.once && game.CurrentQuest != null && game.CurrentQuest.vars != null)
+        {
+            game.CurrentQuest.vars.SetValue(Event.OnceVarName(e.qEvent.sectionName), 1);
+        }
 
         // Play audio
         if (game.cd.TryGet(e.qEvent.audio, out AudioData audioData))
@@ -191,6 +195,23 @@ public class EventManager
         else if (e.qEvent.audio.Length > 0)
         {
             game.audioControl.Play(Quest.FindLocalisedMultimediaFile(e.qEvent.audio, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)));
+        }
+
+        // Set looping ambient audio
+        if (!string.IsNullOrEmpty(e.qEvent.ambient) && game.audioControl != null)
+        {
+            if (e.qEvent.ambient.Equals("none") || e.qEvent.ambient.Equals("stop"))
+            {
+                game.audioControl.StopAmbient();
+            }
+            else if (game.cd.TryGet(e.qEvent.ambient, out AudioData ambientData))
+            {
+                game.audioControl.PlayAmbient(ambientData.file);
+            }
+            else
+            {
+                game.audioControl.PlayAmbient(Quest.FindLocalisedMultimediaFile(e.qEvent.ambient, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)));
+            }
         }
 
         // Set Music
@@ -747,9 +768,19 @@ public class EventManager
             return false;
         }
 
+        public static string OnceVarName(string eventSectionName)
+        {
+            return "$used_" + eventSectionName;
+        }
+
         // Is this event disabled?
         virtual public bool Disabled()
         {
+            if (qEvent != null && qEvent.once && game.CurrentQuest != null && game.CurrentQuest.vars != null &&
+                game.CurrentQuest.vars.GetValue(OnceVarName(qEvent.sectionName)) != 0)
+            {
+                return true;
+            }
             if (game.debugTests)
                 ValkyrieDebug.Log("Event test " + qEvent.sectionName + " result is : " + game.CurrentQuest.vars.Test(qEvent.tests));
 
