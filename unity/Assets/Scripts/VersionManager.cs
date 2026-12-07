@@ -13,7 +13,7 @@ public class VersionManager
     public static void GetLatestVersionAsync(Action action)
     {
         // check here for official release
-        string url = "https://raw.githubusercontent.com/NPBruce/valkyrie/master/unity/Assets/Resources/prod_version.txt";
+        string url = "https://raw.githubusercontent.com/plbogen2/valkyrie/master/unity/Assets/Resources/prod_version.txt";
 
         version_downloaded_action = action;
 
@@ -25,7 +25,7 @@ public class VersionManager
     /// Provide URL to latest release.</summary>
     public static string GetlatestReleaseURL()
     {
-        string url = "https://github.com/NPBruce/valkyrie/releases/latest";
+        string url = "https://github.com/plbogen2/valkyrie/releases/latest";
         return url;
     }
 
