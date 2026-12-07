@@ -111,6 +111,10 @@ namespace Assets.Scripts.UI
         /// Can also be used to change image render color, is reset to white when image is set.</remarks>
         public void SetBGColor(Color c)
         {
+            if (UIScaler.highContrast && c.a > 0.05f && c.r < 0.2f && c.g < 0.2f && c.b < 0.2f)
+            {
+                c = new Color(0f, 0f, 0f, Mathf.Max(c.a, 0.96f));
+            }
             bg.GetComponent<UnityEngine.UI.Image>().color = c;
         }
 
