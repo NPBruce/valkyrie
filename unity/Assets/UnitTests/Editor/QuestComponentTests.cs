@@ -2875,6 +2875,26 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void Event_BoardAndMonsterActions_ParseAndSerialize()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "movetile", "TileCar:4.5:-2" },
+                { "defeatallmonsters", "true" },
+                { "cooldownchange", "-1" }
+            };
+            var ev = new QuestData.Event("EventShift", data, "", 0);
+            Assert.AreEqual("TileCar:4.5:-2", ev.moveTile);
+            Assert.IsTrue(ev.defeatAllMonsters);
+            Assert.AreEqual(-1, ev.cooldownChange);
+
+            string serialized = ev.ToString();
+            StringAssert.Contains("movetile=TileCar:4.5:-2", serialized);
+            StringAssert.Contains("defeatallmonsters=true", serialized);
+            StringAssert.Contains("cooldownchange=-1", serialized);
+        }
+
         #endregion
     }
 }

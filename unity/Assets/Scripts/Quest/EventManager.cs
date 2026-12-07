@@ -299,6 +299,19 @@ public class EventManager
         game.CurrentQuest.Add(e.qEvent.addComponents, itemList.Count > 1);
         // Remove board components
         game.CurrentQuest.Remove(e.qEvent.removeComponents);
+        // Move tile, defeat all monsters, or adjust monster cooldowns
+        if (!string.IsNullOrEmpty(e.qEvent.moveTile))
+        {
+            game.CurrentQuest.MoveTile(e.qEvent.moveTile);
+        }
+        if (e.qEvent.defeatAllMonsters)
+        {
+            game.CurrentQuest.DefeatAllMonsters();
+        }
+        if (e.qEvent.cooldownChange != 0)
+        {
+            game.CurrentQuest.ChangeMonsterCooldowns(e.qEvent.cooldownChange);
+        }
 
         // Move camera
         if (e.qEvent.locationSpecified && !(e.qEvent is QuestData.UI))
