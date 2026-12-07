@@ -2875,6 +2875,15 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void ToolsButton_ResolveTestHeroCount_ClampsToMinAndMax()
+        {
+            Assert.AreEqual(2, ToolsButton.ResolveTestHeroCount("bad", 2, 4));
+            Assert.AreEqual(2, ToolsButton.ResolveTestHeroCount("1", 2, 4));
+            Assert.AreEqual(3, ToolsButton.ResolveTestHeroCount("3", 2, 4));
+            Assert.AreEqual(4, ToolsButton.ResolveTestHeroCount("9", 2, 4));
+        }
+
         #endregion
     }
 }

@@ -32,7 +32,7 @@ public class GameMenu {
         Game game = Game.Get();
         // Border around menu items
         UIElement ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 12) / 2, 6, 12, 13);
+        ui.SetLocation((UIScaler.GetWidthUnits() - 12) / 2, 6, 12, game.testMode ? 16 : 13);
         new UIElementBorder(ui);
 
         ui = new UIElement();
@@ -70,8 +70,20 @@ public class GameMenu {
         ui.SetFont(game.gameType.GetHeaderFont());
         new UIElementBorder(ui);
 
+        if (game.testMode)
+        {
+            ui = new UIElement();
+            ui.SetLocation((UIScaler.GetWidthUnits() - 10) / 2, 16, 10, 2);
+            ui.SetText(new StringKey("val", "RELOAD"));
+            ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
+            ui.SetFontSize(UIScaler.GetMediumFont());
+            ui.SetFont(game.gameType.GetHeaderFont());
+            ui.SetButton(delegate { ToolsButton.HotReloadTest(); });
+            new UIElementBorder(ui);
+        }
+
         ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 10) / 2, 16, 10, 2);
+        ui.SetLocation((UIScaler.GetWidthUnits() - 10) / 2, game.testMode ? 19 : 16, 10, 2);
         ui.SetText(CommonStringKeys.CANCEL);
         ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
         ui.SetFontSize(UIScaler.GetMediumFont());
