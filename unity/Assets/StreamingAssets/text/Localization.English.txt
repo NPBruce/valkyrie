@@ -25,7 +25,7 @@ ICON_PRODUCT_MAD28,
 // TEXTS
 ABILITY,Ability
 ABOUT,About
-ABOUT_FFG,Valkyrie is a game master helper tool inspired by Fantasy Flight Games' Descent: Road to Legend.  Most images used are imported from FFG applications are are copyright FFG and other rights holders. Languages flags are made by Freepik from www.flaticon.com.
+ABOUT_FFG,Valkyrie is a game master helper tool inspired by Fantasy Flight Games' Descent: Road to Legend. Most images used are imported from FFG applications and are copyright FFG and other rights holders. Language flags are made by Freepik from www.flaticon.com.
 ABOUT_LIBS,Valkyrie uses DotNetZip-For-Unity, NativeFilePicker from yasirkula and has code derived from Unity Studio and .NET Ogg Vorbis Encoder.
 ACTIONS,Actions
 ACTIVATED,Activated
@@ -66,6 +66,7 @@ CAMERA,Camera
 CANCEL,Cancel
 CHOOSE_LANG,Choose Language
 CLEAR_FIRE,Clear Fire
+CLEAR_ELIMINATED,Clear Eliminated
 COLOR,Colour
 COMPONENT_NAME,Component Name:
 COMPONENT_TO_DELETE,Component to Delete:
@@ -167,8 +168,8 @@ NOT_FIRST,Not First
 NO_ATTACK_MESSAGE,No Attack Message:
 
 NUMBER,Number
-NUMBER_HEROS,{0} Heros:
-OK,Ok
+NUMBER_HEROS,{0} Heroes:
+OK,OK
 OP,Op
 OPTIONS,Options
 OPEN_IN_FILE_MANAGER,Open in File Manager
@@ -622,12 +623,12 @@ STATS_AVERAGE_DURATION,Average duration: {0} min
 STATS_NO_AVERAGE_DURATION,Average duration unavailable
 STATS_NO_AVERAGE_WIN_RATIO,Average win ratio unavailable
 
-STATS_DOWNLOAD_ONGOING,Downloading game statistics and rating...\nPlease reload the page in a few seconds
-STATS_ERROR_HTTP,Error getting game statistic, if the problem persists please report the issue on github Valkyrie\n{0}
-STATS_ERROR_NETWORK,Error getting game statistic, please check your internet connection
+STATS_DOWNLOAD_ONGOING,Downloading game statistics and ratings...\nPlease reload the page in a few seconds.
+STATS_ERROR_HTTP,Error getting game statistics. If the problem persists, please report the issue on Valkyrie's GitHub.\n{0}
+STATS_ERROR_NETWORK,Error getting game statistics. Please check your internet connection.
 
-ERROR_HTTP,Error downloading file, if the problem persists please report the issue on github Valkyrie\n{0}
-ERROR_NETWORK,Error downloading file, please check your internet connection
+ERROR_HTTP,Error downloading file. If the problem persists, please report the issue on Valkyrie's GitHub.\n{0}
+ERROR_NETWORK,Error downloading file. Please check your internet connection.
 
 NEW_VERSION_AVAILABLE,New version available!
 
@@ -648,14 +649,14 @@ SORT_BY_WIN_RATIO,Victory ratio
 SORT_BY_DATE,Update date
 
 FILTER_TITLE,Select filters
-FILTER_SELECT_LANG,Select the language(s) you are speaking:
+FILTER_SELECT_LANG,Select the language(s) you speak:
 FILTER_MISSING_EXPANSIONS_ON,Hide scenarios with missing expansions  ☑
 FILTER_MISSING_EXPANSIONS_OFF,Hide scenarios with missing expansions  ☐
 
 AUTHORS_SHORT,Single text line for Authors (for "sort by author" option)
 AUTHORS_UNKNOWN,Unknown authors (needs a scenario update by author)
 
-SYNOPSYS,Synopsys (max 100 characters)
+SYNOPSYS,Synopsis (max 100 characters)
 
 UPDATED_THIS_WEEK,Updated this week
 UPDATED_THIS_MONTH,Updated this month
@@ -663,7 +664,7 @@ UPDATED_THIS_TRIMESTER,Updated this trimester
 UPDATED_THIS_SEMESTER,Updated this semester
 UPDATED_THIS_YEAR,Updated this year
 UPDATED_TWO_YEARS_AGO,Updated two years ago
-UPDATE_OLDER_THAN_TWO_YEAR,Latest update older than two years
+UPDATE_OLDER_THAN_TWO_YEAR,Last updated more than two years ago
 
 GO_OFFLINE,GO OFFLINE
 GO_ONLINE,GO ONLINE
@@ -711,7 +712,7 @@ SELECT_GAME_TYPE,Select Game Type
 
 SEARCH_BY_NAME,Search by Name...
 
-SEARCH_BY_ID,Search by id...
+SEARCH_BY_ID,Search by ID...
 
 CUSTOM_IMAGE,Custom Image
 ORIGINAL,Original
@@ -724,6 +725,6 @@ LANGUAGE,Language
 REPORT_ISSUE,Report an issue
 
 SUCCESS,Success
-IMPORT_SUCCESS,Import successfully completed.
+IMPORT_SUCCESS,Import completed successfully.
 ERROR_INVALID_ZIP_NAME,Invalid ZIP file name. Expected: {0}
 ERROR_MISSING_IMPORT_INI,The ZIP file is missing the required import.ini file.
