@@ -37,6 +37,32 @@ public class ToolsButton
     }
 
     private int heroCount = 0;
+    public static int lastTestHeroCount = 0;
+
+    public static int ResolveTestHeroCount(string savedValue, int min, int max)
+    {
+        int count;
+        if (!int.TryParse(savedValue, out count))
+        {
+            count = min;
+        }
+        if (count < min) count = min;
+        if (count > max) count = max;
+        return count;
+    }
+
+    public static void HotReloadTest()
+    {
+        Game game = Game.Get();
+        if (game == null || game.CurrentQuest == null || string.IsNullOrEmpty(game.CurrentQuest.questPath))
+        {
+            return;
+        }
+        int min = game.CurrentQuest.qd != null ? game.CurrentQuest.qd.quest.minHero : 1;
+        int max = game.CurrentQuest.qd != null ? game.CurrentQuest.qd.quest.maxHero : 4;
+        int count = lastTestHeroCount > 0 ? Mathf.Clamp(lastTestHeroCount, min, max) : min;
+        LaunchTestRun(game.CurrentQuest.questPath, count);
+    }
 
     public void Test()
     {
@@ -171,6 +197,14 @@ public class ToolsButton
         QuestEditor.Save();
 
         string path = game.CurrentQuest.questPath;
+        lastTestHeroCount = heroCount;
+        LaunchTestRun(path, heroCount);
+    }
+
+    private static void LaunchTestRun(string path, int heroCount)
+    {
+        Game game = Game.Get();
+        lastTestHeroCount = heroCount;
         Destroyer.Destroy();
 
         // All content data has been loaded by editor, cleanup everything
