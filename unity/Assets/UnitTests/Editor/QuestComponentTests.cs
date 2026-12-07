@@ -3406,6 +3406,21 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual(0f, Audio.ResolveVoiceVolume("-0.2", 0.8f), 0.001f);
         }
 
+        [Test]
+        public void BoardMinimap_WorldToMinimap_MapsTopLeftAndBottomRight()
+        {
+            var world = new UnityEngine.Rect(0f, -14f, 14f, 14f);
+            var mini = new UnityEngine.Rect(10f, 2f, 10f, 10f);
+
+            UnityEngine.Vector2 topLeft = BoardMinimap.WorldToMinimap(new UnityEngine.Vector2(0f, 0f), world, mini);
+            Assert.AreEqual(10f, topLeft.x, 0.01f);
+            Assert.AreEqual(2f, topLeft.y, 0.01f);
+
+            UnityEngine.Vector2 bottomRight = BoardMinimap.WorldToMinimap(new UnityEngine.Vector2(14f, -14f), world, mini);
+            Assert.AreEqual(20f, bottomRight.x, 0.01f);
+            Assert.AreEqual(12f, bottomRight.y, 0.01f);
+        }
+
         #endregion
     }
 }
