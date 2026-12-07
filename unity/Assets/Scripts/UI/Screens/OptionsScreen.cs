@@ -336,6 +336,27 @@ namespace Assets.Scripts.UI.Screens
 
             effectSlide.value = eVolume;
             effectSlideRev.value = 1 - eVolume;
+
+            // === Auto-TTS fallback row (ROW3 on right) ===
+            ui = new UIElement();
+            ui.SetLocation(rightX, ROW3_Y, RIGHT_W, ROW_LABEL_H);
+            ui.SetText("Auto-TTS");
+            ui.SetFont(game.gameType.GetHeaderFont());
+            ui.SetFontSize(UIScaler.GetMediumFont());
+
+            bool ttsOn = game.config.data.Get("UserConfig", "tts") == "1";
+            ui = new UIElement();
+            ui.SetLocation(rightX, ROW3_Y + ROW_LABEL_H, RIGHT_W, ROW_BTN_H);
+            ui.SetText(ttsOn ? OptionON : OptionOff);
+            ui.SetButton(delegate
+            {
+                bool next = !ttsOn;
+                game.config.data.Add("UserConfig", "tts", next ? "1" : "0");
+                game.config.Save();
+                if (!next) TextToSpeech.Stop();
+                new OptionsScreen();
+            });
+            new UIElementBorder(ui, ttsOn ? Color.white : Color.grey);
         }
 
         /// <summary>

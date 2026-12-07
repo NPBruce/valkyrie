@@ -2875,6 +2875,15 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void TextToSpeech_StripRichText_RemovesMarkupAndNormalizesWhitespace()
+        {
+            string raw = "[b]Investigator[/b]\\nFound {val:TEST} and <i>clues</i>.\nNext line.";
+            string cleaned = TextToSpeech.StripRichText(raw);
+            Assert.AreEqual("Investigator Found and clues. Next line.", cleaned);
+            Assert.AreEqual("", TextToSpeech.StripRichText(null));
+        }
+
         #endregion
     }
 }
