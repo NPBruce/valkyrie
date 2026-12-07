@@ -26,7 +26,7 @@ public class EditorTools
 
         // Menu border
         UIElement ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 20) / 2, 7, 20, 16);
+        ui.SetLocation((UIScaler.GetWidthUnits() - 20) / 2, 7, 20, 19);
         new UIElementBorder(ui);
 
         ui = new UIElement();
@@ -66,7 +66,16 @@ public class EditorTools
         new UIElementBorder(ui);
 
         ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 10) / 2, 20, 10, 2);
+        ui.SetLocation((UIScaler.GetWidthUnits() - 18) / 2, 20, 18, 2);
+        ui.SetText("Node Graph");
+        ui.SetFont(game.gameType.GetHeaderFont());
+        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
+        ui.SetButton(delegate { new EditorGraphWindow(); });
+        new UIElementBorder(ui);
+
+        ui = new UIElement();
+        ui.SetLocation((UIScaler.GetWidthUnits() - 10) / 2, 23, 10, 2);
         ui.SetText(CommonStringKeys.CANCEL);
         ui.SetFont(game.gameType.GetHeaderFont());
         ui.SetFontSize(UIScaler.GetMediumFont());
