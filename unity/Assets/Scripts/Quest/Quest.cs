@@ -1033,6 +1033,12 @@ public class Quest
                 puzzle.Add(kv.Key.Substring("PuzzleTower".Length, kv.Key.Length - "PuzzleTower".Length),
                     new PuzzleTower(kv.Value));
             }
+
+            if (kv.Key.IndexOf("PuzzleLock") == 0)
+            {
+                puzzle.Add(kv.Key.Substring("PuzzleLock".Length, kv.Key.Length - "PuzzleLock".Length),
+                    new PuzzleLock(kv.Value));
+            }
         }
 
         // Restore event quotas
