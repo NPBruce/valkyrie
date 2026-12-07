@@ -906,6 +906,8 @@ public class QuestData
         public int quota = 0;
         public string quotaVar = "";
         public string audio = "";
+        public string ambient = "";
+        public bool once = false;
         public List<string> music;
 
         public string text_key { get { return genKey("text"); } }
@@ -942,6 +944,14 @@ public class QuestData
             if (data.ContainsKey("highlight"))
             {
                 bool.TryParse(data["highlight"], out highlight);
+            }
+            if (data.ContainsKey("ambient"))
+            {
+                ambient = data["ambient"];
+            }
+            if (data.ContainsKey("once"))
+            {
+                bool.TryParse(data["once"], out once);
             }
 
             buttons = new List<QuestButtonData>();
@@ -1187,6 +1197,14 @@ public class QuestData
             if (!trigger.Equals(""))
             {
                 r += "trigger=" + trigger + nl;
+            }
+            if (!string.IsNullOrEmpty(ambient))
+            {
+                r += "ambient=" + ambient + nl;
+            }
+            if (once)
+            {
+                r += "once=true" + nl;
             }
 
             if (randomEvents)
