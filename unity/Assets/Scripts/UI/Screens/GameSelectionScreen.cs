@@ -40,18 +40,19 @@ namespace Assets.Scripts.UI.Screens
 
             ImportManager.Inspect();
 
+            DrawBackdrop();
             DrawBanner();
+            DrawVersionLabel(game.version);
 
-            // first button y offset
-            float offset = 12f;
+            float totalW = UIScaler.GetWidthUnits();
+            float cardW = Mathf.Min(19.5f, (totalW - 6f) / 2f);
+            float gap = Mathf.Min(2.5f, (totalW - cardW * 2f) / 3f);
+            float startX = (totalW - (cardW * 2f + gap)) / 2f;
+            float cardY = 8.0f;
+            float cardH = Mathf.Max(14f, UIScaler.GetHeightUnits() - cardY - 4.0f);
 
-            DrawD2ESection(offset);
-
-            offset += 7f;
-
-            DrawMoMSection(offset);
-
-
+            DrawD2ECard(startX, cardY, cardW, cardH);
+            DrawMoMCard(startX + cardW + gap, cardY, cardW, cardH);
 
             DrawExitButton();
 
@@ -59,97 +60,230 @@ namespace Assets.Scripts.UI.Screens
             VersionManager.GetLatestVersionAsync(CheckForNewValkyrieVersion);
         }
 
+        private void DrawBackdrop()
+        {
+            float totalW = UIScaler.GetWidthUnits();
+            float totalH = UIScaler.GetHeightUnits();
+            float halfW = totalW / 2f;
+
+            DrawSplitBackground("sprites/GameBackgroundD2E", 0f, halfW, totalH);
+            DrawSplitBackground("sprites/GameBackgroundMoM", halfW, totalW - halfW, totalH);
+
+            // Atmospheric dark vignette scrim over both halves
+            UIElement scrim = new UIElement();
+            scrim.SetLocation(0f, 0f, totalW, totalH);
+            scrim.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.62f));
+
+            // Subtle center divider between the two worlds
+            UIElement divider = new UIElement();
+            divider.SetLocation(halfW - 0.04f, 0f, 0.08f, totalH);
+            divider.SetBGColor(new Color(1f, 1f, 1f, 0.14f));
+        }
+
+        private static void DrawSplitBackground(string resourcePath, float x, float w, float h)
+        {
+            UIElement panel = new UIElement();
+            panel.SetLocation(x, 0f, w, h);
+            panel.SetBGColor(Color.black);
+            panel.GetTransform().gameObject.AddComponent<RectMask2D>();
+
+            Texture2D tex = Resources.Load(resourcePath) as Texture2D;
+            if (tex == null) return;
+
+            UIElement art = new UIElement(panel.GetTransform());
+            art.SetLocation(0f, 0f, w, h);
+            art.SetImage(tex, true, AspectRatioFitter.AspectMode.EnvelopeParent);
+            art.SetBGColor(new Color(0.85f, 0.85f, 0.9f, 1f));
+        }
+
         private void DrawBanner()
         {
             Game game = Game.Get();
-            // Banner Image
-            Sprite bannerSprite;
             Texture2D newTex = Resources.Load("sprites/banner") as Texture2D;
+            if (newTex == null) return;
 
             GameObject banner = new GameObject("banner");
             banner.tag = Game.DIALOG;
-
             banner.transform.SetParent(game.uICanvas.transform);
 
+            float bannerW = 16f;
+            float bannerH = 6.0f;
             RectTransform trans = banner.AddComponent<RectTransform>();
-            trans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 1 * UIScaler.GetPixelsPerUnit(), 7f * UIScaler.GetPixelsPerUnit());
-            trans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, (UIScaler.GetWidthUnits() - 18f) * UIScaler.GetPixelsPerUnit() / 2f, 18f * UIScaler.GetPixelsPerUnit());
+            trans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0.9f * UIScaler.GetPixelsPerUnit(), bannerH * UIScaler.GetPixelsPerUnit());
+            trans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, (UIScaler.GetWidthUnits() - bannerW) * UIScaler.GetPixelsPerUnit() / 2f, bannerW * UIScaler.GetPixelsPerUnit());
             banner.AddComponent<CanvasRenderer>();
 
-
             Image image = banner.AddComponent<Image>();
-            bannerSprite = Sprite.Create(newTex, new Rect(0, 0, newTex.width, newTex.height), Vector2.zero, 1);
-            image.sprite = bannerSprite;
+            image.sprite = Sprite.Create(newTex, new Rect(0, 0, newTex.width, newTex.height), Vector2.zero, 1);
+            image.preserveAspect = true;
         }
 
-        private void DrawD2ESection(float offset)
+        private static void DrawVersionLabel(string version)
+        {
+            if (string.IsNullOrEmpty(version)) return;
+            UIElement ver = new UIElement();
+            ver.SetLocation(UIScaler.GetRight(-8f), 0.7f, 7f, 1.4f);
+            ver.SetText("v" + version, new Color(0.75f, 0.8f, 0.88f, 0.85f));
+            ver.SetFontSize(UIScaler.GetSmallerFont());
+            ver.SetTextAlignment(TextAnchor.MiddleRight);
+            ver.SetBGColor(Color.clear);
+        }
+
+        private void DrawD2ECard(float x, float y, float w, float h)
         {
             bool needImport = ImportManager.NeedImport(ValkyrieConstants.typeDescent);
-            Color startColor = needImport ? Color.grey : Color.white;
-            int fontSize = UIScaler.GetMediumFont();
-
-            UIElement ui = new UIElement();
-            ui.SetLocation((UIScaler.GetWidthUnits() - 30) / 2, offset, 30, 3);
-            if (!needImport)
-            {
-                ui.SetText(D2E_NAME, startColor);
-                ui.SetButton(delegate { D2E(); });
-            }
-            else
-            {
-                string message = ImportManager.ImportAvailable(ValkyrieConstants.typeDescent)
-                    ? D2E_NAME.Translate()
-                    : D2E_NAME.Translate() + System.Environment.NewLine + D2E_APP_NOT_FOUND.Translate();
-                if (!ImportManager.ImportAvailable(ValkyrieConstants.typeDescent))
-                    fontSize = (int)(UIScaler.GetMediumFont() / 1.05f);
-                ui.SetText(message, startColor);
-            }
-            ui.SetFontSize(fontSize);
-            ui.SetBGColor(new Color(0, 0.03f, 0f));
-            new UIElementBorder(ui, startColor);
-
-            UIElement importBtn = new UIElement();
-            importBtn.SetLocation((UIScaler.GetWidthUnits() - 14) / 2, offset + 3.2f, 14, 2);
-            importBtn.SetText(needImport ? IMPORT_GAME_DATA : REIMPORT_GAME_DATA);
-            importBtn.SetFontSize(UIScaler.GetSmallFont());
-            importBtn.SetButton(delegate { new ContentImportScreen(ValkyrieConstants.typeDescent, needImport); });
-            importBtn.SetBGColor(new Color(0, 0.03f, 0f));
-            new UIElementBorder(importBtn);
+            bool importAvailable = ImportManager.ImportAvailable(ValkyrieConstants.typeDescent);
+            Color accent = new Color(0.88f, 0.65f, 0.24f, 1f);
+            Font titleFont = Resources.Load("Fonts/ColumbusMT") as Font;
+            DrawGameCard(
+                x, y, w, h,
+                "sprites/GameBackgroundD2E",
+                D2E_NAME,
+                D2E_APP_NOT_FOUND,
+                ValkyrieConstants.typeDescent,
+                needImport,
+                importAvailable,
+                accent,
+                titleFont,
+                delegate { D2E(); });
         }
 
-        private void DrawMoMSection(float offset)
+        private void DrawMoMCard(float x, float y, float w, float h)
         {
             bool needImport = ImportManager.NeedImport(ValkyrieConstants.typeMom);
-            Color startColor = needImport ? Color.grey : Color.white;
-            int fontSize = UIScaler.GetMediumFont();
+            bool importAvailable = ImportManager.ImportAvailable(ValkyrieConstants.typeMom);
+            Color accent = new Color(0.28f, 0.78f, 0.66f, 1f);
+            Font titleFont = Resources.Load("Fonts/MADGaramondPro") as Font;
+            DrawGameCard(
+                x, y, w, h,
+                "sprites/GameBackgroundMoM",
+                MOM_NAME,
+                MOM_APP_NOT_FOUND,
+                ValkyrieConstants.typeMom,
+                needImport,
+                importAvailable,
+                accent,
+                titleFont,
+                delegate { MoM(); });
+        }
 
-            UIElement ui = new UIElement();
-            ui.SetLocation((UIScaler.GetWidthUnits() - 30) / 2, offset, 30, 3);
+        private static void DrawGameCard(
+            float x, float y, float w, float h,
+            string bgResource,
+            StringKey titleKey,
+            StringKey notFoundKey,
+            string gameTypeName,
+            bool needImport,
+            bool importAvailable,
+            Color accentColor,
+            Font titleFont,
+            UnityEngine.Events.UnityAction playAction)
+        {
+            Color borderColor = needImport ? new Color(0.45f, 0.48f, 0.52f, 0.85f) : accentColor;
+
+            // Card outer container (clipped)
+            UIElement card = new UIElement();
+            card.SetLocation(x, y, w, h);
+            card.SetBGColor(new Color(0.05f, 0.06f, 0.08f, 0.95f));
+            card.GetTransform().gameObject.AddComponent<RectMask2D>();
+
+            // Card key-art background
+            Texture2D tex = Resources.Load(bgResource) as Texture2D;
+            if (tex != null)
+            {
+                UIElement art = new UIElement(card.GetTransform());
+                art.SetLocation(0f, 0f, w, h);
+                art.SetImage(tex, true, AspectRatioFitter.AspectMode.EnvelopeParent);
+                art.SetBGColor(needImport ? new Color(0.42f, 0.44f, 0.48f, 1f) : new Color(0.95f, 0.95f, 0.98f, 1f));
+                if (!needImport)
+                {
+                    art.SetButton(playAction);
+                    ApplyButtonHoverTint(art, Color.white, new Color(1.08f, 1.08f, 1.08f, 1f));
+                }
+            }
+
+            // Lower scrim for crisp typography & controls
+            float scrimY = h * 0.42f;
+            UIElement lowerScrim = new UIElement(card.GetTransform());
+            lowerScrim.SetLocation(0f, scrimY, w, h - scrimY);
+            lowerScrim.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.84f));
+
+            // Top accent bar
+            UIElement topBar = new UIElement(card.GetTransform());
+            topBar.SetLocation(0f, 0f, w, 0.22f);
+            topBar.SetBGColor(borderColor);
+
+            // Status pill in top-left of card
+            if (needImport)
+            {
+                UIElement badge = new UIElement(card.GetTransform());
+                badge.SetLocation(0.8f, 0.8f, w - 1.6f, 1.8f);
+                badge.SetText(importAvailable ? IMPORT_GAME_DATA : notFoundKey, new Color(0.96f, 0.78f, 0.35f));
+                badge.SetFontSize(UIScaler.GetSmallerFont());
+                badge.SetBGColor(new Color(0.04f, 0.05f, 0.07f, 0.86f));
+                new UIElementBorder(badge, new Color(0.96f, 0.78f, 0.35f, 0.65f));
+            }
+
+            // Game Title
+            UIElement title = new UIElement(card.GetTransform());
+            title.SetLocation(1.0f, scrimY + 0.5f, w - 2.0f, 3.4f);
+            title.SetText(titleKey, needImport ? new Color(0.76f, 0.78f, 0.82f) : Color.white);
+            if (titleFont != null) title.SetFont(titleFont);
+            title.SetFontSize(UIScaler.GetLargeFont());
+            title.SetTextOutline(Color.black, 2);
+            title.SetBGColor(Color.clear);
+
+            // Primary CTA button (Play or Import)
+            float btnW = w - 3.2f;
+            float primaryY = h - 5.4f;
+            UIElement primaryBtn = new UIElement(card.GetTransform());
+            primaryBtn.SetLocation(1.6f, primaryY, btnW, 2.4f);
             if (!needImport)
             {
-                ui.SetText(MOM_NAME, startColor);
-                ui.SetButton(delegate { MoM(); });
+                Color fill = new Color(accentColor.r * 0.24f, accentColor.g * 0.24f, accentColor.b * 0.24f, 0.94f);
+                primaryBtn.SetText(new StringKey("val", "START"), Color.white);
+                primaryBtn.SetFontSize(UIScaler.GetMediumFont());
+                if (titleFont != null) primaryBtn.SetFont(titleFont);
+                primaryBtn.SetButton(playAction);
+                primaryBtn.SetBGColor(fill);
+                ApplyButtonHoverTint(primaryBtn, fill, accentColor);
+                new UIElementBorder(primaryBtn, accentColor);
             }
             else
             {
-                string message = ImportManager.ImportAvailable(ValkyrieConstants.typeMom)
-                    ? MOM_NAME.Translate()
-                    : MOM_NAME.Translate() + System.Environment.NewLine + MOM_APP_NOT_FOUND.Translate();
-                if (!ImportManager.ImportAvailable(ValkyrieConstants.typeMom))
-                    fontSize = (int)(UIScaler.GetMediumFont() / 1.05f);
-                ui.SetText(message, startColor);
+                Color fill = new Color(0.14f, 0.14f, 0.16f, 0.92f);
+                primaryBtn.SetText(IMPORT_GAME_DATA, importAvailable ? Color.white : Color.grey);
+                primaryBtn.SetFontSize(UIScaler.GetMediumFont());
+                primaryBtn.SetButton(delegate { new ContentImportScreen(gameTypeName, needImport); });
+                primaryBtn.SetBGColor(fill);
+                new UIElementBorder(primaryBtn, borderColor);
             }
-            ui.SetFontSize(fontSize);
-            ui.SetBGColor(new Color(0, 0.03f, 0f));
-            new UIElementBorder(ui, startColor);
 
-            UIElement importBtn = new UIElement();
-            importBtn.SetLocation((UIScaler.GetWidthUnits() - 14) / 2, offset + 3.2f, 14, 2);
-            importBtn.SetText(needImport ? IMPORT_GAME_DATA : REIMPORT_GAME_DATA);
-            importBtn.SetFontSize(UIScaler.GetSmallFont());
-            importBtn.SetButton(delegate { new ContentImportScreen(ValkyrieConstants.typeMom, needImport); });
-            importBtn.SetBGColor(new Color(0, 0.03f, 0f));
-            new UIElementBorder(importBtn);
+            // Secondary Import / Reimport button
+            if (!needImport)
+            {
+                UIElement importBtn = new UIElement(card.GetTransform());
+                importBtn.SetLocation(1.6f, h - 2.5f, btnW, 1.7f);
+                importBtn.SetText(REIMPORT_GAME_DATA, new Color(0.82f, 0.85f, 0.9f));
+                importBtn.SetFontSize(UIScaler.GetSmallerFont());
+                importBtn.SetButton(delegate { new ContentImportScreen(gameTypeName, needImport); });
+                importBtn.SetBGColor(new Color(0.05f, 0.06f, 0.08f, 0.9f));
+                new UIElementBorder(importBtn, new Color(1f, 1f, 1f, 0.25f));
+            }
+
+            new UIElementBorder(card, borderColor);
+        }
+
+        private static void ApplyButtonHoverTint(UIElement element, Color normalColor, Color highlightColor)
+        {
+            Button btn = element.GetTransform().GetComponent<Button>();
+            if (btn == null) return;
+            ColorBlock cb = btn.colors;
+            cb.normalColor = normalColor;
+            cb.highlightedColor = highlightColor;
+            cb.pressedColor = highlightColor * 0.85f;
+            cb.colorMultiplier = 1f;
+            btn.colors = cb;
         }
 
         private void DrawExitButton()
@@ -159,8 +293,8 @@ namespace Assets.Scripts.UI.Screens
             ui.SetText(CommonStringKeys.EXIT, Color.red);
             ui.SetFontSize(UIScaler.GetMediumFont());
             ui.SetButton(Exit);
-            ui.SetBGColor(new Color(0, 0.03f, 0f));
-            new UIElementBorder(ui, Color.red);
+            ui.SetBGColor(new Color(0.10f, 0.02f, 0.03f, 0.9f));
+            new UIElementBorder(ui, new Color(0.85f, 0.22f, 0.22f, 0.9f));
         }
 
         public void D2E()
