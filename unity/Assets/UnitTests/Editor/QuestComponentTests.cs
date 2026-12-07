@@ -2875,6 +2875,35 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void ScenarioGraphModel_Build_DetectsReachabilityAndBrokenLinks()
+        {
+            var components = new Dictionary<string, QuestData.QuestComponent>();
+            components["EventStart"] = new QuestData.Event("EventStart", new Dictionary<string, string>
+            {
+                { "buttons", "1" },
+                { "event1", "EventNext" }
+            }, "", 0);
+            components["EventNext"] = new QuestData.Event("EventNext", new Dictionary<string, string>
+            {
+                { "buttons", "1" },
+                { "event1", "EventMissing" }
+            }, "", 0);
+            components["EventOrphan"] = new QuestData.Event("EventOrphan", new Dictionary<string, string>(), "", 0);
+
+            ScenarioGraphModel model = ScenarioGraphModel.Build(components);
+
+            Assert.AreEqual(3, model.orderedNodes.Count);
+            Assert.AreEqual(0, model.nodes["EventStart"].depth);
+            Assert.AreEqual(ScenarioGraphModel.NodeHealth.Healthy, model.nodes["EventStart"].health);
+            Assert.AreEqual(1, model.nodes["EventNext"].depth);
+            Assert.AreEqual(ScenarioGraphModel.NodeHealth.Warning, model.nodes["EventNext"].health);
+            Assert.AreEqual(-1, model.nodes["EventOrphan"].depth);
+            Assert.AreEqual(ScenarioGraphModel.NodeHealth.Unreachable, model.nodes["EventOrphan"].health);
+            Assert.AreEqual(1, model.unreachableCount);
+            Assert.AreEqual(1, model.brokenLinkCount);
+        }
+
         #endregion
     }
 }
