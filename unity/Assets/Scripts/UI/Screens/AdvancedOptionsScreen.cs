@@ -50,6 +50,7 @@ namespace Assets.Scripts.UI.Screens
             CreateEditorTransparencyElements();
             CreateAudioElements();
             CreateViewLockElements();
+            CreateAccessibilityElements();
             CreateLogElement();
 
             // Button for back to main menu
@@ -179,6 +180,43 @@ namespace Assets.Scripts.UI.Screens
             game.editorTransparency = alpha;
 
             new AdvancedOptionsScreen();
+        }
+
+        private void CreateAccessibilityElements()
+        {
+            string scalePreset = game.config.data.Get("UserConfig", "uiscale");
+            if (string.IsNullOrEmpty(scalePreset)) scalePreset = "default";
+
+            UIElement scaleBtn = new UIElement();
+            scaleBtn.SetLocation(UIScaler.GetHCenter() - 16f, 25.5f, 11f, 2f);
+            scaleBtn.SetText("Text Scale: " + scalePreset.ToUpperInvariant());
+            scaleBtn.SetFont(game.gameType.GetHeaderFont());
+            scaleBtn.SetFontSize(UIScaler.GetSmallFont());
+            scaleBtn.SetButton(delegate
+            {
+                string next = UIScaler.NextScalePreset(scalePreset);
+                game.config.data.Add("UserConfig", "uiscale", next);
+                game.config.Save();
+                UIScaler.textScale = UIScaler.GetScalePresetValue(next);
+                new AdvancedOptionsScreen();
+            });
+            new UIElementBorder(scaleBtn, Color.white);
+
+            bool hc = game.config.data.Get("UserConfig", "highcontrast") == "1";
+            UIElement hcBtn = new UIElement();
+            hcBtn.SetLocation(UIScaler.GetHCenter() + 5f, 25.5f, 11f, 2f);
+            hcBtn.SetText("High Contrast: " + (hc ? "ON" : "OFF"));
+            hcBtn.SetFont(game.gameType.GetHeaderFont());
+            hcBtn.SetFontSize(UIScaler.GetSmallFont());
+            hcBtn.SetButton(delegate
+            {
+                bool next = !hc;
+                game.config.data.Add("UserConfig", "highcontrast", next ? "1" : "0");
+                game.config.Save();
+                UIScaler.highContrast = next;
+                new AdvancedOptionsScreen();
+            });
+            new UIElementBorder(hcBtn, hc ? Color.yellow : Color.grey);
         }
 
         private void CreateLogElement()

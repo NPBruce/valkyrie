@@ -3488,6 +3488,19 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("", TextToSpeech.StripRichText(null));
         }
 
+        [Test]
+        public void UIScaler_ScalePresets_MapAndCycleCorrectly()
+        {
+            Assert.AreEqual(1.0f, UIScaler.GetScalePresetValue(null), 0.001f);
+            Assert.AreEqual(0.9f, UIScaler.GetScalePresetValue("compact"), 0.001f);
+            Assert.AreEqual(1.15f, UIScaler.GetScalePresetValue("large"), 0.001f);
+            Assert.AreEqual(1.3f, UIScaler.GetScalePresetValue("xl"), 0.001f);
+            Assert.AreEqual("large", UIScaler.NextScalePreset("default"));
+            Assert.AreEqual("xl", UIScaler.NextScalePreset("large"));
+            Assert.AreEqual("compact", UIScaler.NextScalePreset("xl"));
+            Assert.AreEqual("default", UIScaler.NextScalePreset("compact"));
+        }
+
         #endregion
     }
 }

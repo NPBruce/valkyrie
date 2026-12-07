@@ -25,6 +25,11 @@ namespace Assets.Scripts.UI
 
         private void CreateBorder(Transform transform, RectTransform rectTrans, string tag, Color color, float thickness = 0.05f)
         {
+            if (UIScaler.highContrast)
+            {
+                if (color == Color.white) color = new Color(1f, 0.92f, 0.23f, 1f);
+                thickness = Mathf.Max(thickness, 0.07f);
+            }
             bLine = new GameObject[4];
 
             // create 4 lines
