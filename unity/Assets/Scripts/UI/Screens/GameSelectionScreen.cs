@@ -48,8 +48,8 @@ namespace Assets.Scripts.UI.Screens
             float cardW = Mathf.Min(19.5f, (totalW - 6f) / 2f);
             float gap = Mathf.Min(2.5f, (totalW - cardW * 2f) / 3f);
             float startX = (totalW - (cardW * 2f + gap)) / 2f;
-            float cardY = 8.0f;
-            float cardH = Mathf.Max(14f, UIScaler.GetHeightUnits() - cardY - 4.0f);
+            float cardH = 10.8f;
+            float cardY = UIScaler.GetHeightUnits() - cardH - 4.5f;
 
             DrawD2ECard(startX, cardY, cardW, cardH);
             DrawMoMCard(startX + cardW + gap, cardY, cardW, cardH);
@@ -91,26 +91,32 @@ namespace Assets.Scripts.UI.Screens
             float totalH = UIScaler.GetHeightUnits();
             float halfW = totalW / 2f;
 
-            DrawSplitBackground("sprites/GameBackgroundD2E", 0f, halfW, totalH);
-            DrawSplitBackground("sprites/GameBackgroundMoM", halfW, totalW - halfW, totalH);
+            bool d2eReady = !ImportManager.NeedImport(ValkyrieConstants.typeDescent);
+            bool momReady = !ImportManager.NeedImport(ValkyrieConstants.typeMom);
+
+            DrawSplitBackground("sprites/GameBackgroundD2E", 0f, halfW, totalH, d2eReady);
+            DrawSplitBackground("sprites/GameBackgroundMoM", halfW, totalW - halfW, totalH, momReady);
 
             // Atmospheric dark vignette scrim over both halves
             UIElement scrim = new UIElement();
             scrim.SetLocation(0f, 0f, totalW, totalH);
-            scrim.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.62f));
+            scrim.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.42f));
+            DisableRaycast(scrim);
 
             // Subtle center divider between the two worlds
             UIElement divider = new UIElement();
             divider.SetLocation(halfW - 0.04f, 0f, 0.08f, totalH);
-            divider.SetBGColor(new Color(1f, 1f, 1f, 0.14f));
+            divider.SetBGColor(new Color(1f, 1f, 1f, 0.16f));
+            DisableRaycast(divider);
         }
 
-        private static void DrawSplitBackground(string resourcePath, float x, float w, float h)
+        private static void DrawSplitBackground(string resourcePath, float x, float w, float h, bool ready)
         {
             UIElement panel = new UIElement();
             panel.SetLocation(x, 0f, w, h);
             panel.SetBGColor(Color.black);
             panel.GetTransform().gameObject.AddComponent<RectMask2D>();
+            DisableRaycast(panel);
 
             Texture2D tex = Resources.Load(resourcePath) as Texture2D;
             if (tex == null) return;
@@ -118,7 +124,8 @@ namespace Assets.Scripts.UI.Screens
             UIElement art = new UIElement(panel.GetTransform());
             art.SetLocation(0f, 0f, w, h);
             art.SetImage(tex, true, AspectRatioFitter.AspectMode.EnvelopeParent);
-            art.SetBGColor(new Color(0.85f, 0.85f, 0.9f, 1f));
+            art.SetBGColor(ready ? new Color(0.92f, 0.92f, 0.96f, 1f) : new Color(0.38f, 0.40f, 0.44f, 1f));
+            DisableRaycast(art);
         }
 
         private void DrawBanner()
@@ -162,7 +169,6 @@ namespace Assets.Scripts.UI.Screens
             Font titleFont = Resources.Load("Fonts/ColumbusMT") as Font;
             DrawGameCard(
                 x, y, w, h,
-                "sprites/GameBackgroundD2E",
                 D2E_NAME,
                 D2E_APP_NOT_FOUND,
                 ValkyrieConstants.typeDescent,
@@ -181,7 +187,6 @@ namespace Assets.Scripts.UI.Screens
             Font titleFont = Resources.Load("Fonts/MADGaramondPro") as Font;
             DrawGameCard(
                 x, y, w, h,
-                "sprites/GameBackgroundMoM",
                 MOM_NAME,
                 MOM_APP_NOT_FOUND,
                 ValkyrieConstants.typeMom,
@@ -194,7 +199,6 @@ namespace Assets.Scripts.UI.Screens
 
         private static void DrawGameCard(
             float x, float y, float w, float h,
-            string bgResource,
             StringKey titleKey,
             StringKey notFoundKey,
             string gameTypeName,
@@ -209,50 +213,12 @@ namespace Assets.Scripts.UI.Screens
                 ? playAction
                 : (importAvailable ? (UnityEngine.Events.UnityAction)delegate { new ContentImportScreen(gameTypeName, needImport); } : null);
 
-            // Card outer container (clipped)
+            // Translucent dark glass card over the split backdrop (no duplicate background image)
             UIElement card = new UIElement();
             card.SetLocation(x, y, w, h);
-            card.SetBGColor(new Color(0.05f, 0.06f, 0.08f, 0.95f));
+            card.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.82f));
             card.GetTransform().gameObject.AddComponent<RectMask2D>();
             DisableRaycast(card);
-
-            // Card key-art background (clickable when ready or importable)
-            Texture2D tex = Resources.Load(bgResource) as Texture2D;
-            if (tex != null)
-            {
-                UIElement art = new UIElement(card.GetTransform());
-                art.SetLocation(0f, 0f, w, h);
-                art.SetImage(tex, true, AspectRatioFitter.AspectMode.EnvelopeParent);
-                Color artNormal = needImport ? new Color(0.42f, 0.44f, 0.48f, 1f) : new Color(0.84f, 0.85f, 0.88f, 1f);
-                art.SetBGColor(artNormal);
-                if (primaryAction != null)
-                {
-                    art.SetButton(primaryAction);
-                    ApplyButtonHoverTint(art, artNormal, needImport ? new Color(0.56f, 0.58f, 0.62f, 1f) : Color.white);
-                }
-                else
-                {
-                    DisableRaycast(art);
-                }
-            }
-
-            // Smooth multi-step gradient into compact bottom panel (leaves top 60% artwork clear)
-            float panelY = h * 0.58f;
-            float fadeStart = h * 0.36f;
-            float fadeStep = (panelY - fadeStart) / 4f;
-            float[] fadeAlphas = { 0.08f, 0.22f, 0.44f, 0.68f };
-            for (int i = 0; i < fadeAlphas.Length; i++)
-            {
-                UIElement band = new UIElement(card.GetTransform());
-                band.SetLocation(0f, fadeStart + i * fadeStep, w, fadeStep + 0.02f);
-                band.SetBGColor(new Color(0.03f, 0.04f, 0.06f, fadeAlphas[i]));
-                DisableRaycast(band);
-            }
-
-            UIElement lowerScrim = new UIElement(card.GetTransform());
-            lowerScrim.SetLocation(0f, panelY, w, h - panelY);
-            lowerScrim.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.88f));
-            DisableRaycast(lowerScrim);
 
             // Top accent bar
             UIElement topBar = new UIElement(card.GetTransform());
@@ -260,21 +226,22 @@ namespace Assets.Scripts.UI.Screens
             topBar.SetBGColor(borderColor);
             DisableRaycast(topBar);
 
-            // Status pill in top-left of card when import is required
+            // Status pill when import is required
             if (needImport)
             {
                 UIElement badge = new UIElement(card.GetTransform());
-                badge.SetLocation(0.8f, 0.8f, w - 1.6f, 1.8f);
+                badge.SetLocation(1.0f, 0.65f, w - 2.0f, 1.5f);
                 badge.SetText(importAvailable ? IMPORT_GAME_DATA : notFoundKey, new Color(0.96f, 0.78f, 0.35f));
                 badge.SetFontSize(UIScaler.GetSmallerFont());
-                badge.SetBGColor(new Color(0.04f, 0.05f, 0.07f, 0.88f));
+                badge.SetBGColor(new Color(0.05f, 0.06f, 0.08f, 0.9f));
                 DisableRaycast(badge);
                 new UIElementBorder(badge, new Color(0.96f, 0.78f, 0.35f, 0.65f));
             }
 
             // Game Title (best-fit + truncated so long titles never collide with buttons)
+            float titleY = needImport ? 2.4f : 0.8f;
             UIElement title = new UIElement(card.GetTransform());
-            title.SetLocation(1.0f, panelY + 0.25f, w - 2.0f, 2.35f);
+            title.SetLocation(1.0f, titleY, w - 2.0f, 2.6f);
             title.SetText(titleKey, needImport ? new Color(0.76f, 0.78f, 0.82f) : Color.white);
             if (titleFont != null) title.SetFont(titleFont);
             title.SetFontSize(UIScaler.GetMediumFont());
