@@ -325,6 +325,10 @@ public class EventManager
             {
                 new PuzzleTowerWindow(e);
             }
+            if (p.puzzleClass.Equals("lock"))
+            {
+                new PuzzleLockWindow(e);
+            }
             return;
         }
 
@@ -403,6 +407,14 @@ public class EventManager
             if (p.puzzleClass.Equals("image"))
             {
                 new PuzzleImageWindow(e);
+            }
+            if (p.puzzleClass.Equals("tower"))
+            {
+                new PuzzleTowerWindow(e);
+            }
+            if (p.puzzleClass.Equals("lock"))
+            {
+                new PuzzleLockWindow(e);
             }
             return;
         }

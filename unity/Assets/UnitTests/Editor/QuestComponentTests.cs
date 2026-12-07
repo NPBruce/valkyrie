@@ -2875,6 +2875,38 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void PuzzleLock_MoveAndSolve_RoundTripsState()
+        {
+            var puzzle = new PuzzleLock(1);
+            Assert.IsFalse(puzzle.Solved());
+            Assert.IsFalse(puzzle.MoveBlock(0, 1)); // blocked by block 1 at (2,1)
+
+            // Move vertical blocker down out of row 2
+            Assert.IsTrue(puzzle.MoveBlock(1, 1));
+            Assert.IsTrue(puzzle.MoveBlock(1, 1));
+            // Move tall vertical blocker at (3,0) down? It's len=3, y=0..2, move down 1->y=1..3, still blocks row 2; move it down more:
+            Assert.IsTrue(puzzle.MoveBlock(2, 1));
+            Assert.IsTrue(puzzle.MoveBlock(2, 1));
+            Assert.IsTrue(puzzle.MoveBlock(2, 1)); // now y=3..5, clears row 2!
+
+            // Slide key block 0 from x=0 to x=4
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.IsTrue(puzzle.MoveBlock(0, 1));
+            }
+            Assert.IsTrue(puzzle.Solved());
+
+            // Round-trip via Dictionary
+            var dict = new Dictionary<string, string>
+            {
+                { "blocks", "4,2,2,True;2,3,2,False" }
+            };
+            var restored = new PuzzleLock(dict);
+            Assert.IsTrue(restored.Solved());
+            StringAssert.Contains("[PuzzleLockTestId]", restored.ToString("TestId"));
+        }
+
         #endregion
     }
 }
