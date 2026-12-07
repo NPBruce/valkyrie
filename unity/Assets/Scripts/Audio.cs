@@ -7,6 +7,7 @@ public class Audio : MonoBehaviour
 {
     public AudioSource audioSource;
     public AudioSource audioSourceEffect;
+    public AudioSource audioSourceAmbient;
     public GameObject effectsObject;
     public AudioClip eventClip;
     public List<AudioClip> music;
@@ -39,6 +40,12 @@ public class Audio : MonoBehaviour
         if (vSet.Length == 0) effectVolume = 1;
 
         voiceVolume = ResolveVoiceVolume(game.config.data.Get("UserConfig", "voice"), effectVolume);
+
+        GameObject ambientObj = new GameObject("audioambient");
+        ambientObj.transform.SetParent(game.cc.gameObject.transform);
+        audioSourceAmbient = ambientObj.AddComponent<AudioSource>();
+        audioSourceAmbient.loop = true;
+        audioSourceAmbient.volume = musicVolume;
     }
 
     /// <summary>Parses UserConfig voice volume, falling back to effectVolume if unset.</summary>
@@ -160,7 +167,7 @@ public class Audio : MonoBehaviour
 #if UNITY_2020_2_OR_NEWER
             if (uwr.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
 #else
-            if (uwr.isNetworkError || uwr.isHttpError)
+            if (uwr.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
 #endif
             {
                 ValkyrieDebug.Log("Warning: Unable to load audio: " + fileName + " Error: " + uwr.error);
@@ -207,5 +214,43 @@ public class Audio : MonoBehaviour
     {
         if(audioSourceEffect!=null)
             audioSourceEffect.Stop();
+    }
+
+    public void PlayAmbient(string file)
+    {
+        if (string.IsNullOrEmpty(file) || file.Equals("none") || file.Equals("stop"))
+        {
+            StopAmbient();
+            return;
+        }
+        StartCoroutine(PlayAmbientLoop(file));
+    }
+
+    public void StopAmbient()
+    {
+        if (audioSourceAmbient != null)
+        {
+            audioSourceAmbient.Stop();
+            audioSourceAmbient.clip = null;
+        }
+    }
+
+    private IEnumerator PlayAmbientLoop(string fileName)
+    {
+        using (UnityEngine.Networking.UnityWebRequest uwr = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(new System.Uri(fileName).AbsoluteUri, AudioType.UNKNOWN))
+        {
+            yield return uwr.SendWebRequest();
+            if (uwr.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
+            {
+                ValkyrieDebug.Log("Warning: Unable to load ambient audio: " + fileName + " Error: " + uwr.error);
+            }
+            else if (audioSourceAmbient != null)
+            {
+                audioSourceAmbient.clip = UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(uwr);
+                audioSourceAmbient.loop = true;
+                audioSourceAmbient.volume = musicVolume;
+                audioSourceAmbient.Play();
+            }
+        }
     }
 }

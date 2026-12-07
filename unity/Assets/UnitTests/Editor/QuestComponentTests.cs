@@ -3461,6 +3461,24 @@ namespace Valkyrie.UnitTests
             StringAssert.Contains("cooldownchange=-1", serialized);
         }
 
+        [Test]
+        public void Event_AmbientAndOnce_ParseAndSerialize()
+        {
+            var data = new Dictionary<string, string>
+            {
+                { "ambient", "rain_loop.ogg" },
+                { "once", "true" }
+            };
+            var ev = new QuestData.Event("EventIntro", data, "", 0);
+            Assert.AreEqual("rain_loop.ogg", ev.ambient);
+            Assert.IsTrue(ev.once);
+            Assert.AreEqual("$used_EventIntro", EventManager.Event.OnceVarName(ev.sectionName));
+
+            string serialized = ev.ToString();
+            StringAssert.Contains("ambient=rain_loop.ogg", serialized);
+            StringAssert.Contains("once=true", serialized);
+        }
+
         #endregion
     }
 }
