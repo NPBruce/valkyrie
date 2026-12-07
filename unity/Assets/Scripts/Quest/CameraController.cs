@@ -51,6 +51,8 @@ public class CameraController : MonoBehaviour {
     public Texture2D screenShot;
 
     public Game game;
+    public static Vector2 lastEventLocation = Vector2.zero;
+    public static bool hasLastEventLocation = false;
 
     // Called by Unity
     void Awake()
@@ -249,6 +251,22 @@ public class CameraController : MonoBehaviour {
                 targetSet = false;
             }
         }
+
+        if (game != null && game.CurrentQuest != null && !game.editMode &&
+            GameObject.FindGameObjectWithTag(Game.DIALOG) == null)
+        {
+            if (Input.GetKeyDown(KeyCode.Home)) JumpToLastEvent();
+            if (Input.GetKeyDown(KeyCode.M)) BoardMinimap.Toggle();
+        }
+    }
+
+    /// <summary>Snaps the camera back to the latest event or activation location.</summary>
+    public static void JumpToLastEvent()
+    {
+        if (hasLastEventLocation)
+        {
+            SetCamera(lastEventLocation);
+        }
     }
 
     // Get mouse position in board space coordinates, rounded for tile location
@@ -308,6 +326,8 @@ public class CameraController : MonoBehaviour {
     // Set camera target position
     public static void SetCamera(Vector2 pos)
     {
+        lastEventLocation = pos;
+        hasLastEventLocation = true;
         if (Game.Get().config.data.Get("UserConfig", "viewLock") == "1" && !Game.Get().editMode) 
         {
             return;
