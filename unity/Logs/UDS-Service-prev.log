@@ -1,0 +1,24 @@
+
+Server arguments:
+  --memory-size 1073741824
+  --shared-postfix 837c0a7227ffa2cc3d4ce3a008f6650d
+  --working-directory Library/DataStore
+  --silent-console
+  --shutdown-grace 0
+  --client-process-check 0
+  --uds-log-file C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity/Logs/UDS-Service.log
+  --debug-log 2
+  -name
+  Unity.DataStore
+
+Initialising UDS system complete:
+  - System type: Service
+  - Resource namespace: 837c0a7227ffa2cc3d4ce3a008f6650d
+  - Shared memory size: 1073741824
+  - Command buffer id: 1052576
+  - Command buffer size: 8192
+  - Hashmap size: 4194304
+Starting Unity Data Store Application
+Unity Data Store Application Complete
+[Warning] Shutting down service while there are still connected clients, client count = 2
+Shut down UDS service system complete

@@ -30,3 +30,30 @@ The following packages were updated:
   com.unity.textmeshpro from version 1.4.1 to 2.1.4
 The following packages were removed:
   com.unity.package-manager-ui@2.0.13
+
+=== Fri Dec  4 19:14:28 2026
+
+Packages were changed.
+Update Mode: updateDependencies
+
+The following packages were added:
+  com.unity.modules.adaptiveperformance@1.0.0
+  com.unity.modules.physicscore2d@1.0.0
+  com.unity.modules.tetgen@1.0.0
+  com.unity.modules.timelinefoundation@1.0.0
+  com.unity.modules.vectorgraphics@1.0.0
+  com.unity.ai.navigation@2.0.17
+  com.unity.modules.accessibility@1.0.0
+  com.unity.multiplayer.center@2.1.0
+The following packages were updated:
+  com.unity.ide.rider from version 1.2.1 to 3.1.0
+  com.unity.ide.visualstudio from version 2.0.15 to 2.0.26
+  com.unity.test-framework from version 1.1.31 to 1.8.0
+  com.unity.timeline from version 1.2.18 to 6.6.0
+  com.unity.ugui from version 1.0.0 to 2.6.0
+  com.unity.xr.legacyinputhelpers from version 2.1.9 to 3.0.1
+The following packages were removed:
+  com.unity.multiplayer-hlapi@1.0.8
+  com.unity.textmeshpro@2.1.4
+  com.unity.toolchain.win-x86_64-linux-x86_64@2.0.10
+  com.unity.modules.vr@1.0.0

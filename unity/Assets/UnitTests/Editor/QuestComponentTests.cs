@@ -3421,6 +3421,26 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual(12f, bottomRight.y, 0.01f);
         }
 
+        [Test]
+        public void PuzzleLock_MoveAndSolve_RoundTripsState()
+        {
+            var puzzle = new PuzzleLock(1);
+            Assert.IsFalse(puzzle.Solved());
+            Assert.IsFalse(puzzle.MoveBlock(0, 1));
+            Assert.IsTrue(puzzle.MoveBlock(1, 1));
+            Assert.IsTrue(puzzle.MoveBlock(1, 1));
+            Assert.IsTrue(puzzle.MoveBlock(2, 1));
+            Assert.IsTrue(puzzle.MoveBlock(2, 1));
+            Assert.IsTrue(puzzle.MoveBlock(2, 1));
+            for (int i = 0; i < 4; i++) Assert.IsTrue(puzzle.MoveBlock(0, 1));
+            Assert.IsTrue(puzzle.Solved());
+
+            var dict = new Dictionary<string, string> { { "blocks", "4,2,2,True;2,3,2,False" } };
+            var restored = new PuzzleLock(dict);
+            Assert.IsTrue(restored.Solved());
+            StringAssert.Contains("[PuzzleLockTestId]", restored.ToString("TestId"));
+        }
+
         #endregion
     }
 }

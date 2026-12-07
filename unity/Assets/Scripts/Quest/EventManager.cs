@@ -411,6 +411,7 @@ public class EventManager
         else if (p.puzzleClass.Equals("tower")) new PuzzleTowerWindow(e);
         else if (p.puzzleClass.Equals("pipe")) new PuzzlePipeWindow(e);
         else if (p.puzzleClass.Equals("rotate")) new PuzzleRotateWindow(e);
+        else if (p.puzzleClass.Equals("lock")) new PuzzleLockWindow(e);
     }
 
     // Event ended

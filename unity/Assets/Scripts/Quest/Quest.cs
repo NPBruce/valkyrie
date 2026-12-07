@@ -1259,6 +1259,10 @@ public class Quest
             {
                 puzzle.Add(kv.Key.Substring("PuzzleRotate".Length), new PuzzleRotate(kv.Value));
             }
+            if (kv.Key.IndexOf("PuzzleLock") == 0)
+            {
+                puzzle.Add(kv.Key.Substring("PuzzleLock".Length), new PuzzleLock(kv.Value));
+            }
         }
 
         // Restore event quotas
