@@ -186,11 +186,11 @@ public class EventManager
         // Play audio
         if (game.cd.TryGet(e.qEvent.audio, out AudioData audioData))
         {
-            game.audioControl.Play(audioData.file);
+            game.audioControl.Play(audioData.file, true);
         }
         else if (e.qEvent.audio.Length > 0)
         {
-            game.audioControl.Play(Quest.FindLocalisedMultimediaFile(e.qEvent.audio, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)));
+            game.audioControl.Play(Quest.FindLocalisedMultimediaFile(e.qEvent.audio, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)), true);
         }
 
         // Set Music

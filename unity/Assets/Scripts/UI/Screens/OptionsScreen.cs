@@ -50,6 +50,8 @@ namespace Assets.Scripts.UI.Screens
         public Slider musicSlideRev;
         public Slider effectSlide;
         public Slider effectSlideRev;
+        public Slider voiceSlide;
+        public Slider voiceSlideRev;
 
         // Create a menu which will take up the whole screen and have options.  All items are dialog for destruction.
         public OptionsScreen()
@@ -336,6 +338,58 @@ namespace Assets.Scripts.UI.Screens
 
             effectSlide.value = eVolume;
             effectSlideRev.value = 1 - eVolume;
+
+            // === Voice row (ROW2 on right) ===
+            ui = new UIElement();
+            ui.SetLocation(rightX, ROW2_Y, RIGHT_W, ROW_LABEL_H);
+            ui.SetText("Voice");
+            ui.SetFont(game.gameType.GetHeaderFont());
+            ui.SetFontSize(UIScaler.GetMediumFont());
+
+            float vVolume = Audio.ResolveVoiceVolume(game.config.data.Get("UserConfig", "voice"), eVolume);
+            float voiceBtnY = ROW2_Y + ROW_LABEL_H;
+            ui = new UIElement();
+            ui.SetLocation(rightX, voiceBtnY, RIGHT_W, ROW_BTN_H);
+            ui.SetBGColor(Color.clear);
+            new UIElementBorder(ui);
+
+            GameObject voiceSlideObj = new GameObject("voiceSlide");
+            voiceSlideObj.tag = Game.DIALOG;
+            voiceSlideObj.transform.SetParent(game.uICanvas.transform);
+            voiceSlide = voiceSlideObj.AddComponent<Slider>();
+            RectTransform voiceSlideRect = voiceSlideObj.GetComponent<RectTransform>();
+            voiceSlideRect.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, voiceBtnY * UIScaler.GetPixelsPerUnit(), ROW_BTN_H * UIScaler.GetPixelsPerUnit());
+            voiceSlideRect.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, rightX * UIScaler.GetPixelsPerUnit(), RIGHT_W * UIScaler.GetPixelsPerUnit());
+            voiceSlide.onValueChanged.AddListener(delegate { UpdateVoice(); });
+
+            GameObject voiceFill = new GameObject("voiceFill");
+            voiceFill.tag = Game.DIALOG;
+            voiceFill.transform.SetParent(voiceSlideObj.transform);
+            voiceFill.AddComponent<Image>().color = Color.white;
+            voiceSlide.fillRect = voiceFill.GetComponent<RectTransform>();
+            voiceSlide.fillRect.offsetMin = Vector2.zero;
+            voiceSlide.fillRect.offsetMax = Vector2.zero;
+
+            GameObject voiceSlideObjRev = new GameObject("voiceSlideRev");
+            voiceSlideObjRev.tag = Game.DIALOG;
+            voiceSlideObjRev.transform.SetParent(game.uICanvas.transform);
+            voiceSlideRev = voiceSlideObjRev.AddComponent<Slider>();
+            RectTransform voiceSlideRectRev = voiceSlideObjRev.GetComponent<RectTransform>();
+            voiceSlideRectRev.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, voiceBtnY * UIScaler.GetPixelsPerUnit(), ROW_BTN_H * UIScaler.GetPixelsPerUnit());
+            voiceSlideRectRev.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, rightX * UIScaler.GetPixelsPerUnit(), RIGHT_W * UIScaler.GetPixelsPerUnit());
+            voiceSlideRev.onValueChanged.AddListener(delegate { UpdateVoiceRev(); });
+            voiceSlideRev.direction = Slider.Direction.RightToLeft;
+
+            GameObject voiceFillRev = new GameObject("voiceFillRev");
+            voiceFillRev.tag = Game.DIALOG;
+            voiceFillRev.transform.SetParent(voiceSlideObjRev.transform);
+            voiceFillRev.AddComponent<Image>().color = Color.clear;
+            voiceSlideRev.fillRect = voiceFillRev.GetComponent<RectTransform>();
+            voiceSlideRev.fillRect.offsetMin = Vector2.zero;
+            voiceSlideRev.fillRect.offsetMax = Vector2.zero;
+
+            voiceSlide.value = vVolume;
+            voiceSlideRev.value = 1 - vVolume;
         }
 
         /// <summary>
@@ -480,6 +534,22 @@ namespace Assets.Scripts.UI.Screens
             game.config.data.Add("UserConfig", "effects", effectSlide.value.ToString());
             game.config.Save();
             game.audioControl.effectVolume = effectSlide.value;
+        }
+
+        private void UpdateVoice()
+        {
+            voiceSlideRev.value = 1 - voiceSlide.value;
+            game.config.data.Add("UserConfig", "voice", voiceSlide.value.ToString());
+            game.config.Save();
+            game.audioControl.voiceVolume = voiceSlide.value;
+        }
+
+        private void UpdateVoiceRev()
+        {
+            voiceSlide.value = 1 - voiceSlideRev.value;
+            game.config.data.Add("UserConfig", "voice", voiceSlide.value.ToString());
+            game.config.Save();
+            game.audioControl.voiceVolume = voiceSlide.value;
         }
 
         private void PlayTestSound()
