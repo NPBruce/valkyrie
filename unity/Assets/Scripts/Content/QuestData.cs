@@ -945,6 +945,9 @@ public class QuestData
         public string flare = "";
         public float duration = 0f;
         public string[] cutsceneBeats = new string[0];
+        public string moveTile = "";
+        public bool defeatAllMonsters = false;
+        public int cooldownChange = 0;
 
         public string text_key { get { return genKey("text"); } }
 
@@ -1047,6 +1050,21 @@ public class QuestData
             else
             {
                 removeComponents = new string[0];
+            }
+
+            if (data.ContainsKey("movetile"))
+            {
+                moveTile = data["movetile"];
+            }
+
+            if (data.ContainsKey("defeatallmonsters"))
+            {
+                bool.TryParse(data["defeatallmonsters"], out defeatAllMonsters);
+            }
+
+            if (data.ContainsKey("cooldownchange"))
+            {
+                int.TryParse(data["cooldownchange"], out cooldownChange);
             }
 
             // trigger event on condition
@@ -1270,6 +1288,18 @@ public class QuestData
             if (!trigger.Equals(""))
             {
                 r += "trigger=" + trigger + nl;
+            }
+            if (!string.IsNullOrEmpty(moveTile))
+            {
+                r += "movetile=" + moveTile + nl;
+            }
+            if (defeatAllMonsters)
+            {
+                r += "defeatallmonsters=true" + nl;
+            }
+            if (cooldownChange != 0)
+            {
+                r += "cooldownchange=" + cooldownChange + nl;
             }
 
             if (randomEvents)

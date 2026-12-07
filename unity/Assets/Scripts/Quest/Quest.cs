@@ -1501,8 +1501,14 @@ public class Quest
         if (name.Equals("#monsters"))
         {
             monsters.Clear();
-            game.monsterCanvas.UpdateList();
-            game.CurrentQuest.vars.SetValue("#monsters", 0);
+            if (game != null && game.monsterCanvas != null)
+            {
+                game.monsterCanvas.UpdateList();
+            }
+            if (vars != null)
+            {
+                vars.SetValue("#monsters", 0);
+            }
         }
 
         if (name.Equals("#boardcomponents"))
@@ -1917,6 +1923,40 @@ public class Quest
     }
 
     // Class for Tile components (use TileSide content data)
+    // Move an active tile on the board ("TileName:x:y")
+    public bool MoveTile(string spec)
+    {
+        if (string.IsNullOrEmpty(spec) || boardItems == null) return false;
+        string[] parts = spec.Split(':');
+        if (parts.Length != 3) return false;
+        float x;
+        float y;
+        if (!float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) return false;
+        if (!float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out y)) return false;
+        BoardComponent bc;
+        if (!boardItems.TryGetValue(parts[0], out bc)) return false;
+        Tile tile = bc as Tile;
+        if (tile == null) return false;
+        tile.MoveTo(x, y);
+        return true;
+    }
+
+    // Defeat/remove all active monsters
+    public void DefeatAllMonsters()
+    {
+        Remove("#monsters");
+    }
+
+    // Adjust activation delay cooldown on all active monsters
+    public void ChangeMonsterCooldowns(int delta)
+    {
+        if (monsters == null || delta == 0) return;
+        foreach (Monster m in monsters)
+        {
+            m.activationDelay = Mathf.Max(0, m.activationDelay + delta);
+        }
+    }
+
     public class Tile : BoardComponent
     {
         // This is the quest information
@@ -1924,6 +1964,18 @@ public class Quest
 
         // This is the component information
         public TileSideData cTile;
+
+
+
+        public void MoveTo(float x, float y)
+        {
+            UnityEngine.Vector2 delta = new UnityEngine.Vector2(x - qTile.location.x, y - qTile.location.y);
+            qTile.location = new UnityEngine.Vector2(x, y);
+            if (unityObject != null)
+            {
+                unityObject.transform.Translate(new UnityEngine.Vector3(delta.x, delta.y, 0), UnityEngine.Space.World);
+            }
+        }
 
         // Construct with data from the quest, pass Game for speed
         public Tile(QuestData.Tile questTile, Game gameObject) : base(gameObject)
@@ -2822,7 +2874,6 @@ public class Quest
 
         // State
         public bool activated = false;
-        public int activationDelay = 0;
         public bool minionStarted = false;
 
         public bool masterStarted = false;
@@ -2855,6 +2906,7 @@ public class Quest
         public StringKey uniqueTitle = StringKey.NULL;
 
         public int healthMod = 0;
+        public int activationDelay = 0;
 
         // Activation is reset each round so that master/minion use the same data and forcing doesn't re roll
         // Note that in RtL forcing activation WILL reroll the selected activation
