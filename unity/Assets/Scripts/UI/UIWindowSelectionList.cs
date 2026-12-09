@@ -17,6 +17,7 @@ namespace Assets.Scripts.UI
         static protected bool alphaSort = false;
         static protected bool reverseSort = false;
         protected bool callAfterCancel = true;
+        protected string filterText = "";
 
         public UIWindowSelectionList(UnityEngine.Events.UnityAction<string> call, string title = "", bool callAfterCancel = false, bool showSortButtons = true)
         {
@@ -84,66 +85,69 @@ namespace Assets.Scripts.UI
 
         virtual public void Update()
         {
-            // Border
+            Destroyer.Dialog();
+
+            // Modern dark-glass container
             UIElement ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-11), 0, 22, 30);
+            ui.SetLocation(UIScaler.GetHCenter(-12), 0.5f, 24, 29);
+            ui.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.96f));
             new UIElementBorder(ui);
 
             // Title
             ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-10), 0, 20, 1);
-            ui.SetText(_title);
+            ui.SetLocation(UIScaler.GetHCenter(-11), 0.7f, 19, 1.4f);
+            ui.SetText(_title, new Color(0.95f, 0.88f, 0.68f));
+            ui.SetFontSize(UIScaler.GetMediumFont());
+            ui.SetBGColor(Color.clear);
 
             // Sort Buttons
             if (_showSortButtons)
             {
                 ui = new UIElement();
-                ui.SetLocation(UIScaler.GetHCenter(8.5f), 1, 1, 1);
+                ui.SetLocation(UIScaler.GetHCenter(8.5f), 0.8f, 1.3f, 1.2f);
                 if (alphaSort)
                 {
-                    ui.SetText("1", Color.white);
-                    ui.SetBGColor(Color.black);
+                    ui.SetText("1", Color.grey);
+                    ui.SetBGColor(new Color(0.06f, 0.08f, 0.11f, 0.9f));
                 }
                 else
                 {
-                    if (reverseSort)
-                    {
-                        ui.SetText("9", Color.black);
-                    }
-                    else
-                    {
-                        ui.SetText("1", Color.black);
-                    }
-                    ui.SetBGColor(Color.white);
+                    ui.SetText(reverseSort ? "9" : "1", Color.white);
+                    ui.SetBGColor(new Color(0.18f, 0.24f, 0.34f, 0.95f));
                 }
                 ui.SetButton(SortNumerical);
                 new UIElementBorder(ui);
 
                 ui = new UIElement();
-                ui.SetLocation(UIScaler.GetHCenter(9.5f), 1, 1, 1);
+                ui.SetLocation(UIScaler.GetHCenter(10.0f), 0.8f, 1.3f, 1.2f);
                 if (alphaSort)
                 {
-                    if (reverseSort)
-                    {
-                        ui.SetText("Z", Color.black);
-                    }
-                    else
-                    {
-                        ui.SetText("A", Color.black);
-                    }
-                    ui.SetBGColor(Color.white);
+                    ui.SetText(reverseSort ? "Z" : "A", Color.white);
+                    ui.SetBGColor(new Color(0.18f, 0.24f, 0.34f, 0.95f));
                 }
                 else
                 {
-                    ui.SetText("A", Color.white);
-                    ui.SetBGColor(Color.black);
+                    ui.SetText("A", Color.grey);
+                    ui.SetBGColor(new Color(0.06f, 0.08f, 0.11f, 0.9f));
                 }
                 ui.SetButton(SortAlpha);
                 new UIElementBorder(ui);
             }
 
+            float listTop = 2.3f;
+            if (items.Count > 6)
+            {
+                var searchBox = new UIElementEditable();
+                searchBox.SetLocation(UIScaler.GetHCenter(-11), 2.3f, 22, 1.4f);
+                searchBox.SetText(filterText);
+                searchBox.SetSingleLine();
+                searchBox.SetButton(delegate { filterText = searchBox.GetText(); Update(); });
+                new UIElementBorder(searchBox);
+                listTop = 4.0f;
+            }
+
             UIElementScrollVertical scrollArea = new UIElementScrollVertical();
-            scrollArea.SetLocation(UIScaler.GetHCenter(-10.5f), 2, 21, 25);
+            scrollArea.SetLocation(UIScaler.GetHCenter(-11), listTop, 22, 27.0f - listTop);
             new UIElementBorder(scrollArea);
 
             List<SelectionItem> toDisplay = new List<SelectionItem>(items.Values);
@@ -155,32 +159,46 @@ namespace Assets.Scripts.UI
             {
                 toDisplay.Reverse();
             }
-            
+
             toDisplay.InsertRange(0, alwaysOnTopItems.Values);
+            if (!string.IsNullOrEmpty(filterText))
+            {
+                string f = filterText.Trim();
+                toDisplay = toDisplay.FindAll(it =>
+                    it.AlwaysOnTop ||
+                    it.GetDisplay().IndexOf(f, System.StringComparison.OrdinalIgnoreCase) >= 0);
+            }
 
             int lineNum = 0;
-            foreach(SelectionItem item in toDisplay)
+            float rowH = 1.35f;
+            float rowStride = 1.45f;
+            foreach (SelectionItem item in toDisplay)
             {
-                // Print the name but select the key
                 string key = item.GetKey();
                 ui = new UIElement(scrollArea.GetScrollTransform());
-                ui.SetLocation(0, (lineNum * 1.05f), 20, 1);
+                ui.SetLocation(0.15f, lineNum * rowStride, 20.5f, rowH);
+                Color itemCol = item.GetColor();
+                bool isDefault = itemCol == Color.white;
+                Color rowBg = isDefault
+                    ? (lineNum % 2 == 0 ? new Color(0.08f, 0.10f, 0.14f, 0.95f) : new Color(0.06f, 0.08f, 0.11f, 0.95f))
+                    : new Color(itemCol.r * 0.28f, itemCol.g * 0.28f, itemCol.b * 0.28f, 0.95f);
+                Color txtCol = isDefault ? Color.white : itemCol;
+                ui.SetBGColor(rowBg);
+                ui.SetText(item.GetDisplay(), txtCol);
                 if (key != null)
                 {
                     ui.SetButton(delegate { SelectItem(key); });
                 }
-                ui.SetBGColor(item.GetColor());
-                ui.SetText(item.GetDisplay(), Color.black);
                 lineNum++;
             }
 
-            scrollArea.SetScrollSize(toDisplay.Count * 1.05f);
+            scrollArea.SetScrollSize(toDisplay.Count * rowStride);
 
             // Cancel button
             ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-4.5f), 28, 9, 1);
-            ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
-            ui.SetText(CommonStringKeys.CANCEL);
+            ui.SetLocation(UIScaler.GetHCenter(-5f), 27.4f, 10, 1.6f);
+            ui.SetBGColor(new Color(0.12f, 0.03f, 0.04f, 0.92f));
+            ui.SetText(CommonStringKeys.CANCEL, Color.red);
             ui.SetButton(delegate
             {
                 Destroyer.Dialog();
@@ -189,7 +207,7 @@ namespace Assets.Scripts.UI
                     _call(null);
                 }
             });
-            new UIElementBorder(ui);
+            new UIElementBorder(ui, new Color(0.85f, 0.25f, 0.25f, 0.85f));
         }
 
         protected void SortNumerical()

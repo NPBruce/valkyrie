@@ -72,6 +72,7 @@ public class ToolsButton
     {
         if (GameObject.FindGameObjectWithTag(Game.DIALOG) != null) return;
         QuestEditor.Save();
+        UIToast.Show("Scenario saved");
         ValkyrieTools.ValkyrieDebug.Log("INFO: Scenario saved via quick save");
     }
 

@@ -100,7 +100,7 @@ namespace Assets.Scripts.UI
             bg.tag = tag;
             UnityEngine.UI.Image uiImage = bg.AddComponent<UnityEngine.UI.Image>();
             // default color
-            uiImage.color = new Color(0, 0, 0, (float)0.9);
+            uiImage.color = new Color(0.055f, 0.07f, 0.10f, 0.92f);
             if (parent == null) parent = Game.Get().uICanvas.transform;
             bg.transform.SetParent(parent);
         }

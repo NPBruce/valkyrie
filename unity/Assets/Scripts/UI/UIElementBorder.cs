@@ -8,9 +8,11 @@ namespace Assets.Scripts.UI
     {
         protected GameObject[] bLine;
 
+        public static readonly Color DefaultBorderColor = new Color(0.62f, 0.68f, 0.78f, 0.42f);
+
         public UIElementBorder(UIElement element)
         {
-            CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), Color.white);
+            CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), DefaultBorderColor);
         }
 
         public UIElementBorder(UIElement element, Color color, float thickness = 0.05f)
@@ -27,7 +29,7 @@ namespace Assets.Scripts.UI
         {
             if (UIScaler.highContrast)
             {
-                if (color == Color.white) color = new Color(1f, 0.92f, 0.23f, 1f);
+                if (color == Color.white || color == DefaultBorderColor) color = new Color(1f, 0.92f, 0.23f, 1f);
                 thickness = Mathf.Max(thickness, 0.07f);
             }
             bLine = new GameObject[4];
@@ -37,7 +39,9 @@ namespace Assets.Scripts.UI
             {
                 bLine[i] = new GameObject("Border" + i);
                 bLine[i].tag = tag;
-                bLine[i].AddComponent<UnityEngine.UI.Image>().color = color;
+                var img = bLine[i].AddComponent<UnityEngine.UI.Image>();
+                img.color = color;
+                img.raycastTarget = false;
                 bLine[i].transform.SetParent(transform);
             }
 
