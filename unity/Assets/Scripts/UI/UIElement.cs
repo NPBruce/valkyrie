@@ -1,6 +1,7 @@
 using UnityEngine;
 using Assets.Scripts.Content;
 using UnityEditor;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Assets.Scripts.UI
@@ -116,6 +117,8 @@ namespace Assets.Scripts.UI
                 c = new Color(0f, 0f, 0f, Mathf.Max(c.a, 0.96f));
             }
             bg.GetComponent<UnityEngine.UI.Image>().color = c;
+            var hover = bg.GetComponent<UIElementHover>();
+            if (hover != null) hover.SetBaseColor(c);
         }
 
         /// <summary>
@@ -223,23 +226,24 @@ namespace Assets.Scripts.UI
             }
             uiButton.interactable = true;
             uiButton.onClick.AddListener(call);
+            EnsureHoverEffect();
             ApplyCompactBestFit();
             if (text != null)
             {
-                uiButton = text.GetComponent<UnityEngine.UI.Button>();
-                if(uiButton==null)
-                { 
-                    uiButton = text.AddComponent<UnityEngine.UI.Button>();
-                }
-                else
-                {
-                    // Multiple actions have been set on this text button, using only the last one
-                    uiButton.onClick.RemoveAllListeners();
-                }
-                uiButton.interactable = true;
-                uiButton.onClick.AddListener(call);
+                var txt = text.GetComponent<UnityEngine.UI.Text>();
+                if (txt != null) txt.raycastTarget = false;
             }
             buttonCall = call;
+        }
+
+        private void EnsureHoverEffect()
+        {
+            if (bg == null) return;
+            var img = bg.GetComponent<UnityEngine.UI.Image>();
+            if (img == null || img.sprite != null) return;
+            var hover = bg.GetComponent<UIElementHover>();
+            if (hover == null) hover = bg.AddComponent<UIElementHover>();
+            hover.SetBaseColor(img.color);
         }
 
         /// <summary>
@@ -706,6 +710,36 @@ namespace Assets.Scripts.UI
                 }
             }
             SetText(content, Color.white);
+        }
+    }
+
+    /// <summary>Subtle pointer hover highlight for interactive UIElement buttons.</summary>
+    public class UIElementHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        private Color baseColor = Color.black;
+        private bool initialized = false;
+
+        public void SetBaseColor(Color c)
+        {
+            baseColor = c;
+            initialized = true;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            var img = GetComponent<UnityEngine.UI.Image>();
+            if (img == null || img.sprite != null) return;
+            if (!initialized) SetBaseColor(img.color);
+            img.color = baseColor.a < 0.05f
+                ? new Color(0.18f, 0.22f, 0.28f, 0.35f)
+                : Color.Lerp(baseColor, new Color(0.28f, 0.34f, 0.42f, Mathf.Max(baseColor.a, 0.94f)), 0.5f);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            var img = GetComponent<UnityEngine.UI.Image>();
+            if (img == null || !initialized) return;
+            img.color = baseColor;
         }
     }
 }

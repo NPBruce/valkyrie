@@ -66,6 +66,22 @@ namespace Assets.Scripts.UI.Screens
             }
 
             float menuButtonsX = UIScaler.GetWidthUnits() * 0.05f;
+
+            // Sleek dark-glass sidebar frame behind menu buttons
+            UIElement sidebar = new UIElement();
+            sidebar.SetLocation(menuButtonsX - 1f, 4.2f, ButtonWidth + 2f, 24.6f);
+            sidebar.SetBGColor(new Color(0.02f, 0.03f, 0.05f, 0.72f));
+            new UIElementBorder(sidebar, new Color(1f, 1f, 1f, 0.25f));
+
+            if (!string.IsNullOrEmpty(game.version))
+            {
+                UIElement ver = new UIElement();
+                ver.SetLocation(UIScaler.GetRight(-8f), 0.8f, 6.5f, 1.4f);
+                ver.SetText("v" + game.version, new Color(0.8f, 0.84f, 0.9f, 0.85f));
+                ver.SetFontSize(UIScaler.GetSmallerFont());
+                ver.SetTextAlignment(TextAnchor.MiddleRight);
+                ver.SetBGColor(Color.clear);
+            }
             
             // Button for start quest/scenario
             ui = new UIElement();

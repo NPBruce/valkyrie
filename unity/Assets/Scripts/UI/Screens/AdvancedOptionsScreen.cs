@@ -40,6 +40,11 @@ namespace Assets.Scripts.UI.Screens
 
         private void CreateElements()
         {
+            UIElement panel = new UIElement();
+            panel.SetLocation(UIScaler.GetHCenter() - 19f, 4.4f, 38f, 23.6f);
+            panel.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.84f));
+            new UIElementBorder(panel, new Color(1f, 1f, 1f, 0.25f));
+
             // Options screen text
             UIElement ui = new UIElement();
             ui.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 3);

@@ -71,6 +71,16 @@ namespace Assets.Scripts.UI.Screens
         /// <param name="game">current game</param>
         private void CreateElements()
         {
+            float rightX = UIScaler.GetHCenter() + RIGHT_X_OFFSET;
+            UIElement leftPanel = new UIElement();
+            leftPanel.SetLocation(LEFT_X - 0.8f, 1.4f, LEFT_W + 1.6f, 24.5f);
+            leftPanel.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.82f));
+            new UIElementBorder(leftPanel, new Color(1f, 1f, 1f, 0.25f));
+
+            UIElement rightPanel = new UIElement();
+            rightPanel.SetLocation(rightX - 0.8f, 1.4f, RIGHT_W + 1.6f, 24.5f);
+            rightPanel.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.82f));
+            new UIElementBorder(rightPanel, new Color(1f, 1f, 1f, 0.25f));
 
             CreateLanguageElements();
 
@@ -89,6 +99,7 @@ namespace Assets.Scripts.UI.Screens
             ui.SetFont(game.gameType.GetHeaderFont());
             ui.SetFontSize(UIScaler.GetMediumFont());
             ui.SetButton(GameStateManager.MainMenu);
+            ui.SetBGColor(new Color(0.10f, 0.02f, 0.03f, 0.9f));
             new UIElementBorder(ui, Color.red);
         }
 

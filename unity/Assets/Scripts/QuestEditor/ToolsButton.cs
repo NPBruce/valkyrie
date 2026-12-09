@@ -16,24 +16,100 @@ public class ToolsButton
         if (!game.editMode)
             return;
 
+        Color barBg = new Color(0.04f, 0.05f, 0.08f, 0.92f);
+
         UIElement ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-6), 0, 6, 1);
+        ui.SetLocation(UIScaler.GetRight(-6), 0, 6, 1.3f);
         ui.SetText(new StringKey("val", "COMPONENTS"));
-        ui.SetButton(delegate
-        { QuestEditorData.TypeSelect(); });
+        ui.SetBGColor(barBg);
+        ui.SetButton(delegate { QuestEditorData.TypeSelect(); });
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-10), 0, 4, 1);
+        ui.SetLocation(UIScaler.GetRight(-10.5f), 0, 4.3f, 1.3f);
         ui.SetText(TOOLS);
+        ui.SetBGColor(barBg);
         ui.SetButton(EditorTools.Create);
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-18), 0, 8, 1);
+        ui.SetLocation(UIScaler.GetRight(-16f), 0, 5.3f, 1.3f);
+        ui.SetText("Graph");
+        ui.SetBGColor(barBg);
+        ui.SetButton(delegate { new EditorGraphWindow(); });
+        new UIElementBorder(ui);
+
+        ui = new UIElement(Game.QUESTUI);
+        ui.SetLocation(UIScaler.GetRight(-22.5f), 0, 6.3f, 1.3f);
+        ui.SetText("Quick Test");
+        ui.SetBGColor(barBg);
+        ui.SetButton(QuickTest);
+        new UIElementBorder(ui, new Color(0.35f, 0.85f, 0.65f, 0.9f));
+
+        ui = new UIElement(Game.QUESTUI);
+        ui.SetLocation(UIScaler.GetRight(-29.5f), 0, 6.8f, 1.3f);
         ui.SetText(new StringKey("val", "SAVE_TEST"));
+        ui.SetBGColor(barBg);
         ui.SetButton(Test);
         new UIElementBorder(ui);
+
+        ui = new UIElement(Game.QUESTUI);
+        ui.SetLocation(UIScaler.GetRight(-34.2f), 0, 4.5f, 1.3f);
+        ui.SetText(new StringKey("val", "SAVE"));
+        ui.SetBGColor(barBg);
+        ui.SetButton(QuickSave);
+        new UIElementBorder(ui, new Color(0.88f, 0.68f, 0.28f, 0.9f));
+
+        var inputObj = new GameObject("EditorToolbarShortcuts");
+        inputObj.tag = Game.QUESTUI;
+        inputObj.transform.SetParent(game.uICanvas.transform);
+        var handler = inputObj.AddComponent<EditorToolbarInputHandler>();
+        handler.onSave = QuickSave;
+        handler.onQuickTest = QuickTest;
+    }
+
+    public static void QuickSave()
+    {
+        if (GameObject.FindGameObjectWithTag(Game.DIALOG) != null) return;
+        QuestEditor.Save();
+        ValkyrieTools.ValkyrieDebug.Log("INFO: Scenario saved via quick save");
+    }
+
+    public void QuickTest()
+    {
+        if (GameObject.FindGameObjectWithTag(Game.DIALOG) != null) return;
+        Game game = Game.Get();
+        if (game == null || game.CurrentQuest == null || game.CurrentQuest.qd == null) return;
+        int min = game.CurrentQuest.qd.quest.minHero;
+        int max = game.CurrentQuest.qd.quest.maxHero;
+        string val = "";
+        Dictionary<string, string> savedData = game.config.data.Get("Valkyrie");
+        if (savedData != null && savedData.ContainsKey("QuestEditorHeroCount"))
+        {
+            val = savedData["QuestEditorHeroCount"];
+        }
+        int count = ResolveTestHeroCount(val, min, max);
+        QuestEditor.Save();
+        LaunchTestRun(game.CurrentQuest.questPath, count);
+    }
+
+    private class EditorToolbarInputHandler : MonoBehaviour
+    {
+        public System.Action onSave;
+        public System.Action onQuickTest;
+
+        private void Update()
+        {
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            if (ctrl && Input.GetKeyDown(KeyCode.S))
+            {
+                onSave?.Invoke();
+            }
+            else if (Input.GetKeyDown(KeyCode.F5))
+            {
+                onQuickTest?.Invoke();
+            }
+        }
     }
 
     private int heroCount = 0;
