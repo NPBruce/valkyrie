@@ -188,7 +188,7 @@ namespace Assets.Scripts.UI.Screens
             if (string.IsNullOrEmpty(scalePreset)) scalePreset = "default";
 
             UIElement scaleBtn = new UIElement();
-            scaleBtn.SetLocation(UIScaler.GetHCenter() - 16f, 25.5f, 11f, 2f);
+            scaleBtn.SetLocation(UIScaler.GetHCenter() - 18f, 25.5f, 11f, 2f);
             scaleBtn.SetText("Text Scale: " + scalePreset.ToUpperInvariant());
             scaleBtn.SetFont(game.gameType.GetHeaderFont());
             scaleBtn.SetFontSize(UIScaler.GetSmallFont());
@@ -202,9 +202,48 @@ namespace Assets.Scripts.UI.Screens
             });
             new UIElementBorder(scaleBtn, Color.white);
 
+            string currentMat = TableMatManager.NormalizePreset(game.config.data.Get("UserConfig", "tablemat"));
+            UIElement matLabel = new UIElement();
+            matLabel.SetLocation(UIScaler.GetHCenter() - 6f, 24.3f, 12f, 1.1f);
+            matLabel.SetText("Table Mat: " + TableMatManager.GetPresetDisplayName(currentMat));
+            matLabel.SetFont(game.gameType.GetHeaderFont());
+            matLabel.SetFontSize(UIScaler.GetSmallerFont());
+            matLabel.SetBGColor(Color.clear);
+
+            float swatchSize = 2.0f;
+            float swatchGap = 0.35f;
+            float totalSwatchesW = TableMatManager.Presets.Length * swatchSize + (TableMatManager.Presets.Length - 1) * swatchGap;
+            float swatchStartX = UIScaler.GetHCenter(-totalSwatchesW * 0.5f);
+            for (int i = 0; i < TableMatManager.Presets.Length; i++)
+            {
+                string preset = TableMatManager.Presets[i];
+                bool selected = preset == currentMat;
+                UIElement swatch = new UIElement();
+                swatch.SetLocation(swatchStartX + i * (swatchSize + swatchGap), 25.5f, swatchSize, swatchSize);
+                Texture2D previewTex = TableMatManager.GetOrBuildPresetTexture(preset, 64);
+                if (previewTex != null)
+                {
+                    swatch.SetImage(previewTex);
+                }
+                else
+                {
+                    swatch.SetBGColor(new Color(0.02f, 0.02f, 0.03f, 1f));
+                    swatch.SetText("None", Color.grey);
+                    swatch.SetFontSize(UIScaler.GetSmallerFont());
+                }
+                swatch.SetButton(delegate
+                {
+                    game.config.data.Add("UserConfig", "tablemat", preset);
+                    game.config.Save();
+                    if (game.CurrentQuest != null) TableMatManager.Apply(game.CurrentQuest);
+                    new AdvancedOptionsScreen();
+                });
+                new UIElementBorder(swatch, selected ? new Color(0.92f, 0.76f, 0.32f, 1f) : new Color(0.45f, 0.45f, 0.48f, 0.8f));
+            }
+
             bool hc = game.config.data.Get("UserConfig", "highcontrast") == "1";
             UIElement hcBtn = new UIElement();
-            hcBtn.SetLocation(UIScaler.GetHCenter() + 5f, 25.5f, 11f, 2f);
+            hcBtn.SetLocation(UIScaler.GetHCenter() + 7f, 25.5f, 11f, 2f);
             hcBtn.SetText("High Contrast: " + (hc ? "ON" : "OFF"));
             hcBtn.SetFont(game.gameType.GetHeaderFont());
             hcBtn.SetFontSize(UIScaler.GetSmallFont());
@@ -222,7 +261,7 @@ namespace Assets.Scripts.UI.Screens
         private void CreateLogElement()
         {
             UIElement ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter() - 4, 25.5f, 8, 2);
+            ui.SetLocation(UIScaler.GetRight(-9), UIScaler.GetBottom(-3), 8, 2);
             ui.SetText(EXPORT_LOG);
             ui.SetFont(game.gameType.GetHeaderFont());
             ui.SetFontSize(UIScaler.GetSmallFont());

@@ -222,8 +222,14 @@ namespace Assets.Scripts.UI.Screens
             ValkyrieDebug.Log("INFO: Return to game selection");
             // Clean up everything
             Destroyer.Destroy();
-            Game.Get().gameType = new NoGameType();
-            new GameSelectionScreen();
+            Game game = Game.Get();
+            if (game.config != null && game.config.data != null)
+            {
+                game.config.data.Add("UserConfig", "rememberGame", "0");
+                game.config.Save();
+            }
+            game.gameType = new NoGameType();
+            new GameSelectionScreen(false);
         }
 
         static int click_counter = 0;

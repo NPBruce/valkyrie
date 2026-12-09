@@ -228,6 +228,7 @@ public class Quest
         defaultMusicOn = q.defaultMusicOn;
 
         GenerateItemSelection();
+        TableMatManager.Apply(this);
         eManager = new EventManager();
 
         // Populate null hero list, these can then be selected as hero types
@@ -924,6 +925,7 @@ public class Quest
         activeShop = "";
 
         GenerateItemSelection();
+        TableMatManager.Apply(this);
         eManager = new EventManager();
 
         // Set quest vars for selected expansions

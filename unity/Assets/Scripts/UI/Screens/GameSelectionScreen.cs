@@ -23,9 +23,43 @@ namespace Assets.Scripts.UI.Screens
         private static readonly StringKey IMPORT_GAME_DATA   = new StringKey("val", "IMPORT_GAME_DATA");
         private static readonly StringKey REIMPORT_GAME_DATA = new StringKey("val", "REIMPORT_GAME_DATA");
 
-        // Create a menu which will take up the whole screen and have options.  All items are dialog for destruction.
-        public GameSelectionScreen()
+        private static bool initialLaunchChecked = false;
+
+        public static string ResolveAutoLaunchGame(string rememberSetting, string defaultGame, bool d2eImported, bool momImported)
         {
+            if (rememberSetting != "1" || string.IsNullOrEmpty(defaultGame)) return "";
+            if (defaultGame == ValkyrieConstants.typeDescent && d2eImported) return ValkyrieConstants.typeDescent;
+            if (defaultGame == ValkyrieConstants.typeMom && momImported) return ValkyrieConstants.typeMom;
+            return "";
+        }
+
+        // Create a menu which will take up the whole screen and have options.  All items are dialog for destruction.
+        public GameSelectionScreen(bool allowAutoLaunch = true)
+        {
+            if (allowAutoLaunch && !initialLaunchChecked)
+            {
+                initialLaunchChecked = true;
+                Game game = Game.Get();
+                if (game != null && game.config != null && game.config.data != null)
+                {
+                    ImportManager.Inspect();
+                    string auto = ResolveAutoLaunchGame(
+                        game.config.data.Get("UserConfig", "rememberGame"),
+                        game.config.data.Get("UserConfig", "defaultGame"),
+                        !ImportManager.NeedImport(ValkyrieConstants.typeDescent),
+                        !ImportManager.NeedImport(ValkyrieConstants.typeMom));
+                    if (auto == ValkyrieConstants.typeDescent)
+                    {
+                        D2E();
+                        return;
+                    }
+                    if (auto == ValkyrieConstants.typeMom)
+                    {
+                        MoM();
+                        return;
+                    }
+                }
+            }
             Draw();
         }
 
@@ -55,6 +89,7 @@ namespace Assets.Scripts.UI.Screens
             DrawMoMCard(startX + cardW + gap, cardY, cardW, cardH);
 
             DrawExitButton();
+            DrawRememberChoiceToggle();
             AttachKeyboardShortcuts();
 
             // will display a button if a new version is available
@@ -335,6 +370,31 @@ namespace Assets.Scripts.UI.Screens
             }
         }
 
+        private void DrawRememberChoiceToggle()
+        {
+            Game game = Game.Get();
+            bool remember = game != null && game.config != null && game.config.data != null &&
+                            game.config.data.Get("UserConfig", "rememberGame") == "1";
+            Color fill = remember ? new Color(0.08f, 0.14f, 0.12f, 0.92f) : new Color(0.05f, 0.06f, 0.08f, 0.9f);
+            Color border = remember ? new Color(0.35f, 0.85f, 0.7f, 0.9f) : new Color(1f, 1f, 1f, 0.28f);
+
+            UIElement ui = new UIElement();
+            ui.SetLocation(UIScaler.GetHCenter(-7.5f), UIScaler.GetBottom(-3), 15f, 2f);
+            ui.SetText("Remember Choice: " + (remember ? "ON" : "OFF"), remember ? Color.white : new Color(0.8f, 0.84f, 0.9f));
+            ui.SetFontSize(UIScaler.GetSmallerFont());
+            ui.SetButton(delegate
+            {
+                if (game == null || game.config == null || game.config.data == null) return;
+                bool next = !remember;
+                game.config.data.Add("UserConfig", "rememberGame", next ? "1" : "0");
+                game.config.Save();
+                Draw();
+            });
+            ui.SetBGColor(fill);
+            ApplyButtonHoverTint(ui, fill, new Color(0.16f, 0.22f, 0.26f, 0.95f));
+            new UIElementBorder(ui, border);
+        }
+
         private void DrawExitButton()
         {
             Color exitFill = new Color(0.10f, 0.02f, 0.03f, 0.9f);
@@ -378,6 +438,11 @@ namespace Assets.Scripts.UI.Screens
             if (!ImportManager.NeedImport(ValkyrieConstants.typeDescent))
             {
                 Game game = Game.Get();
+                if (game.config != null && game.config.data != null)
+                {
+                    game.config.data.Add("UserConfig", "defaultGame", ValkyrieConstants.typeDescent);
+                    game.config.Save();
+                }
 
                 game.gameType = new D2EGameType();
 
@@ -414,6 +479,11 @@ namespace Assets.Scripts.UI.Screens
             {
 
                 Game game = Game.Get();
+                if (game.config != null && game.config.data != null)
+                {
+                    game.config.data.Add("UserConfig", "defaultGame", ValkyrieConstants.typeMom);
+                    game.config.Save();
+                }
                 game.gameType = new MoMGameType();
 
                 // Clean up any old localization

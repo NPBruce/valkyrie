@@ -3539,6 +3539,90 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual(4, ToolsButton.ResolveTestHeroCount("9", 2, 4));
         }
 
+        [Test]
+        public void TableMatManager_ResolvesAndBuildsFortuneTellerPresets()
+        {
+            Assert.AreEqual(TableMatManager.PresetNone, TableMatManager.ResolveActiveMat("", ""));
+            Assert.AreEqual(TableMatManager.PresetVelvet, TableMatManager.ResolveActiveMat("", "velvet"));
+            Assert.AreEqual(TableMatManager.PresetAstrology, TableMatManager.ResolveActiveMat("astrology", "velvet"));
+            Assert.AreEqual("custom_mat.png", TableMatManager.ResolveActiveMat("custom_mat.png", "velvet"));
+
+            Assert.AreEqual(TableMatManager.PresetAstrology, TableMatManager.NextPreset("none"));
+            Assert.AreEqual(TableMatManager.PresetVelvet, TableMatManager.NextPreset("astrology"));
+            Assert.AreEqual(TableMatManager.PresetTarot, TableMatManager.NextPreset("velvet"));
+            Assert.AreEqual(TableMatManager.PresetMahogany, TableMatManager.NextPreset("tarot"));
+            Assert.AreEqual(TableMatManager.PresetNone, TableMatManager.NextPreset("mahogany"));
+
+            foreach (string preset in new[] { "astrology", "velvet", "tarot", "mahogany" })
+            {
+                UnityEngine.Texture2D tex = TableMatManager.BuildPresetTexture(preset, 64);
+                Assert.IsNotNull(tex, preset);
+                Assert.AreEqual(64, tex.width);
+            }
+
+            var q = new QuestData.Quest("test", new Dictionary<string, string>
+            {
+                { "format", "18" },
+                { "type", "MoM" },
+                { "tablemat", "tarot" }
+            });
+            Assert.AreEqual("tarot", q.tableMat);
+            StringAssert.Contains("tablemat=tarot", q.ToString());
+        }
+
+        [Test]
+        public void GameSelectionScreen_ResolveAutoLaunchGame_RespectsRememberSetting()
+        {
+            Assert.AreEqual("", Assets.Scripts.UI.Screens.GameSelectionScreen.ResolveAutoLaunchGame("0", "MoM", true, true));
+            Assert.AreEqual("", Assets.Scripts.UI.Screens.GameSelectionScreen.ResolveAutoLaunchGame("1", "MoM", true, false));
+            Assert.AreEqual("MoM", Assets.Scripts.UI.Screens.GameSelectionScreen.ResolveAutoLaunchGame("1", "MoM", true, true));
+            Assert.AreEqual("D2E", Assets.Scripts.UI.Screens.GameSelectionScreen.ResolveAutoLaunchGame("1", "D2E", true, true));
+        }
+
+        [Test]
+        public void QuestValidator_DetectsDanglingDoorwaysThatGoNowhere()
+        {
+            var data = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            data.components = new Dictionary<string, QuestData.QuestComponent>();
+            data.components["TileA"] = new QuestData.Tile("TileA", new Dictionary<string, string>
+            {
+                { "side", "TileSideA" },
+                { "xposition", "0" },
+                { "yposition", "0" },
+                { "rotation", "0" }
+            }, "");
+            var sideA = new TileSideData("TileSideA", new Dictionary<string, string>
+            {
+                { "name", "TileA" },
+                { "pps", "100" },
+                { "doors", "N:1.75 E:1.75" },
+                { "gridSize", "2x2" }
+            }, "");
+            var sides = new Dictionary<string, TileSideData> { { "TileSideA", sideA } };
+
+            List<string> warnings = QuestValidator.Validate(data, true, null, null, sides);
+            Assert.IsTrue(warnings.Exists(w => w.Contains("goes nowhere") && w.Contains("N:1.75")));
+
+            // Seal N:1.75 with a wall token and connect E:1.75 to TileB
+            data.components["TokWallN"] = new QuestData.Token("TokWallN", new Dictionary<string, string>
+            {
+                { "type", "TokenWallInside" },
+                { "xposition", "1.75" },
+                { "yposition", "0" }
+            }, null, "");
+            data.components["TileB"] = new QuestData.Tile("TileB", new Dictionary<string, string>
+            {
+                { "side", "TileSideB" },
+                { "xposition", "7" },
+                { "yposition", "0" },
+                { "rotation", "0" }
+            }, "");
+            sides["TileSideB"] = new TileSideData("TileSideB", new Dictionary<string, string> { { "name", "TileB" }, { "pps", "100" }, { "gridSize", "2x2" } }, "");
+
+            List<string> sealedWarnings = QuestValidator.Validate(data, true, null, null, sides);
+            Assert.IsFalse(sealedWarnings.Exists(w => w.Contains("goes nowhere")));
+        }
+
         #endregion
     }
 }

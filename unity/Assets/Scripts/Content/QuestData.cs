@@ -2225,6 +2225,7 @@ public class QuestData
         public DictionaryI18n localizationDict = null;
 
         public string image = "";
+        public string tableMat = "";
 
         public int minHero = 2;
         public string[] variants = new string[0];
@@ -2282,8 +2283,15 @@ public class QuestData
 
         private void CreateDefaultContext()
         {
-            if (Game.game == null) return; // Should not happen in main thread usage
-            context = new QuestLoaderContext();
+            context = new QuestLoaderContext
+            {
+                gameType = "MoM",
+                maxHeroes = 5,
+                defaultHeroes = 5,
+                currentLang = "English",
+                isMoM = true
+            };
+            if (Game.game == null) return;
             context.gameType = Game.Get().gameType.TypeName();
             context.maxHeroes = Game.Get().gameType.MaxHeroes();
             context.defaultHeroes = Game.Get().gameType.DefaultHeroes();
@@ -2452,6 +2460,10 @@ public class QuestData
             {
                 variants = iniData["variants"].Split(" ".ToCharArray(), System.StringSplitOptions.RemoveEmptyEntries);
             }
+            if (iniData.ContainsKey("tablemat"))
+            {
+                tableMat = iniData["tablemat"];
+            }
 
             if (iniData.ContainsKey("lengthmin"))
             {
@@ -2576,6 +2588,10 @@ public class QuestData
             if (image.Length > 0)
             {
                 r.Append("image=").AppendLine(image);
+            }
+            if (!string.IsNullOrEmpty(tableMat))
+            {
+                r.Append("tablemat=").AppendLine(tableMat);
             }
 
             if(version != "")

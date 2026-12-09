@@ -37,6 +37,7 @@ public static class QuestValidator
         CheckQItemMatches(qd, allItems, warnings);
         CheckBareQItemLocalization(questDict, warnings);
         CheckOffTileTokens(qd, sideMap, warnings);
+        CheckDanglingDoorways(qd, sideMap, warnings);
 
         return warnings;
     }
@@ -619,5 +620,123 @@ public static class QuestValidator
                     warnings.Add(tiles[i].sectionName + ": Spatial tile island is disconnected from " + tiles[0].sectionName + ".");
             }
         }
+    }
+
+    private static void CheckDanglingDoorways(QuestData qd, Dictionary<string, TileSideData> sideMap, List<string> warnings)
+    {
+        List<QuestData.Tile> tiles = new List<QuestData.Tile>();
+        List<Vector2> sealPoints = new List<Vector2>();
+        foreach (QuestData.QuestComponent qc in qd.components.Values)
+        {
+            if (qc is QuestData.Tile tile && tile.locationSpecified)
+            {
+                tiles.Add(tile);
+            }
+            else if (qc is QuestData.Token tok && tok.locationSpecified)
+            {
+                string tname = tok.tokenName ?? "";
+                if (tname.StartsWith("TokenWall", StringComparison.OrdinalIgnoreCase) ||
+                    tname.StartsWith("TokenDoor", StringComparison.OrdinalIgnoreCase) ||
+                    tname.StartsWith("TokenExplore", StringComparison.OrdinalIgnoreCase) ||
+                    tname.StartsWith("TokenSight", StringComparison.OrdinalIgnoreCase) ||
+                    tname.StartsWith("TokenSecret", StringComparison.OrdinalIgnoreCase))
+                {
+                    sealPoints.Add(tok.location);
+                }
+            }
+        }
+        if (tiles.Count == 0 || sideMap == null) return;
+
+        foreach (QuestData.Tile tile in tiles)
+        {
+            if (string.IsNullOrEmpty(tile.tileSideName) || !sideMap.TryGetValue(tile.tileSideName, out TileSideData side)) continue;
+            if (side.doors == null || side.doors.Length == 0) continue;
+
+            Vector2 unrotSize = side.gridSize.x > 0f && side.gridSize.y > 0f
+                ? side.gridSize * 3.5f
+                : side.GetWorldSize(0);
+            float rad = tile.rotation * Mathf.Deg2Rad;
+            float cos = Mathf.Cos(rad);
+            float sin = Mathf.Sin(rad);
+
+            foreach (string entry in side.doors)
+            {
+                string[] parts = entry.Split(':');
+                string edge = parts[0].Trim().ToUpperInvariant();
+                float offset = 1.75f;
+                if (parts.Length > 1)
+                {
+                    float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out offset);
+                }
+
+                float lx, ly, nx, ny;
+                if (edge == "N") { lx = offset; ly = 0f; nx = 0f; ny = 1f; }
+                else if (edge == "S") { lx = offset; ly = -unrotSize.y; nx = 0f; ny = -1f; }
+                else if (edge == "W") { lx = 0f; ly = -offset; nx = -1f; ny = 0f; }
+                else if (edge == "E") { lx = unrotSize.x; ly = -offset; nx = 1f; ny = 0f; }
+                else continue;
+
+                Vector2 doorPos = new Vector2(
+                    tile.location.x + lx * cos - ly * sin,
+                    tile.location.y + lx * sin + ly * cos);
+                Vector2 normal = new Vector2(nx * cos - ny * sin, nx * sin + ny * cos);
+                Vector2 probe = doorPos + normal * 0.5f;
+
+                bool connectsTile = false;
+                foreach (QuestData.Tile other in tiles)
+                {
+                    if (ReferenceEquals(other, tile)) continue;
+                    Vector2 sz = GetTileSize(other, sideMap);
+                    Vector2 minMax = GetRotatedBoundsMinMax(other.location, sz, other.rotation);
+                    if (probe.x >= minMax.x - 0.25f && probe.x <= minMax.y + 0.25f &&
+                        probe.y >= other.location.y - sz.y - 0.25f && probe.y <= other.location.y + 0.25f)
+                    {
+                        // Check exact rotated bounds
+                        Rect rb = GetRotatedRect(other.location, other, sideMap);
+                        if (probe.x >= rb.xMin - 0.25f && probe.x <= rb.xMax + 0.25f &&
+                            probe.y >= rb.yMin - 0.25f && probe.y <= rb.yMax + 0.25f)
+                        {
+                            connectsTile = true;
+                            break;
+                        }
+                    }
+                }
+                if (connectsTile) continue;
+
+                bool sealedByToken = false;
+                foreach (Vector2 sp in sealPoints)
+                {
+                    if (Vector2.Distance(sp, doorPos) <= 1.25f)
+                    {
+                        sealedByToken = true;
+                        break;
+                    }
+                }
+                if (!sealedByToken)
+                {
+                    warnings.Add(string.Format(
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        "{0}: Doorway '{1}' at ({2:0.##}, {3:0.##}) goes nowhere (no adjacent tile or wall/door token).",
+                        tile.sectionName, entry, doorPos.x, doorPos.y));
+                }
+            }
+        }
+    }
+
+    private static Rect GetRotatedRect(Vector2 loc, QuestData.Tile tile, Dictionary<string, TileSideData> sideMap)
+    {
+        Vector2 unrot = sideMap.TryGetValue(tile.tileSideName, out TileSideData side) && side.gridSize.x > 0f && side.gridSize.y > 0f
+            ? side.gridSize * 3.5f
+            : new Vector2(7f, 7f);
+        int rot = ((tile.rotation % 360) + 360) % 360;
+        if (rot == 90) return new Rect(loc.x, loc.y, unrot.y, unrot.x);
+        if (rot == 180) return new Rect(loc.x - unrot.x, loc.y, unrot.x, unrot.y);
+        if (rot == 270) return new Rect(loc.x - unrot.y, loc.y - unrot.x, unrot.y, unrot.x);
+        return new Rect(loc.x, loc.y - unrot.y, unrot.x, unrot.y);
+    }
+
+    private static Vector2 GetRotatedBoundsMinMax(Vector2 loc, Vector2 size, int rotation)
+    {
+        return new Vector2(loc.x - size.x, loc.x + size.x);
     }
 }
