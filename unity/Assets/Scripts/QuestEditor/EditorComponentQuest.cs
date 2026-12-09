@@ -38,208 +38,262 @@ public class EditorComponentQuest : EditorComponent
     {
     }
 
+    private float AddSectionHeader(float offset, string title)
+    {
+        UIElement header = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        header.SetLocation(0.6f, offset, 18.8f, 1.0f);
+        header.SetText("<b>" + title + "</b>", new Color(0.95f, 0.85f, 0.58f));
+        header.SetFontSize(UIScaler.GetSmallerFont());
+        header.SetTextAlignment(TextAnchor.MiddleLeft);
+
+        UIElement divider = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        divider.SetLocation(0.6f, offset + 0.98f, 18.8f, 0.06f);
+        divider.SetBGColor(new Color(0.35f, 0.45f, 0.62f, 0.55f));
+
+        return offset + 1.3f;
+    }
+
+    private float AddFieldLabel(float offset, StringKey label)
+    {
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(0.6f, offset, 18.8f, 0.95f);
+        ui.SetText(label, new Color(0.75f, 0.82f, 0.92f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        return offset + 0.98f;
+    }
+
+    private float AddToggleRow(float offset, StringKey label, bool state, UnityEngine.Events.UnityAction onClick)
+    {
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(0.6f, offset, 12.6f, 1.1f);
+        ui.SetText(label, new Color(0.84f, 0.88f, 0.94f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+
+        UIElement toggle = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        toggle.SetLocation(13.6f, offset, 5.8f, 1.1f);
+        toggle.SetButton(onClick);
+        toggle.SetFontSize(UIScaler.GetSmallerFont());
+        if (state)
+        {
+            toggle.SetText(CommonStringKeys.TRUE, new Color(0.75f, 0.98f, 0.88f));
+            toggle.SetBGColor(new Color(0.10f, 0.26f, 0.20f, 0.95f));
+            new UIElementBorder(toggle, new Color(0.35f, 0.85f, 0.65f, 0.9f));
+        }
+        else
+        {
+            toggle.SetText(CommonStringKeys.FALSE, new Color(0.72f, 0.78f, 0.86f));
+            toggle.SetBGColor(new Color(0.08f, 0.10f, 0.14f, 0.95f));
+            new UIElementBorder(toggle, new Color(0.40f, 0.48f, 0.58f, 0.7f));
+        }
+        return offset + 1.4f;
+    }
+
+    private void AddLabeledNumericField(
+        float x,
+        float offset,
+        float labelWidth,
+        float inputWidth,
+        StringKey label,
+        string initialValue,
+        UnityEngine.Events.UnityAction onSubmit,
+        out UIElementEditable field)
+    {
+        UIElement lbl = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        lbl.SetLocation(x, offset, labelWidth, 1.15f);
+        lbl.SetText(label, new Color(0.84f, 0.88f, 0.94f));
+        lbl.SetFontSize(UIScaler.GetSmallerFont());
+        lbl.SetTextAlignment(TextAnchor.MiddleLeft);
+
+        field = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
+        field.SetLocation(x + labelWidth + 0.15f, offset, inputWidth, 1.15f);
+        field.SetText(initialValue);
+        field.SetSingleLine();
+        field.SetButton(onSubmit);
+        new UIElementBorder(field);
+    }
+
     override public float AddSubComponents(float offset)
     {
         Game game = Game.Get();
+        UIElement ui;
 
+        offset = AddSectionHeader(offset, "GENERAL");
+
+        offset = AddFieldLabel(offset, new StringKey("val", "NAME"));
         nameUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        nameUIE.SetLocation(0.5f, offset, 19, 1);
+        nameUIE.SetLocation(0.6f, offset, 18.8f, 1.2f);
         nameUIE.SetText(game.CurrentQuest.qd.quest.name.Translate());
         nameUIE.SetButton(delegate { UpdateQuestName(); });
         nameUIE.SetSingleLine();
         new UIElementBorder(nameUIE);
-        offset += 2;
-
-        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 5, 1);
-        ui.SetText(new StringKey("val", "X_COLON", HIDDEN));
+        offset += 1.55f;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(5, offset, 3, 1);
-        ui.SetButton(delegate { ToggleHidden(); });
-        new UIElementBorder(ui);
-        if (game.CurrentQuest.qd.quest.hidden)
-        {
-            ui.SetText(CommonStringKeys.TRUE);
-        }
-        else
-        {
-            ui.SetText(CommonStringKeys.FALSE);
-        }
-        offset += 2;
+        ui.SetLocation(0.6f, offset, 5.8f, 1.15f);
+        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "IMAGE")), new Color(0.84f, 0.88f, 0.94f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 5, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "IMAGE")));
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(5, offset, 14, 1);
+        ui.SetLocation(6.6f, offset, 12.8f, 1.15f);
         ui.SetButton(delegate { Image(); });
-        ui.SetText(game.CurrentQuest.qd.quest.image);
-        new UIElementBorder(ui);
-        offset += 2;
+        string imgLabel = string.IsNullOrEmpty(game.CurrentQuest.qd.quest.image) ? "{NONE}" : game.CurrentQuest.qd.quest.image;
+        ui.SetText(imgLabel, new Color(0.85f, 0.92f, 1f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetBGColor(new Color(0.07f, 0.09f, 0.14f, 0.95f));
+        new UIElementBorder(ui, new Color(0.45f, 0.72f, 0.95f, 0.75f));
+        offset += 1.5f;
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.4f, offset, 8, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "DEFAULTMUSICON")));
-        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        offset = AddToggleRow(
+            offset,
+            new StringKey("val", "X_COLON", HIDDEN),
+            game.CurrentQuest.qd.quest.hidden,
+            delegate { ToggleHidden(); });
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(8, offset, 3, 1);
-        ui.SetButton(delegate { ToggleDefaultMusicOff(); });
-        new UIElementBorder(ui);
-        if (game.CurrentQuest.qd.quest.defaultMusicOn)
-        {
-            ui.SetText(CommonStringKeys.TRUE);
-        }
-        else
-        {
-            ui.SetText(CommonStringKeys.FALSE);
-        }
-        offset += 2;
+        offset = AddToggleRow(
+            offset,
+            new StringKey("val", "X_COLON", new StringKey("val", "DEFAULTMUSICON")),
+            game.CurrentQuest.qd.quest.defaultMusicOn,
+            delegate { ToggleDefaultMusicOff(); });
 
+        offset += 0.3f;
+        offset = AddSectionHeader(offset, "STORY & CREDITS");
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.5f, offset++, 8, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "DESCRIPTION")));
-        ui.SetTextAlignment(TextAnchor.MiddleLeft);
-
-        descriptionUIE = new UIElementEditablePaneled(Game.EDITOR, scrollArea.GetScrollTransform());
-        descriptionUIE.SetLocation(0.5f, offset, 19, 30);
-        descriptionUIE.SetText(game.CurrentQuest.qd.quest.description.Translate(true));
-        offset += descriptionUIE.HeightToTextPadding(1);
-        descriptionUIE.SetButton(delegate { UpdateQuestDesc(); });
-        new UIElementBorder(descriptionUIE);
-        offset += 1;
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.5f, offset++, 30, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "SYNOPSYS")));
-        ui.SetTextAlignment(TextAnchor.MiddleLeft);
-
+        offset = AddFieldLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "SYNOPSYS")));
         synopsysUIE = new UIElementEditablePaneled(Game.EDITOR, scrollArea.GetScrollTransform());
-        synopsysUIE.SetLocation(0.5f, offset, 19, 4);
+        synopsysUIE.SetLocation(0.6f, offset, 18.8f, 4);
         synopsysUIE.SetText(game.CurrentQuest.qd.quest.synopsys.Translate(true));
         offset += synopsysUIE.HeightToTextPadding(1);
         synopsysUIE.SetButton(delegate { UpdateQuestSynopsys(); });
         synopsysUIE.SetMaxCharacters(100);
         new UIElementBorder(synopsysUIE);
-        offset += 1;
+        offset += 0.6f;
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.5f, offset++, 8, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "AUTHORS")));
-        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        offset = AddFieldLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "DESCRIPTION")));
+        descriptionUIE = new UIElementEditablePaneled(Game.EDITOR, scrollArea.GetScrollTransform());
+        descriptionUIE.SetLocation(0.6f, offset, 18.8f, 30);
+        descriptionUIE.SetText(game.CurrentQuest.qd.quest.description.Translate(true));
+        offset += descriptionUIE.HeightToTextPadding(1);
+        descriptionUIE.SetButton(delegate { UpdateQuestDesc(); });
+        new UIElementBorder(descriptionUIE);
+        offset += 0.6f;
 
+        offset = AddFieldLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "AUTHORS")));
         authorsUIE = new UIElementEditablePaneled(Game.EDITOR, scrollArea.GetScrollTransform());
-        authorsUIE.SetLocation(0.5f, offset, 19, 16);
+        authorsUIE.SetLocation(0.6f, offset, 18.8f, 16);
         authorsUIE.SetText(game.CurrentQuest.qd.quest.authors.Translate(true));
         offset += authorsUIE.HeightToTextPadding(1);
         authorsUIE.SetButton(delegate { UpdateQuestAuth(); });
         new UIElementBorder(authorsUIE);
-        offset += 1;
+        offset += 0.6f;
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.5f, offset++, 35, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "AUTHORS_SHORT")));
-        ui.SetTextAlignment(TextAnchor.MiddleLeft);
-
+        offset = AddFieldLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "AUTHORS_SHORT")));
         authors_shortUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        authors_shortUIE.SetLocation(0.5f, offset, 19, 1f);
+        authors_shortUIE.SetLocation(0.6f, offset, 18.8f, 1.15f);
         authors_shortUIE.SetText(game.CurrentQuest.qd.quest.authors_short.Translate(true));
         offset += authors_shortUIE.HeightToTextPadding(0);
         authors_shortUIE.SetButton(delegate { UpdateQuestShortAuth(); });
         authors_shortUIE.SetSingleLine();
         authors_shortUIE.SetMaxCharacters(75);
         new UIElementBorder(authors_shortUIE);
-        offset += 1;
-        
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.5f, offset, 10, 1);
-        ui.SetText(REQUIRED_EXPANSIONS);
+        offset += 0.8f;
+
+        offset = AddSectionHeader(offset, "EXPANSIONS");
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(10.5f, offset, 1, 1);
+        ui.SetLocation(0.6f, offset, 13.4f, 1.1f);
+        ui.SetText(REQUIRED_EXPANSIONS, new Color(0.84f, 0.88f, 0.94f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+
+        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(14.4f, offset, 5.0f, 1.1f);
         ui.SetButton(delegate { QuestAddPack(); });
-        ui.SetText(CommonStringKeys.PLUS, Color.green);
-        new UIElementBorder(ui, Color.green);
+        ui.SetText("+ Add", new Color(0.75f, 0.98f, 0.88f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetBGColor(new Color(0.08f, 0.22f, 0.16f, 0.95f));
+        new UIElementBorder(ui, new Color(0.35f, 0.85f, 0.65f, 0.9f));
+        offset += 1.35f;
 
-        offset += 1;
-        int index;
-        for (index = 0; index < game.CurrentQuest.qd.quest.packs.Length; index++)
+        for (int index = 0; index < game.CurrentQuest.qd.quest.packs.Length; index++)
         {
             int i = index;
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(0.5f, offset, 10, 1);
-            ui.SetText(new StringKey("val", game.CurrentQuest.qd.quest.packs[index]));
+            ui.SetLocation(0.6f, offset, 16.2f, 1.1f);
+            ui.SetText(new StringKey("val", game.CurrentQuest.qd.quest.packs[index]), new Color(0.90f, 0.93f, 0.98f));
+            ui.SetFontSize(UIScaler.GetSmallerFont());
+            ui.SetBGColor(new Color(0.07f, 0.09f, 0.13f, 0.92f));
             new UIElementBorder(ui);
 
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(10.5f, offset, 1, 1);
+            ui.SetLocation(17.0f, offset, 2.4f, 1.1f);
             ui.SetButton(delegate { QuestRemovePack(i); });
-            ui.SetText(CommonStringKeys.MINUS, Color.red);
-            new UIElementBorder(ui, Color.red);
-            offset += 1;
+            ui.SetText(CommonStringKeys.MINUS, new Color(1f, 0.65f, 0.65f));
+            ui.SetBGColor(new Color(0.22f, 0.08f, 0.10f, 0.92f));
+            new UIElementBorder(ui, new Color(0.9f, 0.4f, 0.45f, 0.85f));
+            offset += 1.25f;
         }
-        offset += 1;
+        offset += 0.55f;
+
+        offset = AddSectionHeader(offset, "PLAYERS & PACING");
+
+        AddLabeledNumericField(
+            0.6f,
+            offset,
+            6.3f,
+            2.6f,
+            new StringKey("val", "X_COLON", new StringKey("val", "MIN_X", game.gameType.HeroesName())),
+            game.CurrentQuest.qd.quest.minHero.ToString(),
+            delegate { UpdateMinHero(); },
+            out minHeroUIE);
+
+        AddLabeledNumericField(
+            10.2f,
+            offset,
+            6.3f,
+            2.7f,
+            new StringKey("val", "X_COLON", new StringKey("val", "MAX_X", game.gameType.HeroesName())),
+            game.CurrentQuest.qd.quest.maxHero.ToString(),
+            delegate { UpdateMaxHero(); },
+            out maxHeroUIE);
+        offset += 1.55f;
+
+        AddLabeledNumericField(
+            0.6f,
+            offset,
+            6.3f,
+            2.6f,
+            new StringKey("val", "MIN_X", new StringKey("val", "DURATION")),
+            game.CurrentQuest.qd.quest.lengthMin.ToString(),
+            delegate { UpdateMinLength(); },
+            out minLengthUIE);
+
+        AddLabeledNumericField(
+            10.2f,
+            offset,
+            6.3f,
+            2.7f,
+            new StringKey("val", "MAX_X", new StringKey("val", "DURATION")),
+            game.CurrentQuest.qd.quest.lengthMax.ToString(),
+            delegate { UpdateMaxLength(); },
+            out maxLengthUIE);
+        offset += 1.55f;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 7.5f, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "MIN_X", game.gameType.HeroesName())));
-
-        minHeroUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        minHeroUIE.SetLocation(7.5f, offset, 2, 1);
-        minHeroUIE.SetText(game.CurrentQuest.qd.quest.minHero.ToString());
-        minHeroUIE.SetSingleLine();
-        minHeroUIE.SetButton(delegate { UpdateMinHero(); });
-        new UIElementBorder(minHeroUIE);
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(9.5f, offset, 7.5f, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "MAX_X", game.gameType.HeroesName())));
-
-        maxHeroUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        maxHeroUIE.SetLocation(17, offset, 2, 1);
-        maxHeroUIE.SetText(game.CurrentQuest.qd.quest.maxHero.ToString());
-        maxHeroUIE.SetSingleLine();
-        maxHeroUIE.SetButton(delegate { UpdateMaxHero(); });
-        new UIElementBorder(maxHeroUIE);
-        offset +=2;
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 7.5f, 1);
-        ui.SetText(new StringKey("val", "MIN_X", new StringKey("val", "DURATION")));
-
-        minLengthUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        minLengthUIE.SetLocation(7.5f, offset, 2, 1);
-        minLengthUIE.SetText(game.CurrentQuest.qd.quest.lengthMin.ToString());
-        minLengthUIE.SetSingleLine();
-        minLengthUIE.SetButton(delegate { UpdateMinLength(); });
-        new UIElementBorder(minLengthUIE);
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(9.5f, offset, 7.5f, 1);
-        ui.SetText(new StringKey("val", "MAX_X", new StringKey("val", "DURATION")));
-
-        maxLengthUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        maxLengthUIE.SetLocation(17, offset, 2, 1);
-        maxLengthUIE.SetText(game.CurrentQuest.qd.quest.lengthMax.ToString());
-        maxLengthUIE.SetSingleLine();
-        maxLengthUIE.SetButton(delegate { UpdateMaxLength(); });
-        new UIElementBorder(maxLengthUIE);
-        offset +=2;
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 7.5f, 1);
-        ui.SetText(new StringKey("val", "DIFFICULTY"));
+        ui.SetLocation(0.6f, offset, 12.8f, 1.15f);
+        ui.SetText(new StringKey("val", "DIFFICULTY"), new Color(0.84f, 0.88f, 0.94f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
 
         difficultyUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        difficultyUIE.SetLocation(7.5f, offset, 3, 1);
+        difficultyUIE.SetLocation(13.6f, offset, 5.8f, 1.15f);
         difficultyUIE.SetText(game.CurrentQuest.qd.quest.difficulty.ToString());
         difficultyUIE.SetSingleLine();
         difficultyUIE.SetButton(delegate { UpdateDifficulty(); });
         new UIElementBorder(difficultyUIE);
-        offset +=2;
+        offset += 1.8f;
 
         return offset;
     }
