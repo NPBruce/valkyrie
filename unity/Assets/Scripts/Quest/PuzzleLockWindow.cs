@@ -40,41 +40,98 @@ public class PuzzleLockWindow
         float startX = UIScaler.GetHCenter(-(PuzzleLock.GridSize * cell) / 2f);
         float startY = 2.5f;
 
-        // Draw grid background & exit marker
+        // Draw 6x6 lockbox board texture & exit keyhole marker
         UIElement gridBg = new UIElement();
         gridBg.SetLocation(startX, startY, PuzzleLock.GridSize * cell, PuzzleLock.GridSize * cell);
-        gridBg.SetBGColor(new Color(0.08f, 0.08f, 0.1f, 0.9f));
-        new UIElementBorder(gridBg, Color.gray);
+        Texture2D boardTex = Resources.Load<Texture2D>("Sprites/PuzzleLock/lock_board");
+        if (boardTex != null)
+        {
+            gridBg.SetImage(boardTex);
+        }
+        else
+        {
+            gridBg.SetBGColor(new Color(0.08f, 0.08f, 0.1f, 0.9f));
+        }
+        new UIElementBorder(gridBg, new Color(0.75f, 0.6f, 0.28f, 0.9f));
 
         UIElement exitMarker = new UIElement();
-        exitMarker.SetLocation(startX + PuzzleLock.GridSize * cell, startY + PuzzleLock.ExitRow * cell, 0.6f, cell);
-        exitMarker.SetText("▶", solved ? Color.green : Color.yellow);
+        exitMarker.SetLocation(startX + PuzzleLock.GridSize * cell, startY + PuzzleLock.ExitRow * cell, 0.8f, cell);
+        exitMarker.SetText("▶", solved ? Color.green : new Color(0.95f, 0.78f, 0.3f));
+        exitMarker.SetBGColor(new Color(0.06f, 0.05f, 0.04f, 0.9f));
+        new UIElementBorder(exitMarker, solved ? Color.green : new Color(0.95f, 0.78f, 0.3f, 0.8f));
+
+        Texture2D keyTex = Resources.Load<Texture2D>("Sprites/PuzzleLock/lock_key");
+        Texture2D hTex = Resources.Load<Texture2D>("Sprites/PuzzleLock/lock_tumbler_h");
+        Texture2D vTex = Resources.Load<Texture2D>("Sprites/PuzzleLock/lock_tumbler_v");
 
         for (int i = 0; i < puzzle.blocks.Count; i++)
         {
             int idx = i;
             PuzzleLock.Block b = puzzle.blocks[i];
-            float bw = (b.horizontal ? b.len : 1) * cell;
-            float bh = (b.horizontal ? 1 : b.len) * cell;
-            Color col = (i == 0) ? (solved ? Color.green : Color.yellow) : Color.cyan;
+            float pad = 0.08f;
+            float bx = startX + b.x * cell + pad;
+            float by = startY + b.y * cell + pad;
+            float bw = (b.horizontal ? b.len : 1) * cell - pad * 2f;
+            float bh = (b.horizontal ? 1 : b.len) * cell - pad * 2f;
+            Color col = (i == 0) ? (solved ? Color.green : new Color(0.95f, 0.78f, 0.3f)) : new Color(0.65f, 0.72f, 0.8f);
 
             ui = new UIElement();
-            ui.SetLocation(startX + b.x * cell, startY + b.y * cell, bw, bh);
-            ui.SetBGColor(new Color(col.r * 0.35f, col.g * 0.35f, col.b * 0.35f, 0.9f));
-            ui.SetText(i == 0 ? "KEY" : (b.horizontal ? "◄►" : "▲▼"), col);
+            ui.SetLocation(bx, by, bw, bh);
+            Texture2D bTex = (i == 0) ? keyTex : (b.horizontal ? hTex : vTex);
+            if (bTex != null)
+            {
+                ui.SetImage(bTex);
+                if (i == 0 && solved) ui.SetBGColor(new Color(0.65f, 1f, 0.65f, 1f));
+            }
+            else
+            {
+                ui.SetBGColor(new Color(col.r * 0.35f, col.g * 0.35f, col.b * 0.35f, 0.9f));
+                ui.SetText(i == 0 ? "KEY" : (b.horizontal ? "◄►" : "▲▼"), col);
+            }
+            new UIElementBorder(ui, col);
+
             if (!solved)
             {
-                ui.SetButton(delegate
+                // Left/top half slides -1 (fallback +1); right/bottom half slides +1 (fallback -1)
+                UIElement negHalf = new UIElement();
+                negHalf.SetLocation(bx, by, b.horizontal ? bw * 0.5f : bw, b.horizontal ? bh : bh * 0.5f);
+                negHalf.SetBGColor(Color.clear);
+                negHalf.SetButton(delegate
+                {
+                    if (!puzzle.MoveBlock(idx, -1)) puzzle.MoveBlock(idx, 1);
+                    CreateWindow();
+                });
+
+                UIElement posHalf = new UIElement();
+                posHalf.SetLocation(
+                    b.horizontal ? bx + bw * 0.5f : bx,
+                    b.horizontal ? by : by + bh * 0.5f,
+                    b.horizontal ? bw * 0.5f : bw,
+                    b.horizontal ? bh : bh * 0.5f);
+                posHalf.SetBGColor(Color.clear);
+                posHalf.SetButton(delegate
                 {
                     if (!puzzle.MoveBlock(idx, 1)) puzzle.MoveBlock(idx, -1);
                     CreateWindow();
                 });
             }
-            new UIElementBorder(ui, col);
+        }
+
+        if (!solved)
+        {
+            UIElement resetBtn = new UIElement();
+            resetBtn.SetLocation(UIScaler.GetHCenter(-9f), 19f, 7f, 2f);
+            resetBtn.SetText(CommonStringKeys.RESET);
+            resetBtn.SetButton(delegate
+            {
+                Game.Get().CurrentQuest.puzzle[questPuzzle.sectionName] = new PuzzleLock(questPuzzle.puzzleLevel);
+                new PuzzleLockWindow(eventData);
+            });
+            new UIElementBorder(resetBtn);
         }
 
         ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-5f), 19f, 10, 2);
+        ui.SetLocation(solved ? UIScaler.GetHCenter(-5f) : UIScaler.GetHCenter(0f), 19f, 9f, 2f);
         if (solved)
         {
             ui.SetText(CommonStringKeys.FINISHED, Color.green);

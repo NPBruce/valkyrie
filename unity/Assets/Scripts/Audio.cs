@@ -60,6 +60,7 @@ public class Audio : MonoBehaviour
 
     private void FixedUpdate()
     {
+        TextToSpeech.DrainMainThreadActions();
         if (fadeOut)
         {
             audioSource.volume -= 0.01f;

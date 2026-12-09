@@ -3,7 +3,7 @@ OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 15557 MB
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-12-09T03:23:28Z
+Date: 2026-12-09T03:34:01Z
 
 COMMAND LINE ARGUMENTS:
 C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe
@@ -17,9 +17,9 @@ C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity
 -logFile
 Logs/AssetImportWorkerHW0.log
 -srvPort
-51644
+61775
 -parentPid
-1556
+12364
 -analyticsCloudUserId
 anonymous
 -analyticsLocalProjectId
@@ -79,12 +79,12 @@ C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity
     "memorysetup-job-temp-allocator-block-size=2097152"
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
-Player connection [16908]  Target information:
+Player connection [16492]  Target information:
 
-Player connection [16908]  * "[IP] 192.168.68.62 [Port] 0 [Flags] 2 [Guid] 1303178506 [EditorId] 1303178506 [Version] 1048832 [Id] WindowsEditor(7,Apollinaire) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [16492]  * "[IP] 192.168.68.62 [Port] 0 [Flags] 2 [Guid] 2889780542 [EditorId] 2889780542 [Version] 1048832 [Id] WindowsEditor(7,Apollinaire) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [16908] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [16908] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [16492] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [16492] Host joined alternative multi-casting on [225.0.0.222:34997]...
 JobSystem: Creating JobQueue using job-worker-count value 7
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
@@ -99,7 +99,7 @@ Initialising UDS system complete:
   - Hashmap size: 4194304
   - Service connected: true
   - Service working directory: Library/DataStore/
-Refreshing native plugins compatible for Editor in 56.16 ms, found 1 plugins.
+Refreshing native plugins compatible for Editor in 25.72 ms, found 1 plugins.
 [Physics::Module] Selected backend (deferred post-plugins).
 [Physics::Module] Name: PhysX
 [Physics::Module] Id: 0xf2b8ea05
@@ -121,13 +121,13 @@ Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Manage
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
 Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56596
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56488
 CodeReloadManager initialized
 Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.007150 seconds.
+Registered in 0.004962 seconds.
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
@@ -136,38 +136,37 @@ Package Manager log level set to [2]
 [Package Manager] Cannot connect to Unity Package Manager local server
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
 Scripting: successfully reloaded assembly
-- Finished resetting the current domain, in  1.064 seconds
-Domain Reload Profiling: 2236ms
-	BeginReloadAssembly (272ms)
-	RebuildCommonClasses (9ms)
-	RebuildNativeTypeToScriptingClass (26ms)
-	initialDomainReloadingComplete (161ms)
-	LoadAllAssembliesAndSetupDomain (702ms)
-		LoadAssemblies (260ms)
-		TypeCache.Refresh (462ms)
-			TypeCache.ScanAssembly (432ms)
-		AnalyzeDomain (2ms)
-	FinalizeReload (1067ms)
+- Finished resetting the current domain, in  0.841 seconds
+Domain Reload Profiling: 1922ms
+	BeginReloadAssembly (238ms)
+	RebuildCommonClasses (14ms)
+	RebuildNativeTypeToScriptingClass (42ms)
+	initialDomainReloadingComplete (155ms)
+	LoadAllAssembliesAndSetupDomain (631ms)
+		LoadAssemblies (232ms)
+		TypeCache.Refresh (453ms)
+			TypeCache.ScanAssembly (428ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (842ms)
 		SetupLoadedEditorAssemblies (0ms)
-			LogAssemblyErrors (3ms)
 			InitializePlatformSupportModulesInManaged (5ms)
-			BeforeProcessingInitializeOnLoad (198ms)
-			ProcessInitializeOnLoadAttributes (238ms)
-			ProcessInitializeOnLoadMethodAttributes (441ms)
+			BeforeProcessingInitializeOnLoad (157ms)
+			ProcessInitializeOnLoadAttributes (197ms)
+			ProcessInitializeOnLoadMethodAttributes (351ms)
 Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
 Initializing Unity extensions:
 [Licensing::Module] Connecting to the Unity Licensing Client...
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-plbog" at "2026-12-09T03:23:31.3082832Z"
-[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 18252, path: "C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-plbog" at "2026-12-09T03:34:03.655498Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 10348, path: "C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
 [Licensing::Module] LicensingClient has failed validation; ignoring
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.19.0+4cc3dda
-  Session Id:              554e3ba0c7dc430e9f4139409f16e46d
-  Correlation Id:          e4a84aa48f7a8774e4402510212eaeda
-  External correlation Id: 2046310934532963137
+  Session Id:              21f0e6f39c664e1d84aa2f54fa7283f9
+  Correlation Id:          5d36322c9b22ea7fbbcdefe0940c5737
+  External correlation Id: 7323387686143225388
   Machine Id:              HRZx4qnbUmWbiBKPm/gseWlp5pU=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-plbog" (connect: 0.00s, validation: 0.00s, handshake: 0.10s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-plbog-notifications" at "2026-12-09T03:23:31.4136427Z"
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-plbog" (connect: 0.00s, validation: 0.00s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-plbog-notifications" at "2026-12-09T03:34:03.7464415Z"
 [Licensing::Module] The re-connection attempt was successful.
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -180,14 +179,14 @@ Initializing Unity extensions:
   Product: Unity Personal
   Type: Assigned
   Expiration: Unlimited
-Curl error 6: Could not resolve host: cdp.cloud.unity3d.com
 ========================================================================
 Worker process is ready to serve import requests
 Import Worker Mode flag is 0x00
+Curl error 6: Could not resolve host: cdp.cloud.unity3d.com
 Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
 Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
 Begin MonoManager ReloadAssembly
-Refreshing native plugins compatible for Editor in 436.87 ms, found 1 plugins.
+Refreshing native plugins compatible for Editor in 21.44 ms, found 1 plugins.
 Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
 Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -218,7 +217,7 @@ Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyMana
 Assembly name 'Google.PackageManagerResolver' does not match file name 'Google.PackageManagerResolver_v1.2.156'
 Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
 Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
-Refreshing native plugins compatible for Editor in 27.56 ms, found 1 plugins.
+Refreshing native plugins compatible for Editor in 16.56 ms, found 1 plugins.
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
 [Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
@@ -229,38 +228,37 @@ Native extension for WebGL target not found
 [Package Manager] Cannot connect to Unity Package Manager local server
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
 Scripting: successfully reloaded assembly
-- Finished resetting the current domain, in  0.948 seconds
-Domain Reload Profiling: 3197ms
-	BeginReloadAssembly (1160ms)
-		DisableScriptedObjects (30ms)
-		CreateAndSetChildDomain (124ms)
-	RebuildCommonClasses (17ms)
-	RebuildNativeTypeToScriptingClass (31ms)
-	initialDomainReloadingComplete (120ms)
-	LoadAllAssembliesAndSetupDomain (920ms)
-		LoadAssemblies (646ms)
-		TypeCache.Refresh (138ms)
-			TypeCache.ScanAssembly (115ms)
-		AnalyzeDomain (55ms)
-			BuildScriptInfoCaches (48ms)
-			ResolveRequiredComponents (3ms)
-	FinalizeReload (950ms)
+- Finished resetting the current domain, in  0.678 seconds
+Domain Reload Profiling: 2085ms
+	BeginReloadAssembly (610ms)
+		DisableScriptedObjects (129ms)
+		CreateAndSetChildDomain (62ms)
+	RebuildCommonClasses (15ms)
+	RebuildNativeTypeToScriptingClass (25ms)
+	initialDomainReloadingComplete (100ms)
+	LoadAllAssembliesAndSetupDomain (656ms)
+		LoadAssemblies (525ms)
+		TypeCache.Refresh (79ms)
+			TypeCache.ScanAssembly (64ms)
+		AnalyzeDomain (35ms)
+			BuildScriptInfoCaches (30ms)
+	FinalizeReload (679ms)
 		SetupLoadedEditorAssemblies (0ms)
-			LogAssemblyErrors (4ms)
-			InitializePlatformSupportModulesInManaged (7ms)
-			BeforeProcessingInitializeOnLoad (222ms)
-			ProcessInitializeOnLoadAttributes (177ms)
-			ProcessInitializeOnLoadMethodAttributes (103ms)
-			AfterProcessingInitializeOnLoad (19ms)
-		AwakeInstancesAfterBackupRestoration (16ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (4ms)
+			BeforeProcessingInitializeOnLoad (155ms)
+			ProcessInitializeOnLoadAttributes (139ms)
+			ProcessInitializeOnLoadMethodAttributes (79ms)
+			AfterProcessingInitializeOnLoad (18ms)
+		AwakeInstancesAfterBackupRestoration (14ms)
 AcceleratorClientConnectionCallback - disconnected - :0
-Refreshing native plugins compatible for Editor in 22.85 ms, found 1 plugins.
+Refreshing native plugins compatible for Editor in 18.22 ms, found 1 plugins.
 Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
 Curl error 6: Could not resolve host: config.uca.cloud.unity3d.com
 Curl error 6: Could not resolve host: config.uca.cloud.unity3d.com
-Unloading 1795 unused Assets / (0.6 MB). Loaded Objects now: 2401.
-Memory consumption went from 204.4 MB to 203.7 MB.
-Total: 11.483700 ms (FindLiveObjects: 0.376000 ms CreateObjectMapping: 0.212400 ms MarkObjects: 10.229400 ms  DeleteObjects: 0.473000 ms)
+Unloading 1795 unused Assets / (0.5 MB). Loaded Objects now: 2401.
+Memory consumption went from 204.5 MB to 203.9 MB.
+Total: 8.688600 ms (FindLiveObjects: 0.221400 ms CreateObjectMapping: 0.085700 ms MarkObjects: 7.725100 ms  DeleteObjects: 0.527300 ms)
 
 Editor requested this worker to shutdown with reason: Editor is closing down
 AcceleratorClientConnectionCallback - disconnected - :0

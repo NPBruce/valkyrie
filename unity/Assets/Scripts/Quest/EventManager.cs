@@ -207,7 +207,7 @@ public class EventManager
 
         Quest.TryResolveDynamicLocation(e.qEvent, game.CurrentQuest.boardItems, game.CurrentQuest.qd.components, game.cd.GetAll<TileSideData>());
 
-        // Play audio
+        // Play audio (or Auto-TTS fallback for displayed events without audio)
         if (game.cd.TryGet(e.qEvent.audio, out AudioData audioData))
         {
             game.audioControl.Play(audioData.file, true);
@@ -215,6 +215,10 @@ public class EventManager
         else if (e.qEvent.audio.Length > 0)
         {
             game.audioControl.Play(Quest.FindLocalisedMultimediaFile(e.qEvent.audio, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)), true);
+        }
+        else if (TextToSpeech.IsEnabled() && e.qEvent.display && !(e.qEvent is QuestData.Puzzle))
+        {
+            TextToSpeech.Speak(e.GetText());
         }
 
         // Set looping ambient audio
@@ -232,10 +236,6 @@ public class EventManager
             {
                 game.audioControl.PlayAmbient(Quest.FindLocalisedMultimediaFile(e.qEvent.ambient, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)));
             }
-        }
-        else if (TextToSpeech.IsEnabled())
-        {
-            TextToSpeech.Speak(e.GetText());
         }
 
         // Set Music

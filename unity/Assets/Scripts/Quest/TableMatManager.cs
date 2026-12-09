@@ -80,6 +80,9 @@ public static class TableMatManager
         Transform existing = game.boardCanvas.transform.Find("TableMat");
         if (existing != null) Object.Destroy(existing.gameObject);
 
+        // Editor tiles render at editorTransparency (~0.2-0.3 alpha); skip mat in editMode so tiles don't look washed out
+        if (game.editMode) return;
+
         string questMat = quest.qd != null && quest.qd.quest != null ? quest.qd.quest.tableMat : "";
         string globalMat = game.config != null && game.config.data != null
             ? game.config.data.Get("UserConfig", "tablemat")
@@ -101,15 +104,12 @@ public static class TableMatManager
         raw.raycastTarget = false;
         raw.color = Color.white;
 
-        Canvas matCanvas = matObj.AddComponent<Canvas>();
-        matCanvas.overrideSorting = true;
-        matCanvas.sortingOrder = -100;
-
         RectTransform rt = matObj.GetComponent<RectTransform>();
         rt.anchoredPosition = Vector2.zero;
-        rt.localPosition = new Vector3(0f, 0f, 1f);
-        rt.sizeDelta = new Vector2(180f, 180f);
-        raw.uvRect = new Rect(0f, 0f, 1f, 1f);
+        rt.localPosition = new Vector3(0f, 0f, 0.5f);
+        rt.sizeDelta = new Vector2(240f, 240f);
+        tex.wrapMode = TextureWrapMode.Repeat;
+        raw.uvRect = IsBuiltInPreset(active) ? new Rect(0f, 0f, 6f, 6f) : new Rect(0f, 0f, 1f, 1f);
     }
 
     public static bool IsBuiltInPreset(string mat)
@@ -147,6 +147,13 @@ public static class TableMatManager
         if (CachedTextures.TryGetValue(key, out Texture2D cached) && cached != null)
         {
             return cached;
+        }
+        Texture2D resourceTex = Resources.Load<Texture2D>("Sprites/TableMats/" + key);
+        if (resourceTex != null)
+        {
+            resourceTex.wrapMode = TextureWrapMode.Repeat;
+            CachedTextures[key] = resourceTex;
+            return resourceTex;
         }
         Texture2D tex = BuildPresetTexture(key, size);
         if (tex != null)

@@ -3635,6 +3635,17 @@ namespace Valkyrie.UnitTests
             UnityEngine.Object.DestroyImmediate(go);
         }
 
+        [Test]
+        public void TextToSpeech_GetCachePath_IsDeterministicAndMp3()
+        {
+            string p1 = TextToSpeech.GetCachePath("C:\\cache", TextToSpeech.DefaultNeuralVoice, "Hello");
+            string p2 = TextToSpeech.GetCachePath("C:\\cache", TextToSpeech.DefaultNeuralVoice, "Hello");
+            string p3 = TextToSpeech.GetCachePath("C:\\cache", "en-US-AriaNeural", "Hello");
+            Assert.AreEqual(p1, p2);
+            Assert.AreNotEqual(p1, p3);
+            StringAssert.EndsWith(".mp3", p1);
+        }
+
         #endregion
     }
 }
