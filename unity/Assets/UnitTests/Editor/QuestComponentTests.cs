@@ -3664,6 +3664,18 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("", ToolsButton.FindBoardComponentAt(new UnityEngine.Vector2(20f, 20f), components, sides));
         }
 
+        [Test]
+        public void ToolsButton_StepRotation_And_SnapToGrid_BehaveCorrectly()
+        {
+            Assert.AreEqual(90, ToolsButton.StepRotation(0, 90));
+            Assert.AreEqual(270, ToolsButton.StepRotation(0, -90));
+            Assert.AreEqual(0, ToolsButton.StepRotation(270, 90));
+
+            UnityEngine.Vector2 snapped = ToolsButton.SnapToGrid(new UnityEngine.Vector2(1.38f, -2.61f), 0.25f);
+            Assert.AreEqual(1.50f, snapped.x, 0.001f);
+            Assert.AreEqual(-2.50f, snapped.y, 0.001f);
+        }
+
         #endregion
     }
 }

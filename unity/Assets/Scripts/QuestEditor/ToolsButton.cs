@@ -25,7 +25,7 @@ public class ToolsButton
         topDock.SetBGColor(new Color(0.025f, 0.032f, 0.05f, 0.88f));
         new UIElementBorder(topDock, new Color(0.45f, 0.55f, 0.72f, 0.35f));
 
-        float baseBarWidth = 29.0f;
+        float baseBarWidth = 31.2f;
         float barScale = Mathf.Min(1f, availRight / baseBarWidth);
         float gap = 0.2f * barScale;
 
@@ -35,6 +35,7 @@ public class ToolsButton
         float wQuick = 5.2f * barScale;
         float wSaveTest = 5.8f * barScale;
         float wSave = 3.8f * barScale;
+        float wHelp = 2.0f * barScale;
 
         float xComp = UIScaler.GetRight(-wComp);
         float xTools = xComp - gap - wTools;
@@ -42,6 +43,7 @@ public class ToolsButton
         float xQuick = xGraph - gap - wQuick;
         float xSaveTest = xQuick - gap - wSaveTest;
         float xSave = xSaveTest - gap - wSave;
+        float xHelp = xSave - gap - wHelp;
 
         UIElement ui = new UIElement(Game.QUESTUI);
         ui.SetLocation(xComp, 0, wComp, 1.3f);
@@ -90,6 +92,14 @@ public class ToolsButton
         ui.SetBGColor(barBg);
         ui.SetButton(QuickSave);
         new UIElementBorder(ui, new Color(0.88f, 0.68f, 0.28f, 0.9f));
+
+        ui = new UIElement(Game.QUESTUI);
+        ui.SetLocation(xHelp, 0, wHelp, 1.3f);
+        ui.SetText("?", new Color(0.75f, 0.88f, 1f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetBGColor(barBg);
+        ui.SetButton(ShowShortcutsHelp);
+        new UIElementBorder(ui);
 
         var inputObj = new GameObject("EditorToolbarShortcuts");
         inputObj.tag = Game.QUESTUI;
@@ -205,6 +215,93 @@ public class ToolsButton
         LaunchTestRun(game.CurrentQuest.questPath, count);
     }
 
+    public static int StepRotation(int current, int delta)
+    {
+        return ((current + delta) % 360 + 360) % 360;
+    }
+
+    public static Vector2 SnapToGrid(Vector2 pos, float step = 0.25f)
+    {
+        if (step <= 0f) return pos;
+        return new Vector2(
+            Mathf.Round(pos.x / step) * step,
+            Mathf.Round(pos.y / step) * step);
+    }
+
+    public static void RotateSelected(int deltaDeg)
+    {
+        Game game = Game.Get();
+        if (game == null || game.qed == null || game.qed.selection == null) return;
+        var sel = game.qed.selection;
+        if (sel.component is QuestData.Tile tile)
+        {
+            tile.rotation = StepRotation(tile.rotation, deltaDeg);
+            game.CurrentQuest.Remove(tile.sectionName);
+            game.CurrentQuest.Add(tile.sectionName);
+            sel.Update();
+            UIToast.Show("Rotation: " + tile.rotation + "°");
+        }
+        else if (sel.component is QuestData.Token tok)
+        {
+            tok.rotation = StepRotation(tok.rotation, deltaDeg);
+            game.CurrentQuest.Remove(tok.sectionName);
+            game.CurrentQuest.Add(tok.sectionName);
+            sel.Update();
+            UIToast.Show("Rotation: " + tok.rotation + "°");
+        }
+    }
+
+    public static void ShowShortcutsHelp()
+    {
+        if (GameObject.FindGameObjectWithTag(Game.DIALOG) != null)
+        {
+            Destroyer.Dialog();
+            return;
+        }
+        UIElement panel = new UIElement();
+        panel.SetLocation(UIScaler.GetHCenter(-13f), 3.5f, 26f, 22f);
+        panel.SetBGColor(new Color(0.035f, 0.045f, 0.07f, 0.97f));
+        new UIElementBorder(panel, new Color(0.45f, 0.72f, 0.95f, 0.7f));
+
+        UIElement title = new UIElement();
+        title.SetLocation(UIScaler.GetHCenter(-12f), 4.0f, 24f, 1.4f);
+        title.SetText("<b>Editor Shortcuts & Controls</b>", new Color(0.95f, 0.85f, 0.58f));
+        title.SetBGColor(Color.clear);
+
+        string[] rows =
+        {
+            "<b>Click Board</b>   Select Tile / Token directly",
+            "<b>Right-Drag</b>    Move selected Tile / Token (0.25 grid)",
+            "<b>Shift+R-Drag</b>  Free-move selected Tile / Token",
+            "<b>R / Shift+R</b>   Rotate selected Tile / Token ±90°",
+            "<b>Tab</b>           Collapse / Expand left inspector",
+            "<b>Ctrl + F</b>      Open Component Browser",
+            "<b>Ctrl + S</b>      Quick Save scenario",
+            "<b>F5</b>            Quick Test scenario",
+            "<b>Delete</b>        Delete selected component",
+            "<b>H / ?</b>         Toggle this shortcuts overlay",
+            "<b>Esc</b>           Close dialog / Cancel placement",
+        };
+        float y = 6.0f;
+        foreach (string row in rows)
+        {
+            UIElement line = new UIElement();
+            line.SetLocation(UIScaler.GetHCenter(-11.5f), y, 23f, 1.15f);
+            line.SetText(row, new Color(0.88f, 0.92f, 0.98f));
+            line.SetFontSize(UIScaler.GetSmallerFont());
+            line.SetTextAlignment(TextAnchor.MiddleLeft);
+            line.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.85f));
+            y += 1.3f;
+        }
+
+        UIElement close = new UIElement();
+        close.SetLocation(UIScaler.GetHCenter(-4f), 23.8f, 8f, 1.3f);
+        close.SetText(CommonStringKeys.CLOSE, new Color(0.92f, 0.96f, 1f));
+        close.SetBGColor(new Color(0.10f, 0.14f, 0.22f, 0.95f));
+        close.SetButton(delegate { Destroyer.Dialog(); });
+        new UIElementBorder(close);
+    }
+
     private class EditorToolbarInputHandler : MonoBehaviour
     {
         public System.Action onSave;
@@ -212,18 +309,60 @@ public class ToolsButton
         public UIElement coordHud;
         private Vector2 mouseDownBoardPos;
         private bool trackingClick = false;
+        private bool draggingComponent = false;
+        private Vector2 dragStartBoardPos;
+        private Vector2 dragStartCompPos;
+
+        private static bool IsTypingInInputField()
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null || es.currentSelectedGameObject == null) return false;
+            return es.currentSelectedGameObject.GetComponent<UnityEngine.UI.InputField>() != null;
+        }
 
         private void Update()
         {
             Game game = Game.Get();
             bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool typing = IsTypingInInputField();
+
             if (ctrl && Input.GetKeyDown(KeyCode.S))
             {
                 onSave?.Invoke();
             }
+            else if (ctrl && Input.GetKeyDown(KeyCode.F))
+            {
+                QuestEditorData.TypeSelect();
+            }
             else if (Input.GetKeyDown(KeyCode.F5))
             {
                 onQuickTest?.Invoke();
+            }
+            else if (!typing && Input.GetKeyDown(KeyCode.Tab))
+            {
+                if (game != null && game.qed != null && game.qed.selection != null)
+                {
+                    EditorComponent.IsCollapsed = !EditorComponent.IsCollapsed;
+                    game.qed.selection.Update();
+                }
+            }
+            else if (!typing && Input.GetKeyDown(KeyCode.R))
+            {
+                RotateSelected(shift ? -90 : 90);
+            }
+            else if (!typing && Input.GetKeyDown(KeyCode.Delete))
+            {
+                if (GameObject.FindGameObjectWithTag(Game.DIALOG) == null &&
+                    game != null && game.qed != null && game.qed.selection != null &&
+                    game.qed.selection.component != null)
+                {
+                    game.qed.selection.Delete();
+                }
+            }
+            else if (!typing && (Input.GetKeyDown(KeyCode.H) || (shift && Input.GetKeyDown(KeyCode.Slash))))
+            {
+                ShowShortcutsHelp();
             }
             else if (Input.GetKeyDown(KeyCode.Escape))
             {
@@ -257,6 +396,7 @@ public class ToolsButton
             if (hasDialog || pickingPos)
             {
                 trackingClick = false;
+                draggingComponent = false;
                 return;
             }
 
@@ -264,6 +404,43 @@ public class ToolsButton
             float uiY = UIScaler.GetHeightUnits() - (Input.mousePosition.y / UIScaler.GetPixelsPerUnit());
             bool overSidebar = EditorComponent.IsCollapsed ? (uiX <= 2.3f && uiY <= 1.3f) : (uiX <= 21.2f);
             bool overEditorUI = overSidebar || uiY <= 2.7f || uiY >= UIScaler.GetHeightUnits() - 2.6f;
+
+            // Right-drag selected spatial component directly on the board
+            if (Input.GetMouseButtonDown(1) && !overEditorUI && game.qed != null && game.qed.selection != null)
+            {
+                var comp = game.qed.selection.component;
+                if (comp is QuestData.Tile || comp is QuestData.Token || comp is QuestData.Spawn || comp is QuestData.Door)
+                {
+                    draggingComponent = true;
+                    dragStartBoardPos = boardPos;
+                    dragStartCompPos = comp.location;
+                }
+            }
+            else if (Input.GetMouseButton(1) && draggingComponent && game.qed != null && game.qed.selection != null)
+            {
+                var comp = game.qed.selection.component;
+                if (comp != null)
+                {
+                    Vector2 target = dragStartCompPos + (boardPos - dragStartBoardPos);
+                    if (!shift) target = SnapToGrid(target, 0.25f);
+                    if (Vector2.Distance(comp.location, target) > 0.01f)
+                    {
+                        comp.location = target;
+                        comp.locationSpecified = true;
+                        game.CurrentQuest.Remove(comp.sectionName);
+                        game.CurrentQuest.Add(comp.sectionName);
+                        game.CurrentQuest.ChangeAlpha(comp.sectionName, 1f);
+                    }
+                }
+            }
+            else if (Input.GetMouseButtonUp(1) && draggingComponent)
+            {
+                draggingComponent = false;
+                if (game.qed != null && game.qed.selection != null)
+                {
+                    game.qed.selection.Update();
+                }
+            }
 
             if (Input.GetMouseButtonDown(0) && !overEditorUI)
             {

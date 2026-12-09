@@ -49,8 +49,10 @@ public class EditorComponentTile : EditorComponent
 
         // Custom Image
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "CUSTOM_IMAGE")));
+        ui.SetLocation(0.6f, offset, 5.8f, 1);
+        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "CUSTOM_IMAGE")), new Color(0.84f, 0.88f, 0.94f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
 
         if (tileComponent.customImage.Length > 0)
         {
@@ -122,6 +124,20 @@ public class EditorComponentTile : EditorComponent
         ui.SetLocation(4, offset, 3, 1);
         ui.SetText(tileComponent.rotation.ToString());
         ui.SetButton(delegate { TileRotate(); });
+        new UIElementBorder(ui);
+
+        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(7.4f, offset, 2.8f, 1);
+        ui.SetText("-90°", new Color(0.85f, 0.92f, 1f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetButton(delegate { ToolsButton.RotateSelected(-90); });
+        new UIElementBorder(ui);
+
+        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(10.5f, offset, 2.8f, 1);
+        ui.SetText("+90°", new Color(0.85f, 0.92f, 1f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetButton(delegate { ToolsButton.RotateSelected(90); });
         new UIElementBorder(ui);
         offset += 2;
 
