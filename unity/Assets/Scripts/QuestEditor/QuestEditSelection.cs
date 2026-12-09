@@ -76,10 +76,11 @@ public class QuestEditSelection
                 continue;
 
             ui = new UIElement(scrollArea.GetScrollTransform());
-            ui.SetLocation(1, offset, UIScaler.GetWidthUnits() - 5, 1.2f);
-            ui.SetText(new StringKey("val", "INDENT", translation), Color.black);
+            ui.SetLocation(1, offset, UIScaler.GetWidthUnits() - 5, 1.4f);
+            ui.SetText(new StringKey("val", "INDENT", translation), new Color(0.90f, 0.93f, 0.98f));
             ui.SetButton(delegate { Selection(key); });
-            ui.SetBGColor(Color.white);
+            ui.SetBGColor(new Color(0.07f, 0.09f, 0.14f, 0.94f));
+            new UIElementBorder(ui, new Color(0.45f, 0.56f, 0.72f, 0.45f));
             offset += 2;
         }
         scrollArea.SetScrollSize(offset);

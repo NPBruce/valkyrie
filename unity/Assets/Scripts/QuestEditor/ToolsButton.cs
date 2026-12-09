@@ -121,9 +121,9 @@ public class ToolsButton
             qx += qw + 0.25f;
         }
 
-        // Live cursor coordinate HUD
+        // Live cursor coordinate HUD (positioned cleanly to the left of the Menu button)
         UIElement coordHud = new UIElement(Game.QUESTUI);
-        coordHud.SetLocation(UIScaler.GetRight(-11.2f), UIScaler.GetBottom(-1.55f), 10.6f, 1.25f);
+        coordHud.SetLocation(UIScaler.GetRight(-17.0f), UIScaler.GetBottom(-1.55f), 10.2f, 1.25f);
         coordHud.SetText("x: 0.0  y: 0.0", new Color(0.75f, 0.82f, 0.9f));
         coordHud.SetFontSize(UIScaler.GetSmallerFont());
         coordHud.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.88f));

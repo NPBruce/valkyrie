@@ -29,9 +29,9 @@ namespace Assets.Scripts.UI
         protected UIElementSearchBox searchUI;
         protected string searchString = "";
 
-        private static readonly Color DISABLED_TRAIT_COLOR = new Color(0.5f, 0, 0);
-        private static readonly Color SELECTED_TRAIT_COLOR = Color.white;
-        private static readonly Color NOT_SELECTED_TRAIT_COLOR = Color.grey;
+        private static readonly Color DISABLED_TRAIT_COLOR = new Color(0.18f, 0.06f, 0.08f, 0.92f);
+        private static readonly Color SELECTED_TRAIT_COLOR = new Color(0.12f, 0.17f, 0.26f, 0.96f);
+        private static readonly Color NOT_SELECTED_TRAIT_COLOR = new Color(0.06f, 0.08f, 0.12f, 0.88f);
 
         public UIWindowSelectionListTraits(UnityEngine.Events.UnityAction<string> call, string title = "", bool callAfterCancel = false) : base(call, title, callAfterCancel)
         {
@@ -113,12 +113,14 @@ namespace Assets.Scripts.UI
             // Border
             UIElement ui = new UIElement();
             ui.SetLocation(UIScaler.GetHCenter(-18), 0, 36, 30);
+            ui.SetBGColor(new Color(0.035f, 0.045f, 0.07f, 0.97f));
             new UIElementBorder(ui);
 
             // Title
             ui = new UIElement();
             ui.SetLocation(UIScaler.GetHCenter(-10), 0, 20, 1);
-            ui.SetText(_title);
+            ui.SetText(_title, new Color(0.95f, 0.88f, 0.68f));
+            ui.SetBGColor(Color.clear);
 
             // Search Box
             searchUI = new UIElementSearchBox("", null);
@@ -135,20 +137,20 @@ namespace Assets.Scripts.UI
             ui.SetTextPadding(0);
             if (alphaSort)
             {
-                ui.SetText("1", Color.white);
-                ui.SetBGColor(Color.black);
+                ui.SetText("1", new Color(0.65f, 0.72f, 0.82f));
+                ui.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.95f));
             }
             else
             {
                 if (reverseSort)
                 {
-                    ui.SetText("9", Color.black);
+                    ui.SetText("9", new Color(0.92f, 0.96f, 1f));
                 }
                 else
                 {
-                    ui.SetText("1", Color.black);
+                    ui.SetText("1", new Color(0.92f, 0.96f, 1f));
                 }
-                ui.SetBGColor(Color.white);
+                ui.SetBGColor(new Color(0.14f, 0.24f, 0.38f, 0.95f));
             }
             ui.SetButton(SortNumerical);
             new UIElementBorder(ui);
@@ -160,24 +162,25 @@ namespace Assets.Scripts.UI
             {
                 if (reverseSort)
                 {
-                    ui.SetText("Z", Color.black);
+                    ui.SetText("Z", new Color(0.92f, 0.96f, 1f));
                 }
                 else
                 {
-                    ui.SetText("A", Color.black);
+                    ui.SetText("A", new Color(0.92f, 0.96f, 1f));
                 }
-                ui.SetBGColor(Color.white);
+                ui.SetBGColor(new Color(0.14f, 0.24f, 0.38f, 0.95f));
             }
             else
             {
-                ui.SetText("A", Color.white);
-                ui.SetBGColor(Color.black);
+                ui.SetText("A", new Color(0.65f, 0.72f, 0.82f));
+                ui.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.95f));
             }
             ui.SetButton(SortAlpha);
             new UIElementBorder(ui);
 
             traitScrollArea = new UIElementScrollVertical();
             traitScrollArea.SetLocation(UIScaler.GetHCenter(-17.5f), 2, 13, 25);
+            traitScrollArea.SetBGColor(new Color(0.025f, 0.035f, 0.055f, 0.92f));
             new UIElementBorder(traitScrollArea);
 
             float offset = 0;
@@ -185,9 +188,9 @@ namespace Assets.Scripts.UI
             {
                 ui = new UIElement(traitScrollArea.GetScrollTransform());
                 ui.SetLocation(0, offset, 12, 1);
-                ui.SetText(tg.GetName(), Color.black);
+                ui.SetText("<b>" + tg.GetName() + "</b>", new Color(0.95f, 0.85f, 0.58f));
                 ui.SetTextAlignment(TextAnchor.MiddleLeft);
-                ui.SetBGColor(new Color(0.5f, 1, 0.5f));
+                ui.SetBGColor(new Color(0.08f, 0.10f, 0.16f, 0.98f));
                 offset += 1.05f;
 
                 foreach (string s in tg.traits.Keys)
@@ -236,23 +239,23 @@ namespace Assets.Scripts.UI
                             }
                         }
                     }
-                    ui.SetText(s, Color.black);
+                    ui.SetText(s, new Color(0.88f, 0.92f, 0.98f));
 
                     // Strikethrough
                     if (isExcluded)
                     {
                         ui = new UIElement(traitScrollArea.GetScrollTransform());
                         ui.SetLocation(0.2f, offset + 0.5f, 10.6f, 0.06f);
-                        ui.SetBGColor(Color.black);
+                        ui.SetBGColor(new Color(0.85f, 0.45f, 0.45f, 0.85f));
                         ui.SetButton(delegate { ToggleTraitSelectState(tmpGroup, tmpTrait); });
                     }
 
                     // Exclude
                     ui = new UIElement(traitScrollArea.GetScrollTransform());
                     ui.SetLocation(11, offset, 1, 1);
-                    ui.SetBGColor(Color.red);
+                    ui.SetBGColor(new Color(0.24f, 0.08f, 0.10f, 0.95f));
                     ui.SetTextPadding(0);
-                    ui.SetText("X", Color.black);
+                    ui.SetText("×", new Color(1f, 0.65f, 0.65f));
                     ui.SetButton(delegate { ExcludeTrait(tmpGroup, tmpTrait, true); });
 
                     offset += 1.05f;
@@ -287,6 +290,7 @@ namespace Assets.Scripts.UI
         {
             UIElementScrollVertical itemScrollArea = new UIElementScrollVertical();
             itemScrollArea.SetLocation(UIScaler.GetHCenter(-3.5f), 2, 21, 25);
+            itemScrollArea.SetBGColor(new Color(0.025f, 0.035f, 0.055f, 0.92f));
             new UIElementBorder(itemScrollArea);
 
             List<SelectionItemTraits> toDisplay = new List<SelectionItemTraits>(traitItems.Values);
@@ -335,8 +339,15 @@ namespace Assets.Scripts.UI
             {
                 ui.SetButton(delegate { SelectItem(key); });
             }
-            ui.SetBGColor(item.GetColor());
-            ui.SetText(item.GetDisplay(), Color.black);
+            Color rowColor = item.GetColor();
+            if (rowColor == Color.white)
+            {
+                rowColor = new Color(0.075f, 0.095f, 0.14f, 0.95f);
+            }
+            float luma = rowColor.r * 0.299f + rowColor.g * 0.587f + rowColor.b * 0.114f;
+            Color textColor = luma > 0.55f ? Color.black : new Color(0.90f, 0.94f, 0.98f);
+            ui.SetBGColor(rowColor);
+            ui.SetText(item.GetDisplay(), textColor);
             if (alphaSort) ui.SetTextAlignment(TextAnchor.MiddleLeft);
             return offset + 1.05f;
         }

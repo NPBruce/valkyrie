@@ -49,7 +49,6 @@ public class EditorComponentQuest : EditorComponent
         UIElement toggle = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         toggle.SetLocation(13.6f, offset, 5.8f, 1.1f);
         toggle.SetButton(onClick);
-        toggle.SetFontSize(UIScaler.GetSmallerFont());
         if (state)
         {
             toggle.SetText(CommonStringKeys.TRUE, new Color(0.75f, 0.98f, 0.88f));
@@ -62,6 +61,7 @@ public class EditorComponentQuest : EditorComponent
             toggle.SetBGColor(new Color(0.08f, 0.10f, 0.14f, 0.95f));
             new UIElementBorder(toggle, new Color(0.40f, 0.48f, 0.58f, 0.7f));
         }
+        toggle.SetFontSize(UIScaler.GetSmallerFont());
         return offset + 1.4f;
     }
 

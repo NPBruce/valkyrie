@@ -259,8 +259,10 @@ namespace Assets.Scripts.UI.Screens
             GameObject musicFill = new GameObject("musicfill");
             musicFill.tag = Game.DIALOG;
             musicFill.transform.SetParent(musicSlideObj.transform);
-            musicFill.AddComponent<Image>();
-            musicFill.GetComponent<Image>().color = Color.white;
+            var musicFillImg = musicFill.AddComponent<Image>();
+            musicFillImg.sprite = UIThemeSprites.GetRoundedFillSprite();
+            musicFillImg.type = Image.Type.Sliced;
+            musicFillImg.color = new Color(0.28f, 0.52f, 0.78f, 0.85f);
             musicSlide.fillRect = musicFill.GetComponent<RectTransform>();
             musicSlide.fillRect.offsetMin = Vector2.zero;
             musicSlide.fillRect.offsetMax = Vector2.zero;
@@ -321,8 +323,10 @@ namespace Assets.Scripts.UI.Screens
             GameObject effectFill = new GameObject("effectFill");
             effectFill.tag = Game.DIALOG;
             effectFill.transform.SetParent(effectSlideObj.transform);
-            effectFill.AddComponent<Image>();
-            effectFill.GetComponent<Image>().color = Color.white;
+            var effectFillImg = effectFill.AddComponent<Image>();
+            effectFillImg.sprite = UIThemeSprites.GetRoundedFillSprite();
+            effectFillImg.type = Image.Type.Sliced;
+            effectFillImg.color = new Color(0.28f, 0.52f, 0.78f, 0.85f);
             effectSlide.fillRect = effectFill.GetComponent<RectTransform>();
             effectSlide.fillRect.offsetMin = Vector2.zero;
             effectSlide.fillRect.offsetMax = Vector2.zero;
@@ -376,7 +380,10 @@ namespace Assets.Scripts.UI.Screens
             GameObject voiceFill = new GameObject("voiceFill");
             voiceFill.tag = Game.DIALOG;
             voiceFill.transform.SetParent(voiceSlideObj.transform);
-            voiceFill.AddComponent<Image>().color = Color.white;
+            var voiceFillImg = voiceFill.AddComponent<Image>();
+            voiceFillImg.sprite = UIThemeSprites.GetRoundedFillSprite();
+            voiceFillImg.type = Image.Type.Sliced;
+            voiceFillImg.color = new Color(0.28f, 0.52f, 0.78f, 0.85f);
             voiceSlide.fillRect = voiceFill.GetComponent<RectTransform>();
             voiceSlide.fillRect.offsetMin = Vector2.zero;
             voiceSlide.fillRect.offsetMax = Vector2.zero;

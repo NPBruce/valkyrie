@@ -338,6 +338,7 @@ public class Game : MonoBehaviour
 
         // Bring up the Game selector
         gameSelect = new GameSelectionScreen();
+        Assets.Scripts.UI.UIScreenshotAudit.TryStart(this);
     }
 
     // This is called by 'start quest' on the main menu
