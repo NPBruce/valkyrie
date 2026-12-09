@@ -31,6 +31,8 @@ public class EditorComponent {
     // The editor scroll area;
     public UIElementScrollVertical scrollArea;
 
+    public static bool IsCollapsed = false;
+
     // Update redraws the selection UI
     virtual public void Update()
     {
@@ -44,6 +46,18 @@ public class EditorComponent {
             scrollPos = scrollArea.GetScrollPosition();
         }
         Clean();
+
+        if (IsCollapsed)
+        {
+            UIElement expandBtn = new UIElement(Game.EDITOR);
+            expandBtn.SetLocation(0, 0, 2.2f, 1.2f);
+            expandBtn.SetText("<b>»</b>", new Color(0.55f, 0.85f, 1f));
+            expandBtn.SetTextAlignment(TextAnchor.MiddleCenter);
+            expandBtn.SetButton(delegate { IsCollapsed = false; Update(); });
+            expandBtn.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.96f));
+            new UIElementBorder(expandBtn, new Color(0.45f, 0.72f, 0.95f, 0.8f));
+            return;
+        }
 
         AddScrollArea();
 
@@ -68,6 +82,14 @@ public class EditorComponent {
         new UIElementBorder(ui, new Color(0.45f, 0.72f, 0.95f, 0.8f));
 
         AddTitle();
+
+        UIElement minBtn = new UIElement(Game.EDITOR);
+        minBtn.SetLocation(19.2f, 0, 1.8f, 1.2f);
+        minBtn.SetText("<b>«</b>", new Color(0.75f, 0.82f, 0.9f));
+        minBtn.SetTextAlignment(TextAnchor.MiddleCenter);
+        minBtn.SetButton(delegate { IsCollapsed = true; Update(); });
+        minBtn.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.96f));
+        new UIElementBorder(minBtn);
     }
 
     protected virtual void RefreshReference()
@@ -78,7 +100,7 @@ public class EditorComponent {
     protected virtual void AddTitle()
     {
         UIElement ui = new UIElement(Game.EDITOR);
-        ui.SetLocation(1.9f, 0, 19.1f, 1.2f);
+        ui.SetLocation(1.9f, 0, 17.2f, 1.2f);
         ui.SetText(name, new Color(0.95f, 0.88f, 0.68f));
         ui.SetButton(delegate { QuestEditorData.TypeSelect(component.typeDynamic); });
         ui.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.96f));

@@ -17,45 +17,69 @@ public class ToolsButton
             return;
 
         Color barBg = new Color(0.04f, 0.05f, 0.08f, 0.92f);
+        float availRight = Mathf.Max(18f, UIScaler.GetWidthUnits() - 21.5f);
+        float baseBarWidth = 29.0f;
+        float barScale = Mathf.Min(1f, availRight / baseBarWidth);
+        float gap = 0.2f * barScale;
+
+        float wComp = 5.4f * barScale;
+        float wTools = 3.8f * barScale;
+        float wGraph = 4.0f * barScale;
+        float wQuick = 5.2f * barScale;
+        float wSaveTest = 5.8f * barScale;
+        float wSave = 3.8f * barScale;
+
+        float xComp = UIScaler.GetRight(-wComp);
+        float xTools = xComp - gap - wTools;
+        float xGraph = xTools - gap - wGraph;
+        float xQuick = xGraph - gap - wQuick;
+        float xSaveTest = xQuick - gap - wSaveTest;
+        float xSave = xSaveTest - gap - wSave;
 
         UIElement ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-6), 0, 6, 1.3f);
+        ui.SetLocation(xComp, 0, wComp, 1.3f);
         ui.SetText(new StringKey("val", "COMPONENTS"));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
         ui.SetButton(delegate { QuestEditorData.TypeSelect(); });
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-10.5f), 0, 4.3f, 1.3f);
+        ui.SetLocation(xTools, 0, wTools, 1.3f);
         ui.SetText(TOOLS);
+        ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
         ui.SetButton(EditorTools.Create);
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-16f), 0, 5.3f, 1.3f);
+        ui.SetLocation(xGraph, 0, wGraph, 1.3f);
         ui.SetText("Graph");
+        ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
         ui.SetButton(delegate { new EditorGraphWindow(); });
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-22.5f), 0, 6.3f, 1.3f);
+        ui.SetLocation(xQuick, 0, wQuick, 1.3f);
         ui.SetText("Quick Test");
+        ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
         ui.SetButton(QuickTest);
         new UIElementBorder(ui, new Color(0.35f, 0.85f, 0.65f, 0.9f));
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-29.5f), 0, 6.8f, 1.3f);
+        ui.SetLocation(xSaveTest, 0, wSaveTest, 1.3f);
         ui.SetText(new StringKey("val", "SAVE_TEST"));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
         ui.SetButton(Test);
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(UIScaler.GetRight(-34.2f), 0, 4.5f, 1.3f);
+        ui.SetLocation(xSave, 0, wSave, 1.3f);
         ui.SetText(new StringKey("val", "SAVE"));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
         ui.SetButton(QuickSave);
         new UIElementBorder(ui, new Color(0.88f, 0.68f, 0.28f, 0.9f));
@@ -231,7 +255,8 @@ public class ToolsButton
 
             float uiX = Input.mousePosition.x / UIScaler.GetPixelsPerUnit();
             float uiY = UIScaler.GetHeightUnits() - (Input.mousePosition.y / UIScaler.GetPixelsPerUnit());
-            bool overEditorUI = uiX <= 21.2f || uiY <= 2.7f || uiY >= UIScaler.GetHeightUnits() - 2.6f;
+            bool overSidebar = EditorComponent.IsCollapsed ? (uiX <= 2.3f && uiY <= 1.3f) : (uiX <= 21.2f);
+            bool overEditorUI = overSidebar || uiY <= 2.7f || uiY >= UIScaler.GetHeightUnits() - 2.6f;
 
             if (Input.GetMouseButtonDown(0) && !overEditorUI)
             {

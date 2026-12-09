@@ -20,6 +20,7 @@ public class QuestEditorData {
     public QuestEditorData()
     {
         Game.Get().qed = this;       
+        EditorComponent.IsCollapsed = false;
         selectionStack = new Stack<EditorComponent>();
         // Start at the quest component
         SelectQuest();

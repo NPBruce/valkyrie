@@ -227,7 +227,7 @@ public class Game : MonoBehaviour
 
         string vSet = config.data.Get("UserConfig", "editorTransparency");
         if (vSet == "")
-            editorTransparency = 0.3f;
+            editorTransparency = 1.0f;
         else
             float.TryParse(vSet, out editorTransparency);
 
