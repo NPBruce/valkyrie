@@ -31,7 +31,10 @@ namespace Assets.Scripts.UI
 
             scrollBar = new GameObject("scrollbar");
             scrollBar.tag = tag;
-            scrollBar.AddComponent<RectTransform>();
+            var trackImg = scrollBar.AddComponent<UnityEngine.UI.Image>();
+            trackImg.sprite = UIThemeSprites.GetPillSprite();
+            trackImg.type = UnityEngine.UI.Image.Type.Sliced;
+            trackImg.color = new Color(0.02f, 0.03f, 0.05f, 0.45f);
             scrollBar.transform.SetParent(bg.transform);
             UnityEngine.UI.Scrollbar scrollBarCmp = scrollBar.AddComponent<UnityEngine.UI.Scrollbar>();
             scrollBarCmp.direction = UnityEngine.UI.Scrollbar.Direction.BottomToTop;
@@ -39,8 +42,10 @@ namespace Assets.Scripts.UI
 
             scrollBarHandle = new GameObject("scrollbarhandle");
             scrollBarHandle.tag = tag;
-            scrollBarHandle.AddComponent<UnityEngine.UI.Image>();
-            scrollBarHandle.GetComponent<UnityEngine.UI.Image>().color = new Color(0.7f, 0.7f, 0.7f);
+            var handleImg = scrollBarHandle.AddComponent<UnityEngine.UI.Image>();
+            handleImg.sprite = UIThemeSprites.GetPillSprite();
+            handleImg.type = UnityEngine.UI.Image.Type.Sliced;
+            handleImg.color = new Color(0.45f, 0.56f, 0.72f, 0.78f);
             scrollBarHandle.transform.SetParent(scrollBar.transform);
 
             scrollBarCmp.handleRect = scrollBarHandle.GetComponent<RectTransform>();
@@ -65,8 +70,10 @@ namespace Assets.Scripts.UI
             scrollTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 0, width - UIScaler.GetPixelsPerUnit());
 
             RectTransform scrollBarTrans = scrollBar.GetComponent<RectTransform>();
-            scrollBarTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0, height);
-            scrollBarTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Right, 0, UIScaler.GetPixelsPerUnit());
+            float barWidth = 0.42f * UIScaler.GetPixelsPerUnit();
+            float barMargin = 0.14f * UIScaler.GetPixelsPerUnit();
+            scrollBarTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, barMargin, Mathf.Max(4f, height - (barMargin * 2f)));
+            scrollBarTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Right, barMargin, barWidth);
         }
 
         public Transform GetScrollTransform()

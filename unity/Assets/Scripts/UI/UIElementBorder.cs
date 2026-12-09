@@ -32,36 +32,31 @@ namespace Assets.Scripts.UI
                 if (color == Color.white || color == DefaultBorderColor) color = new Color(1f, 0.92f, 0.23f, 1f);
                 thickness = Mathf.Max(thickness, 0.07f);
             }
-            bLine = new GameObject[4];
 
-            // create 4 lines
-            for (int i = 0; i < 4; i++)
+            bLine = new GameObject[1];
+            bLine[0] = new GameObject("BorderFrame");
+            bLine[0].tag = tag;
+            var img = bLine[0].AddComponent<UnityEngine.UI.Image>();
+            img.sprite = UIThemeSprites.GetRoundedBorderSprite();
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.color = color;
+            img.raycastTarget = false;
+            bLine[0].transform.SetParent(transform, false);
+
+            RectTransform rt = bLine[0].GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            float inset = Mathf.Max(1f, thickness * UIScaler.GetPixelsPerUnit() * 0.5f);
+            rt.offsetMin = new Vector2(-inset, -inset);
+            rt.offsetMax = new Vector2(inset, inset);
+
+            var graphic = transform.GetComponent<UnityEngine.UI.Graphic>();
+            if (graphic != null && transform.GetComponent<UnityEngine.UI.Shadow>() == null)
             {
-                bLine[i] = new GameObject("Border" + i);
-                bLine[i].tag = tag;
-                var img = bLine[i].AddComponent<UnityEngine.UI.Image>();
-                img.color = color;
-                img.raycastTarget = false;
-                bLine[i].transform.SetParent(transform);
+                var shadow = transform.gameObject.AddComponent<UnityEngine.UI.Shadow>();
+                shadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
+                shadow.effectDistance = new Vector2(0f, -2f);
             }
-
-            // Set the thickness of the lines
-            float thick = thickness * UIScaler.GetPixelsPerUnit();
-
-            // Bottom line
-            bLine[0].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Bottom, 0, thick);
-            bLine[0].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, -thick, rectTrans.rect.width);
-            // Top line
-            bLine[1].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, -thick, thick);
-            bLine[1].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, -thick, rectTrans.rect.width);
-            
-            // Left line
-            bLine[2].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, -thick, rectTrans.rect.height + thick);
-            bLine[2].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, -thick, thick);
-            // Right line
-            bLine[3].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, -thick, rectTrans.rect.height + thick);
-            bLine[3].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Right, 0, thick);
-
         }
 
         /// <summary>

@@ -99,6 +99,8 @@ namespace Assets.Scripts.UI
             bg = new GameObject("UIBG");
             bg.tag = tag;
             UnityEngine.UI.Image uiImage = bg.AddComponent<UnityEngine.UI.Image>();
+            uiImage.sprite = UIThemeSprites.GetRoundedFillSprite();
+            uiImage.type = UnityEngine.UI.Image.Type.Sliced;
             // default color
             uiImage.color = new Color(0.055f, 0.07f, 0.10f, 0.92f);
             if (parent == null) parent = Game.Get().uICanvas.transform;
@@ -134,6 +136,7 @@ namespace Assets.Scripts.UI
             if (texture == null) return;
             SetBGColor(Color.white);
             var component = bg.GetComponent<UnityEngine.UI.Image>();
+            component.type = UnityEngine.UI.Image.Type.Simple;
             component.sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.zero, 1);
             component.preserveAspect = preserveAspect;
             
@@ -166,7 +169,9 @@ namespace Assets.Scripts.UI
         {
             if (sprite == null) return;
             SetBGColor(Color.white);
-            bg.GetComponent<UnityEngine.UI.Image>().sprite = sprite;
+            var img = bg.GetComponent<UnityEngine.UI.Image>();
+            img.type = UnityEngine.UI.Image.Type.Simple;
+            img.sprite = sprite;
         }
 
 

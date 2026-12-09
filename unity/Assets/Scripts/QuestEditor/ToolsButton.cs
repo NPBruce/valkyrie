@@ -16,8 +16,15 @@ public class ToolsButton
         if (!game.editMode)
             return;
 
-        Color barBg = new Color(0.04f, 0.05f, 0.08f, 0.92f);
+        Color barBg = new Color(0.055f, 0.07f, 0.10f, 0.94f);
         float availRight = Mathf.Max(18f, UIScaler.GetWidthUnits() - 21.5f);
+
+        // Unified dark-glass top dock backdrop behind toolbar & quick-jump pills
+        UIElement topDock = new UIElement(Game.QUESTUI);
+        topDock.SetLocation(21.2f, 0, UIScaler.GetWidthUnits() - 21.2f, 2.65f);
+        topDock.SetBGColor(new Color(0.025f, 0.032f, 0.05f, 0.88f));
+        new UIElementBorder(topDock, new Color(0.45f, 0.55f, 0.72f, 0.35f));
+
         float baseBarWidth = 29.0f;
         float barScale = Mathf.Min(1f, availRight / baseBarWidth);
         float gap = 0.2f * barScale;
@@ -116,10 +123,10 @@ public class ToolsButton
 
         // Live cursor coordinate HUD
         UIElement coordHud = new UIElement(Game.QUESTUI);
-        coordHud.SetLocation(UIScaler.GetRight(-16f), UIScaler.GetBottom(-1.8f), 10f, 1.3f);
+        coordHud.SetLocation(UIScaler.GetRight(-11.2f), UIScaler.GetBottom(-1.55f), 10.6f, 1.25f);
         coordHud.SetText("x: 0.0  y: 0.0", new Color(0.75f, 0.82f, 0.9f));
         coordHud.SetFontSize(UIScaler.GetSmallerFont());
-        coordHud.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.82f));
+        coordHud.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.88f));
         new UIElementBorder(coordHud);
         handler.coordHud = coordHud;
     }

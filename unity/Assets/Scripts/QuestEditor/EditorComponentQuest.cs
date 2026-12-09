@@ -38,31 +38,6 @@ public class EditorComponentQuest : EditorComponent
     {
     }
 
-    private float AddSectionHeader(float offset, string title)
-    {
-        UIElement header = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        header.SetLocation(0.6f, offset, 18.8f, 1.0f);
-        header.SetText("<b>" + title + "</b>", new Color(0.95f, 0.85f, 0.58f));
-        header.SetFontSize(UIScaler.GetSmallerFont());
-        header.SetTextAlignment(TextAnchor.MiddleLeft);
-
-        UIElement divider = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        divider.SetLocation(0.6f, offset + 0.98f, 18.8f, 0.06f);
-        divider.SetBGColor(new Color(0.35f, 0.45f, 0.62f, 0.55f));
-
-        return offset + 1.3f;
-    }
-
-    private float AddFieldLabel(float offset, StringKey label)
-    {
-        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.6f, offset, 18.8f, 0.95f);
-        ui.SetText(label, new Color(0.75f, 0.82f, 0.92f));
-        ui.SetFontSize(UIScaler.GetSmallerFont());
-        ui.SetTextAlignment(TextAnchor.MiddleLeft);
-        return offset + 0.98f;
-    }
-
     private float AddToggleRow(float offset, StringKey label, bool state, UnityEngine.Events.UnityAction onClick)
     {
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());

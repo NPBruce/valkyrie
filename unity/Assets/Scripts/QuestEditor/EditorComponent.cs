@@ -129,23 +129,51 @@ public class EditorComponent {
         new UIElementBorder(scrollArea);
     }
 
+    protected float AddSectionHeader(float offset, string title)
+    {
+        UIElement header = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        header.SetLocation(0.6f, offset, 18.8f, 1.0f);
+        header.SetText("<b>" + title + "</b>", new Color(0.95f, 0.85f, 0.58f));
+        header.SetFontSize(UIScaler.GetSmallerFont());
+        header.SetTextAlignment(TextAnchor.MiddleLeft);
+
+        UIElement divider = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        divider.SetLocation(0.6f, offset + 0.98f, 18.8f, 0.06f);
+        divider.SetBGColor(new Color(0.35f, 0.45f, 0.62f, 0.55f));
+
+        return offset + 1.3f;
+    }
+
+    protected float AddFieldLabel(float offset, StringKey label)
+    {
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(0.6f, offset, 18.8f, 0.95f);
+        ui.SetText(label, new Color(0.75f, 0.82f, 0.92f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        return offset + 0.98f;
+    }
+
     virtual public float DrawComponentSelection(float offset)
     {
-        offset += 1;
+        offset += 0.5f;
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(2, offset, 5, 1);
-        ui.SetText(CommonStringKeys.RENAME);
+        ui.SetLocation(0.6f, offset, 9.0f, 1.15f);
+        ui.SetText(CommonStringKeys.RENAME, new Color(0.86f, 0.91f, 0.98f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetBGColor(new Color(0.07f, 0.09f, 0.13f, 0.95f));
         ui.SetButton(delegate { Rename(); });
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(13, offset, 5, 1);
-        ui.SetText(CommonStringKeys.DELETE, Color.red);
+        ui.SetLocation(10.2f, offset, 9.2f, 1.15f);
+        ui.SetText(CommonStringKeys.DELETE, new Color(1f, 0.65f, 0.65f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetBGColor(new Color(0.22f, 0.08f, 0.10f, 0.95f));
         ui.SetButton(delegate { Delete(); });
-        new UIElementBorder(ui, Color.red);
+        new UIElementBorder(ui, new Color(0.9f, 0.4f, 0.45f, 0.85f));
 
-        return offset + 2;
+        return offset + 1.6f;
     }
 
     virtual public float AddSubComponents(float offset)
@@ -187,12 +215,11 @@ public class EditorComponent {
 
     virtual public float AddComment(float offset)
     {
-        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset++, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", (new StringKey("val", "COMMENT"))));
+        offset += 0.4f;
+        offset = AddSectionHeader(offset, "NOTES");
 
         commentUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        commentUIE.SetLocation(0, offset, 19, 15);
+        commentUIE.SetLocation(0.6f, offset, 18.8f, 15);
         commentUIE.SetText(component.comment.Replace("\\n", "\n"));
         offset += commentUIE.HeightToTextPadding(1);
         commentUIE.SetButton(delegate { SetComment(); });
