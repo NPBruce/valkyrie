@@ -60,12 +60,12 @@ public class EditorComponent {
         scrollArea.SetScrollPosition(scrollPos);
 
         UIElement ui = new UIElement(Game.EDITOR);
-        ui.SetLocation(0, 0, 1, 1);
-        ui.SetText("<b>⇦</b>", Color.cyan);
-        ui.SetTextAlignment(TextAnchor.LowerCenter);
+        ui.SetLocation(0, 0, 1.8f, 1.2f);
+        ui.SetText("<b>⇦</b>", new Color(0.55f, 0.85f, 1f));
+        ui.SetTextAlignment(TextAnchor.MiddleCenter);
         ui.SetButton(delegate { QuestEditorData.Back(); });
-        ui.SetBGColor(Color.black);
-        new UIElementBorder(ui, Color.cyan);
+        ui.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.96f));
+        new UIElementBorder(ui, new Color(0.45f, 0.72f, 0.95f, 0.8f));
 
         AddTitle();
     }
@@ -78,10 +78,10 @@ public class EditorComponent {
     protected virtual void AddTitle()
     {
         UIElement ui = new UIElement(Game.EDITOR);
-        ui.SetLocation(1, 0, 20, 1);
-        ui.SetText(name);
+        ui.SetLocation(1.9f, 0, 19.1f, 1.2f);
+        ui.SetText(name, new Color(0.95f, 0.88f, 0.68f));
         ui.SetButton(delegate { QuestEditorData.TypeSelect(component.typeDynamic); });
-        ui.SetBGColor(Color.black);
+        ui.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.96f));
         new UIElementBorder(ui);
     }
 
@@ -102,7 +102,8 @@ public class EditorComponent {
     public void AddScrollArea()
     {
         scrollArea = new UIElementScrollVertical(Game.EDITOR);
-        scrollArea.SetLocation(0, 1, 21, 29);
+        scrollArea.SetLocation(0, 1.3f, 21, 28.7f);
+        scrollArea.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.92f));
         new UIElementBorder(scrollArea);
     }
 

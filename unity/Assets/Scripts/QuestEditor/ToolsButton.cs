@@ -66,6 +66,86 @@ public class ToolsButton
         var handler = inputObj.AddComponent<EditorToolbarInputHandler>();
         handler.onSave = QuickSave;
         handler.onQuickTest = QuickTest;
+
+        // 1-click Component Category Quick-Jump strip
+        string[] quickCats = game.gameType is MoMGameType
+            ? new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Puzzle", "QItem" }
+            : new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Door", "QItem" };
+        float qx = 21.5f;
+        float qw = 3.2f;
+        foreach (string cat in quickCats)
+        {
+            string captured = cat;
+            UIElement qbtn = new UIElement(Game.QUESTUI);
+            qbtn.SetLocation(qx, 1.45f, qw, 1.1f);
+            qbtn.SetText(captured == "QItem" ? "Item" : captured, new Color(0.84f, 0.88f, 0.94f));
+            qbtn.SetFontSize(UIScaler.GetSmallerFont());
+            qbtn.SetBGColor(new Color(0.05f, 0.065f, 0.09f, 0.88f));
+            qbtn.SetButton(delegate
+            {
+                if (captured == "Quest") QuestEditorData.SelectQuest();
+                else QuestEditorData.TypeSelect(captured);
+            });
+            new UIElementBorder(qbtn);
+            qx += qw + 0.25f;
+        }
+
+        // Live cursor coordinate HUD
+        UIElement coordHud = new UIElement(Game.QUESTUI);
+        coordHud.SetLocation(UIScaler.GetRight(-16f), UIScaler.GetBottom(-1.8f), 10f, 1.3f);
+        coordHud.SetText("x: 0.0  y: 0.0", new Color(0.75f, 0.82f, 0.9f));
+        coordHud.SetFontSize(UIScaler.GetSmallerFont());
+        coordHud.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.82f));
+        new UIElementBorder(coordHud);
+        handler.coordHud = coordHud;
+    }
+
+    public static string FindBoardComponentAt(
+        Vector2 worldPos,
+        Dictionary<string, QuestData.QuestComponent> components,
+        Dictionary<string, TileSideData> sideMap)
+    {
+        if (components == null) return "";
+
+        string bestToken = "";
+        float bestTokenDist = 1.25f;
+        string hitTile = "";
+
+        foreach (KeyValuePair<string, QuestData.QuestComponent> kv in components)
+        {
+            if (kv.Value is QuestData.Token tok && tok.locationSpecified)
+            {
+                float d = Vector2.Distance(worldPos, tok.location);
+                if (d < bestTokenDist)
+                {
+                    bestTokenDist = d;
+                    bestToken = kv.Key;
+                }
+            }
+            else if (kv.Value is QuestData.Tile tile && tile.locationSpecified)
+            {
+                Vector2 sz = new Vector2(7f, 7f);
+                if (sideMap != null && !string.IsNullOrEmpty(tile.tileSideName) &&
+                    sideMap.TryGetValue(tile.tileSideName, out TileSideData side))
+                {
+                    sz = side.GetWorldSize(tile.rotation);
+                }
+                int rot = ((tile.rotation % 360) + 360) % 360;
+                float minX = tile.location.x;
+                float maxX = tile.location.x + sz.x;
+                float minY = tile.location.y - sz.y;
+                float maxY = tile.location.y;
+                if (rot == 90) { minX = tile.location.x; maxX = tile.location.x + sz.x; minY = tile.location.y; maxY = tile.location.y + sz.y; }
+                else if (rot == 180) { minX = tile.location.x - sz.x; maxX = tile.location.x; minY = tile.location.y; maxY = tile.location.y + sz.y; }
+                else if (rot == 270) { minX = tile.location.x - sz.x; maxX = tile.location.x; minY = tile.location.y - sz.y; maxY = tile.location.y; }
+
+                if (worldPos.x >= minX && worldPos.x <= maxX && worldPos.y >= minY && worldPos.y <= maxY)
+                {
+                    hitTile = kv.Key;
+                }
+            }
+        }
+        return !string.IsNullOrEmpty(bestToken) ? bestToken : hitTile;
     }
 
     public static void QuickSave()
@@ -98,9 +178,13 @@ public class ToolsButton
     {
         public System.Action onSave;
         public System.Action onQuickTest;
+        public UIElement coordHud;
+        private Vector2 mouseDownBoardPos;
+        private bool trackingClick = false;
 
         private void Update()
         {
+            Game game = Game.Get();
             bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
             if (ctrl && Input.GetKeyDown(KeyCode.S))
             {
@@ -109,6 +193,67 @@ public class ToolsButton
             else if (Input.GetKeyDown(KeyCode.F5))
             {
                 onQuickTest?.Invoke();
+            }
+            else if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (GameObject.FindGameObjectWithTag(Game.DIALOG) != null)
+                {
+                    Destroyer.Dialog();
+                    return;
+                }
+                if (game != null && game.qed != null && game.qed.selection != null &&
+                    (game.qed.selection.gettingPosition || game.qed.selection.gettingPositionSnap))
+                {
+                    game.qed.selection.gettingPosition = false;
+                    game.qed.selection.gettingPositionSnap = false;
+                    game.qed.selection.Update();
+                    UIToast.Show("Placement cancelled");
+                    return;
+                }
+            }
+
+            if (game == null || !game.editMode || game.cc == null || game.CurrentQuest == null || game.CurrentQuest.qd == null) return;
+
+            Vector2 boardPos = game.cc.GetMouseBoardPlane();
+            if (coordHud != null)
+            {
+                coordHud.SetText(string.Format(System.Globalization.CultureInfo.InvariantCulture, "x: {0:0.0}  y: {1:0.0}", boardPos.x, boardPos.y));
+            }
+
+            bool hasDialog = GameObject.FindGameObjectWithTag(Game.DIALOG) != null;
+            bool pickingPos = game.qed != null && game.qed.selection != null &&
+                (game.qed.selection.gettingPosition || game.qed.selection.gettingPositionSnap);
+            if (hasDialog || pickingPos)
+            {
+                trackingClick = false;
+                return;
+            }
+
+            float uiX = Input.mousePosition.x / UIScaler.GetPixelsPerUnit();
+            float uiY = UIScaler.GetHeightUnits() - (Input.mousePosition.y / UIScaler.GetPixelsPerUnit());
+            bool overEditorUI = uiX <= 21.2f || uiY <= 2.7f || uiY >= UIScaler.GetHeightUnits() - 2.6f;
+
+            if (Input.GetMouseButtonDown(0) && !overEditorUI)
+            {
+                mouseDownBoardPos = boardPos;
+                trackingClick = true;
+            }
+            else if (Input.GetMouseButtonUp(0) && trackingClick)
+            {
+                trackingClick = false;
+                if (!overEditorUI && Vector2.Distance(mouseDownBoardPos, boardPos) < 0.2f)
+                {
+                    var sideMap = new Dictionary<string, TileSideData>();
+                    foreach (var ts in game.cd.Values<TileSideData>())
+                    {
+                        sideMap[ts.sectionName] = ts;
+                    }
+                    string hit = FindBoardComponentAt(boardPos, game.CurrentQuest.qd.components, sideMap);
+                    if (!string.IsNullOrEmpty(hit))
+                    {
+                        QuestEditorData.SelectComponent(hit);
+                    }
+                }
             }
         }
     }

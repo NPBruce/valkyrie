@@ -3646,6 +3646,24 @@ namespace Valkyrie.UnitTests
             StringAssert.EndsWith(".mp3", p1);
         }
 
+        [Test]
+        public void ToolsButton_FindBoardComponentAt_PrefersTokenOverTile()
+        {
+            var components = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "TileA", new QuestData.Tile("TileA", new Dictionary<string, string> { { "side", "SideA" }, { "xposition", "0" }, { "yposition", "0" }, { "rotation", "0" } }, "") },
+                { "TokA", new QuestData.Token("TokA", new Dictionary<string, string> { { "type", "TokenSearch" }, { "xposition", "3.5" }, { "yposition", "-3.5" } }, null, "") }
+            };
+            var sides = new Dictionary<string, TileSideData>
+            {
+                { "SideA", new TileSideData("SideA", new Dictionary<string, string> { { "name", "A" }, { "pps", "100" }, { "gridSize", "2x2" } }, "") }
+            };
+
+            Assert.AreEqual("TokA", ToolsButton.FindBoardComponentAt(new UnityEngine.Vector2(3.6f, -3.4f), components, sides));
+            Assert.AreEqual("TileA", ToolsButton.FindBoardComponentAt(new UnityEngine.Vector2(1.0f, -1.0f), components, sides));
+            Assert.AreEqual("", ToolsButton.FindBoardComponentAt(new UnityEngine.Vector2(20f, 20f), components, sides));
+        }
+
         #endregion
     }
 }
