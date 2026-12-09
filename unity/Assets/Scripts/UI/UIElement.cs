@@ -223,6 +223,7 @@ namespace Assets.Scripts.UI
             }
             uiButton.interactable = true;
             uiButton.onClick.AddListener(call);
+            ApplyCompactBestFit();
             if (text != null)
             {
                 uiButton = text.GetComponent<UnityEngine.UI.Button>();
@@ -380,7 +381,30 @@ namespace Assets.Scripts.UI
         /// Must be called after SetText.</remarks>
         public virtual void SetFontSize(int size)
         {
-            text.GetComponent<UnityEngine.UI.Text>().fontSize = size;
+            var uiText = text.GetComponent<UnityEngine.UI.Text>();
+            uiText.fontSize = size;
+            ApplyCompactBestFit();
+        }
+
+        private void ApplyCompactBestFit()
+        {
+            if (text == null || bg == null) return;
+            var uiText = text.GetComponent<UnityEngine.UI.Text>();
+            if (uiText == null) return;
+            var bgRect = bg.GetComponent<RectTransform>();
+            if (bgRect == null) return;
+
+            float maxCompactPx = 3.5f * UIScaler.GetPixelsPerUnit();
+            bool isButton = buttonCall != null || buttonCallWithParams != null;
+            bool isCompact = bgRect.sizeDelta.y > 0f && bgRect.sizeDelta.y <= maxCompactPx;
+            if (isButton || isCompact)
+            {
+                int maxSz = Mathf.Max(8, uiText.fontSize);
+                uiText.resizeTextForBestFit = true;
+                uiText.resizeTextMinSize = Mathf.Max(8, Mathf.RoundToInt(maxSz * 0.45f));
+                uiText.resizeTextMaxSize = maxSz;
+                uiText.verticalOverflow = VerticalWrapMode.Truncate;
+            }
         }
 
         /// <summary>

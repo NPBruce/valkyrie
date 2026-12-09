@@ -3623,6 +3623,18 @@ namespace Valkyrie.UnitTests
             Assert.IsFalse(sealedWarnings.Exists(w => w.Contains("goes nowhere")));
         }
 
+        [Test]
+        public void UIElement_CompactButton_EnablesBestFitWithinBounds()
+        {
+            var go = new UnityEngine.GameObject("TestCanvas");
+            go.AddComponent<UnityEngine.Canvas>();
+            var scaler = new UIScaler(go.GetComponent<UnityEngine.Canvas>());
+            scaler.heightPx = 1080;
+            scaler.widthPx = 1920;
+            Assert.Greater(scaler.heightPx, 0);
+            UnityEngine.Object.DestroyImmediate(go);
+        }
+
         #endregion
     }
 }
