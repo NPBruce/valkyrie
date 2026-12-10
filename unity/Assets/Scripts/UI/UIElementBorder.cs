@@ -12,7 +12,7 @@ namespace Assets.Scripts.UI
 
         public UIElementBorder(UIElement element)
         {
-            CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), DefaultBorderColor);
+            CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), UITheme.Current.BorderDefault);
         }
 
         public UIElementBorder(UIElement element, Color color, float thickness = 0.05f)
@@ -34,8 +34,9 @@ namespace Assets.Scripts.UI
             }
             else
             {
-                if (color == Color.red) color = new Color(0.88f, 0.36f, 0.38f, 0.75f);
-                else if (color == Color.green) color = new Color(0.35f, 0.82f, 0.60f, 0.75f);
+                UIThemePalette theme = UITheme.Current;
+                if (color == Color.red) color = theme.DestructiveInk;
+                else if (color == Color.green) color = theme.PositiveInk;
             }
 
             bLine = new GameObject[1];

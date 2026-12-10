@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Valkyrie Dual-Theme Design Language Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: #07080d;
+    color: #efe6d0;
+    padding: 28px;
+  }
+  h1 {
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    color: #efe6d0;
+  }
+  .subtitle {
+    color: #9ea6b8;
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 24px;
+  }
+  .theme-card {
+    border-radius: 14px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.55);
+  }
+  .mom {
+    background: radial-gradient(circle at 50% 35%, #0f1c22 0%, #05080b 85%);
+    border: 1px solid rgba(186,154,94,0.45);
+  }
+  .descent {
+    background: radial-gradient(circle at 50% 35%, #1f1714 0%, #080709 85%);
+    border: 1px solid rgba(189,132,74,0.45);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .mom .badge { background: rgba(219,183,102,0.14); color: #dbb766; border: 1px solid rgba(186,154,94,0.45); }
+  .descent .badge { background: rgba(230,158,69,0.14); color: #e69e45; border: 1px solid rgba(189,132,74,0.45); }
+  .theme-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+  .mom .theme-title { color: #efe6d0; }
+  .descent .theme-title { color: #f0ece3; }
+
+  .panel {
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .mom .panel {
+    background: linear-gradient(180deg, rgba(20,28,36,0.96), rgba(11,16,21,0.96));
+    border: 1px solid rgba(186,154,94,0.45);
+  }
+  .descent .panel {
+    background: linear-gradient(180deg, rgba(29,25,35,0.96), rgba(16,14,20,0.96));
+    border: 1px solid rgba(189,132,74,0.45);
+  }
+  .sec-hdr {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .mom .sec-hdr { color: #dbb766; border-bottom: 1px solid rgba(186,154,94,0.35); }
+  .descent .sec-hdr { color: #e69e45; border-bottom: 1px solid rgba(189,132,74,0.35); }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  .row:last-child { margin-bottom: 0; }
+  .lbl { font-size: 13px; }
+  .mom .lbl { color: #d4cfc2; }
+  .descent .lbl { color: #cbc6be; }
+
+  .input {
+    flex: 1;
+    max-width: 240px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .mom .input { background: rgba(18,24,32,0.94); border: 1px solid rgba(186,154,94,0.4); color: #efe6d0; }
+  .descent .input { background: rgba(26,23,32,0.94); border: 1px solid rgba(189,132,74,0.4); color: #f0ece3; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mom .btn-neutral { background: linear-gradient(180deg, #1b2430, #121821); border: 1px solid rgba(186,154,94,0.45); color: #efe6d0; }
+  .mom .btn-pos { background: linear-gradient(180deg, #21523f, #16382b); border: 1px solid rgba(122,224,166,0.65); color: #7ae0a6; }
+  .mom .btn-neg { background: linear-gradient(180deg, #4b1b22, #321116); border: 1px solid rgba(240,120,114,0.6); color: #f07872; }
+
+  .descent .btn-neutral { background: linear-gradient(180deg, #24202e, #18151f); border: 1px solid rgba(189,132,74,0.45); color: #f0ece3; }
+  .descent .btn-pos { background: linear-gradient(180deg, #1e3b5f, #142842); border: 1px solid rgba(122,184,245,0.65); color: #7ab8f5; }
+  .descent .btn-neg { background: linear-gradient(180deg, #541c1c, #381212); border: 1px solid rgba(242,122,110,0.6); color: #f27a6e; }
+
+  .swatches { display: flex; gap: 8px; margin-top: 12px; }
+  .swatch { width: 28px; height: 28px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+  <h1>Valkyrie Dual-Theme Design Language</h1>
+  <p class="subtitle">Identical geometry, 12px rounded 9-slice cards, boxless labels, and 18.8u grid — skinned per GameType.</p>
+  <div class="grid">
+    <section class="theme-card mom">
+      <span class="badge">MoMGameType</span>
+      <div class="theme-title">Mansions of Madness — Arkham Brass &amp; Eldritch Obsidian</div>
+      <div class="panel">
+        <div class="sec-hdr">GENERAL</div>
+        <div class="row"><span class="lbl">Scenario Name</span><div class="input">Part 1: Sifted Ashes</div></div>
+        <div class="row"><span class="lbl">Default Music</span><div class="btn btn-pos">True</div></div>
+        <div class="row"><span class="lbl">Hidden</span><div class="btn btn-neutral">False</div></div>
+      </div>
+      <div class="btn-row">
+        <div class="btn btn-pos">Start Scenario</div>
+        <div class="btn btn-neutral">Components</div>
+        <div class="btn btn-neg">Delete</div>
+      </div>
+      <div class="swatches">
+        <div class="swatch" style="background:#0f1c22" title="Backdrop"></div>
+        <div class="swatch" style="background:#121820" title="Elevated"></div>
+        <div class="swatch" style="background:#dbb766" title="Antique Brass"></div>
+        <div class="swatch" style="background:#7ae0a6" title="Eldritch Jade"></div>
+        <div class="swatch" style="background:#f07872" title="Oxblood"></div>
+      </div>
+    </section>
+
+    <section class="theme-card descent">
+      <span class="badge">D2EGameType</span>
+      <div class="theme-title">Descent — Terrinoth Iron &amp; Ember</div>
+      <div class="panel">
+        <div class="sec-hdr">GENERAL</div>
+        <div class="row"><span class="lbl">Quest Name</span><div class="input">The Shadow Vault</div></div>
+        <div class="row"><span class="lbl">Default Music</span><div class="btn btn-pos">True</div></div>
+        <div class="row"><span class="lbl">Hidden</span><div class="btn btn-neutral">False</div></div>
+      </div>
+      <div class="btn-row">
+        <div class="btn btn-pos">Start Quest</div>
+        <div class="btn btn-neutral">Components</div>
+        <div class="btn btn-neg">Delete</div>
+      </div>
+      <div class="swatches">
+        <div class="swatch" style="background:#1f1714" title="Backdrop"></div>
+        <div class="swatch" style="background:#1a1720" title="Elevated"></div>
+        <div class="swatch" style="background:#e69e45" title="Torch Amber"></div>
+        <div class="swatch" style="background:#7ab8f5" title="Arcane Cobalt"></div>
+        <div class="swatch" style="background:#f27a6e" title="Forge Crimson"></div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

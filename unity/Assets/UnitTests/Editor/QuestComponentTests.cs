@@ -3676,6 +3676,21 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual(-2.50f, snapped.y, 0.001f);
         }
 
+        [Test]
+        public void UITheme_ForGame_ReturnsDistinctCohesivePalettes()
+        {
+            var neutral = Assets.Scripts.UI.UITheme.ForTypeName("");
+            var mom = Assets.Scripts.UI.UITheme.ForTypeName("MoM");
+            var descent = Assets.Scripts.UI.UITheme.ForTypeName("D2E");
+
+            Assert.AreEqual("Neutral", neutral.Name);
+            Assert.AreEqual("MoM", mom.Name);
+            Assert.AreEqual("Descent", descent.Name);
+            Assert.AreNotEqual(mom.Accent, descent.Accent);
+            Assert.AreNotEqual(mom.BackdropCenter, descent.BackdropCenter);
+            Assert.AreNotEqual(mom.PositiveInk, descent.PositiveInk);
+        }
+
         #endregion
     }
 }

@@ -131,16 +131,17 @@ public class EditorComponent {
 
     protected float AddSectionHeader(float offset, string title)
     {
+        UIThemePalette theme = UITheme.Current;
         UIElement header = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         header.SetLocation(0.6f, offset, 18.8f, 1.0f);
-        header.SetText("<b>" + title + "</b>", new Color(0.88f, 0.74f, 0.44f));
+        header.SetText("<b>" + title + "</b>", theme.Accent);
         header.SetFontSize(UIScaler.GetSmallerFont());
         header.SetTextAlignment(TextAnchor.MiddleLeft);
         header.SetBGColor(Color.clear);
 
         UIElement divider = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         divider.SetLocation(0.6f, offset + 0.98f, 18.8f, 0.06f);
-        divider.SetBGColor(new Color(0.72f, 0.62f, 0.42f, 0.45f));
+        divider.SetBGColor(theme.BorderDefault);
 
         return offset + 1.3f;
     }
@@ -149,7 +150,7 @@ public class EditorComponent {
     {
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0.6f, offset, 18.8f, 0.95f);
-        ui.SetText(label, new Color(0.78f, 0.80f, 0.84f));
+        ui.SetText(label, UITheme.Current.MutedInk);
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
         ui.SetBGColor(Color.clear);

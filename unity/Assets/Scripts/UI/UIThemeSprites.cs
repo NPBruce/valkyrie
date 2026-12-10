@@ -10,7 +10,8 @@ namespace Assets.Scripts.UI
         private static Sprite roundedFillSprite;
         private static Sprite roundedBorderSprite;
         private static Sprite pillSprite;
-        private static Texture2D vignetteBackdropTex;
+        private static readonly System.Collections.Generic.Dictionary<string, Texture2D> vignetteCache =
+            new System.Collections.Generic.Dictionary<string, Texture2D>();
 
         public static Sprite GetRoundedFillSprite()
         {
@@ -41,7 +42,11 @@ namespace Assets.Scripts.UI
 
         public static Texture2D GetVignetteBackdropTexture()
         {
-            if (vignetteBackdropTex != null) return vignetteBackdropTex;
+            UIThemePalette palette = UITheme.Current;
+            if (vignetteCache.TryGetValue(palette.Name, out Texture2D cached) && cached != null)
+            {
+                return cached;
+            }
 
             const int size = 256;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -57,17 +62,14 @@ namespace Assets.Scripts.UI
                     float nx = (x / (float)(size - 1)) * 2f - 1f;
                     float dist = Mathf.Sqrt(nx * nx * 0.7f + ny * ny);
                     float glow = Mathf.Clamp01(1f - dist * 0.78f);
-                    float r = Mathf.Lerp(0.020f, 0.075f, glow);
-                    float g = Mathf.Lerp(0.025f, 0.088f, glow);
-                    float b = Mathf.Lerp(0.040f, 0.130f, glow);
-                    pixels[y * size + x] = new Color(r, g, b, 1f);
+                    pixels[y * size + x] = Color.Lerp(palette.BackdropEdge, palette.BackdropCenter, glow);
                 }
             }
 
             tex.SetPixels(pixels);
             tex.Apply(false, true);
-            vignetteBackdropTex = tex;
-            return vignetteBackdropTex;
+            vignetteCache[palette.Name] = tex;
+            return tex;
         }
 
         public static void AddScreenBackdrop(string tag = "")

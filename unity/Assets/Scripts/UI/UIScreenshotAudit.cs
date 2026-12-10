@@ -49,6 +49,20 @@ namespace Assets.Scripts.UI
             yield return new WaitForSeconds(0.4f);
             yield return Capture("09_advanced_options.png");
 
+            // Capture Descent (Terrinoth Iron & Ember) skin previews
+            GameType savedType = game.gameType;
+            game.gameType = new D2EGameType();
+            Destroyer.Dialog();
+            yield return null;
+            new OptionsScreen();
+            yield return new WaitForSeconds(0.4f);
+            yield return Capture("26_descent_options.png");
+
+            new AdvancedOptionsScreen();
+            yield return new WaitForSeconds(0.4f);
+            yield return Capture("27_descent_advanced_options.png");
+            game.gameType = savedType;
+
             Destroyer.Dialog();
             GameStateManager.MainMenu();
             yield return new WaitForSeconds(0.3f);
