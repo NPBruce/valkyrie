@@ -158,7 +158,14 @@ namespace Assets.Scripts.UI
                         }
                     }
 
-                    float c = Mathf.Clamp01(shade);
+                    float grain = 0f;
+                    if (applyGradient && style == UIThemeCornerStyle.ArtDecoStepped)
+                    {
+                        // Subtle 1920s archival paper / walnut grain
+                        int hash = ((x * 73856093) ^ (y * 19349663)) & 255;
+                        grain = ((hash / 255f) - 0.5f) * 0.045f;
+                    }
+                    float c = Mathf.Clamp01(shade + grain);
                     pixels[y * size + x] = new Color(c, c, c, alpha);
                 }
             }

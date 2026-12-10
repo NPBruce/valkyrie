@@ -16,15 +16,15 @@ Valkyrie uses a **single structural design system** with **game-aware theme skin
 
 | Token | Neutral (`NoGameType`) | Mansions of Madness (`MoMGameType`) — *Arkham Brass & Obsidian* | Descent (`D2EGameType`) — *Terrinoth Iron & Ember* |
 | :--- | :--- | :--- | :--- |
-| **Backdrop Glow** | `#06070B` → `#131621` | `#05080B` → `#0F1C22` *(deep Arkham midnight-teal)* | `#080709` → `#1F1714` *(warm dungeon-forge charcoal)* |
-| **Surface (Panel)** | `rgba(14,17,25, 0.94)` | `rgba(12,17,22, 0.94)` | `rgba(18,16,22, 0.94)` |
-| **Elevated Control** | `rgba(20,24,35, 0.94)` | `rgba(18,24,32, 0.94)` | `rgba(26,23,32, 0.94)` |
-| **Primary Ink** | `#EDE3CC` | `#EFE6D0` *(warm parchment)* | `#F0ECE3` *(crisp ivory stone)* |
-| **Muted Ink** | `#C4C8D4` | `#D4CFC2` | `#CBC6BE` |
-| **Accent (Headers)** | `#D4BD7E` | `#DBB766` *(antique brass)* | `#E69E45` *(forged torch-amber)* |
-| **Border Hairline** | `rgba(165,176,196, 0.42)` | `rgba(186,154,94, 0.45)` | `rgba(189,132,74, 0.45)` |
-| **Positive / Active** | `#1A4233` / `#80E0A8` | `#194032` / `#7AE0A6` *(eldritch jade)* | `#18304D` / `#7AB8F5` *(arcane cobalt)* |
-| **Destructive / Back** | `#38141A` / `#F27570` | `#3B151B` / `#F07872` *(oxblood)* | `#421616` / `#F27A6E` *(forge crimson)* |
+| **Backdrop Glow** | `#06070B` → `#131621` | `#090705` → `#241B13` *(1920s banker's-lamp walnut)* | `#050B14` → `#102845` *(carved arcane cobalt)* |
+| **Surface (Panel)** | `rgba(14,17,25, 0.94)` | `rgba(21,16,12, 0.95)` *(dark walnut / bakelite)* | `rgba(12,26,43, 0.95)` *(deep runestone)* |
+| **Elevated Control** | `rgba(20,24,35, 0.94)` | `rgba(30,23,18, 0.95)` | `rgba(19,38,62, 0.95)` |
+| **Primary Ink** | `#EDE3CC` | `#EFE4CA` *(index-card ivory)* | `#EDF2F7` *(crisp runic ivory)* |
+| **Muted Ink** | `#C4C8D4` | `#C9BDA6` *(aged sepia)* | `#B0C9E0` |
+| **Accent (Headers)** | `#D4BD7E` | `#D4AE60` *(tarnished brass plaque)* | `#F29F35` *(molten rune-amber)* |
+| **Border Hairline** | `rgba(165,176,196, 0.42)` | `rgba(196,158,88, 0.50)` *(double-line Art-Deco brass)* | `rgba(56,139,206, 0.52)` *(45° chamfered cobalt stone)* |
+| **Positive / Active** | `#1A4233` / `#80E0A8` | `#1E3B2C` / `#8AD4A6` *(banker's-glass green)* | `#133D5E` / `#66D4FF` *(arcane cerulean)* |
+| **Destructive / Back** | `#38141A` / `#F27570` | `#3D1716` / `#E88274` *(wax-seal crimson)* | `#3D161A` / `#F57B6E` *(ember crimson)* |
 
 ---
 
