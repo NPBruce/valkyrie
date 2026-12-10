@@ -22,8 +22,7 @@ public class ToolsButton
         // Unified dark-glass top dock backdrop behind toolbar & quick-jump pills
         UIElement topDock = new UIElement(Game.QUESTUI);
         topDock.SetLocation(21.2f, 0, UIScaler.GetWidthUnits() - 21.2f, 2.65f);
-        topDock.SetBGColor(new Color(0.025f, 0.032f, 0.05f, 0.88f));
-        new UIElementBorder(topDock, new Color(0.45f, 0.55f, 0.72f, 0.35f));
+        topDock.ApplyThemePanel();
 
         float baseBarWidth = 31.2f;
         float barScale = Mathf.Min(1f, availRight / baseBarWidth);
@@ -260,8 +259,7 @@ public class ToolsButton
         }
         UIElement panel = new UIElement();
         panel.SetLocation(UIScaler.GetHCenter(-13f), 3.5f, 26f, 22f);
-        panel.SetBGColor(new Color(0.035f, 0.045f, 0.07f, 0.97f));
-        new UIElementBorder(panel, new Color(0.45f, 0.72f, 0.95f, 0.7f));
+        panel.ApplyThemePanel();
 
         UIElement title = new UIElement();
         title.SetLocation(UIScaler.GetHCenter(-12f), 4.0f, 24f, 1.4f);

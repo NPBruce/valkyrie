@@ -47,20 +47,21 @@ public class EditorComponentQuest : EditorComponent
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
         ui.SetBGColor(Color.clear);
 
+        UIThemePalette theme = UITheme.Current;
         UIElement toggle = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         toggle.SetLocation(13.6f, offset, 5.8f, 1.1f);
         toggle.SetButton(onClick);
         if (state)
         {
-            toggle.SetText(CommonStringKeys.TRUE, new Color(0.75f, 0.98f, 0.88f));
-            toggle.SetBGColor(new Color(0.10f, 0.26f, 0.20f, 0.95f));
-            new UIElementBorder(toggle, new Color(0.35f, 0.85f, 0.65f, 0.9f));
+            toggle.SetText("● " + CommonStringKeys.TRUE.Translate(), theme.PositiveInk);
+            toggle.SetBGColor(theme.PositiveBg);
+            new UIElementBorder(toggle, theme.PositiveInk);
         }
         else
         {
-            toggle.SetText(CommonStringKeys.FALSE, new Color(0.72f, 0.78f, 0.86f));
-            toggle.SetBGColor(new Color(0.08f, 0.10f, 0.14f, 0.95f));
-            new UIElementBorder(toggle, new Color(0.40f, 0.48f, 0.58f, 0.7f));
+            toggle.SetText("○ " + CommonStringKeys.FALSE.Translate(), theme.MutedInk);
+            toggle.SetBGColor(theme.Surface);
+            new UIElementBorder(toggle, theme.BorderDefault);
         }
         toggle.SetFontSize(UIScaler.GetSmallerFont());
         return offset + 1.4f;
@@ -74,17 +75,44 @@ public class EditorComponentQuest : EditorComponent
         StringKey label,
         string initialValue,
         UnityEngine.Events.UnityAction onSubmit,
+        System.Action<int> onStep,
         out UIElementEditable field)
     {
         UIElement lbl = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         lbl.SetLocation(x, offset, labelWidth, 1.15f);
-        lbl.SetText(label, new Color(0.84f, 0.83f, 0.78f));
+        lbl.SetText(label, UITheme.Current.MutedInk);
         lbl.SetFontSize(UIScaler.GetSmallerFont());
         lbl.SetTextAlignment(TextAnchor.MiddleLeft);
         lbl.SetBGColor(Color.clear);
 
+        float rx = x + labelWidth + 0.1f;
+        if (onStep != null && inputWidth >= 2.6f)
+        {
+            float btnW = 0.85f;
+            float valW = inputWidth - (btnW * 2f) - 0.1f;
+            UIElement decBtn = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+            decBtn.SetLocation(rx, offset, btnW, 1.15f);
+            decBtn.SetText("-");
+            decBtn.SetFontSize(UIScaler.GetSmallerFont());
+            decBtn.SetButton(delegate { onStep(-1); });
+
+            field = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
+            field.SetLocation(rx + btnW + 0.05f, offset, valW, 1.15f);
+            field.SetText(initialValue);
+            field.SetSingleLine();
+            field.SetButton(onSubmit);
+            new UIElementBorder(field);
+
+            UIElement incBtn = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+            incBtn.SetLocation(rx + btnW + valW + 0.1f, offset, btnW, 1.15f);
+            incBtn.SetText("+");
+            incBtn.SetFontSize(UIScaler.GetSmallerFont());
+            incBtn.SetButton(delegate { onStep(1); });
+            return;
+        }
+
         field = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        field.SetLocation(x + labelWidth + 0.15f, offset, inputWidth, 1.15f);
+        field.SetLocation(rx, offset, inputWidth, 1.15f);
         field.SetText(initialValue);
         field.SetSingleLine();
         field.SetButton(onSubmit);
@@ -221,42 +249,46 @@ public class EditorComponentQuest : EditorComponent
         AddLabeledNumericField(
             0.6f,
             offset,
-            6.3f,
-            2.6f,
+            5.6f,
+            3.3f,
             new StringKey("val", "X_COLON", new StringKey("val", "MIN_X", game.gameType.HeroesName())),
             game.CurrentQuest.qd.quest.minHero.ToString(),
             delegate { UpdateMinHero(); },
+            delegate(int d) { game.CurrentQuest.qd.quest.minHero = Mathf.Clamp(game.CurrentQuest.qd.quest.minHero + d, 1, game.gameType.MaxHeroes()); Update(); },
             out minHeroUIE);
 
         AddLabeledNumericField(
-            10.2f,
+            10.1f,
             offset,
-            6.3f,
-            2.7f,
+            5.6f,
+            3.4f,
             new StringKey("val", "X_COLON", new StringKey("val", "MAX_X", game.gameType.HeroesName())),
             game.CurrentQuest.qd.quest.maxHero.ToString(),
             delegate { UpdateMaxHero(); },
+            delegate(int d) { game.CurrentQuest.qd.quest.maxHero = Mathf.Clamp(game.CurrentQuest.qd.quest.maxHero + d, 1, game.gameType.MaxHeroes()); Update(); },
             out maxHeroUIE);
         offset += 1.55f;
 
         AddLabeledNumericField(
             0.6f,
             offset,
-            6.3f,
-            2.6f,
+            5.6f,
+            3.3f,
             new StringKey("val", "MIN_X", new StringKey("val", "DURATION")),
             game.CurrentQuest.qd.quest.lengthMin.ToString(),
             delegate { UpdateMinLength(); },
+            delegate(int d) { game.CurrentQuest.qd.quest.lengthMin = Mathf.Max(5, game.CurrentQuest.qd.quest.lengthMin + d * 15); Update(); },
             out minLengthUIE);
 
         AddLabeledNumericField(
-            10.2f,
+            10.1f,
             offset,
-            6.3f,
-            2.7f,
+            5.6f,
+            3.4f,
             new StringKey("val", "MAX_X", new StringKey("val", "DURATION")),
             game.CurrentQuest.qd.quest.lengthMax.ToString(),
             delegate { UpdateMaxLength(); },
+            delegate(int d) { game.CurrentQuest.qd.quest.lengthMax = Mathf.Max(5, game.CurrentQuest.qd.quest.lengthMax + d * 15); Update(); },
             out maxLengthUIE);
         offset += 1.55f;
 

@@ -20,8 +20,7 @@ public class EditorGraphWindow
         // Backdrop panel
         UIElement bg = new UIElement();
         bg.SetLocation(0.5f, 0.5f, UIScaler.GetWidthUnits() - 1f, UIScaler.GetHeightUnits() - 1f);
-        bg.SetBGColor(new Color(0.025f, 0.032f, 0.05f, 0.99f));
-        new UIElementBorder(bg, new Color(0.45f, 0.72f, 0.95f, 0.6f));
+        bg.ApplyThemePanel();
 
         // Header + Validation Summary
         UIElement header = new UIElement();

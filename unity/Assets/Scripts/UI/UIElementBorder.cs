@@ -12,11 +12,13 @@ namespace Assets.Scripts.UI
 
         public UIElementBorder(UIElement element)
         {
+            if (element != null && element.HasThemedFrame()) { bLine = new GameObject[0]; return; }
             CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), UITheme.Current.BorderDefault);
         }
 
         public UIElementBorder(UIElement element, Color color, float thickness = 0.05f)
         {
+            if (element != null && element.HasThemedFrame() && color == DefaultBorderColor) { bLine = new GameObject[0]; return; }
             CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), color, thickness);
         }
 
@@ -45,7 +47,7 @@ namespace Assets.Scripts.UI
             var img = bLine[0].AddComponent<UnityEngine.UI.Image>();
             img.sprite = UIThemeSprites.GetRoundedBorderSprite();
             img.type = UnityEngine.UI.Image.Type.Sliced;
-            img.pixelsPerUnitMultiplier = 0.75f;
+            img.pixelsPerUnitMultiplier = 2.0f;
             img.color = color;
             img.raycastTarget = false;
             bLine[0].transform.SetParent(transform, false);

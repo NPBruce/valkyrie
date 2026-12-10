@@ -75,13 +75,11 @@ namespace Assets.Scripts.UI.Screens
             float rightX = UIScaler.GetHCenter() + RIGHT_X_OFFSET;
             UIElement leftPanel = new UIElement();
             leftPanel.SetLocation(LEFT_X - 0.8f, 1.4f, LEFT_W + 1.6f, 24.5f);
-            leftPanel.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.82f));
-            new UIElementBorder(leftPanel, new Color(1f, 1f, 1f, 0.25f));
+            leftPanel.ApplyThemePanel();
 
             UIElement rightPanel = new UIElement();
             rightPanel.SetLocation(rightX - 0.8f, 1.4f, RIGHT_W + 1.6f, 24.5f);
-            rightPanel.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.82f));
-            new UIElementBorder(rightPanel, new Color(1f, 1f, 1f, 0.25f));
+            rightPanel.ApplyThemePanel();
 
             CreateLanguageElements();
 
@@ -261,12 +259,12 @@ namespace Assets.Scripts.UI.Screens
             musicFill.tag = Game.DIALOG;
             musicFill.transform.SetParent(musicSlideObj.transform);
             var musicFillImg = musicFill.AddComponent<Image>();
-            musicFillImg.sprite = UIThemeSprites.GetRoundedFillSprite();
+            musicFillImg.sprite = UIThemeSprites.GetPillSprite();
             musicFillImg.type = Image.Type.Sliced;
-            musicFillImg.color = new Color(0.28f, 0.52f, 0.78f, 0.85f);
+            musicFillImg.color = UITheme.Current.Accent;
             musicSlide.fillRect = musicFill.GetComponent<RectTransform>();
-            musicSlide.fillRect.offsetMin = Vector2.zero;
-            musicSlide.fillRect.offsetMax = Vector2.zero;
+            musicSlide.fillRect.offsetMin = new Vector2(4f, 6f);
+            musicSlide.fillRect.offsetMax = new Vector2(-4f, -6f);
 
             GameObject musicSlideObjRev = new GameObject("musicSlideRev");
             musicSlideObjRev.tag = Game.DIALOG;
@@ -325,12 +323,12 @@ namespace Assets.Scripts.UI.Screens
             effectFill.tag = Game.DIALOG;
             effectFill.transform.SetParent(effectSlideObj.transform);
             var effectFillImg = effectFill.AddComponent<Image>();
-            effectFillImg.sprite = UIThemeSprites.GetRoundedFillSprite();
+            effectFillImg.sprite = UIThemeSprites.GetPillSprite();
             effectFillImg.type = Image.Type.Sliced;
-            effectFillImg.color = new Color(0.28f, 0.52f, 0.78f, 0.85f);
+            effectFillImg.color = UITheme.Current.Accent;
             effectSlide.fillRect = effectFill.GetComponent<RectTransform>();
-            effectSlide.fillRect.offsetMin = Vector2.zero;
-            effectSlide.fillRect.offsetMax = Vector2.zero;
+            effectSlide.fillRect.offsetMin = new Vector2(4f, 6f);
+            effectSlide.fillRect.offsetMax = new Vector2(-4f, -6f);
 
             GameObject effectSlideObjRev = new GameObject("effectSlideRev");
             effectSlideObjRev.tag = Game.DIALOG;
@@ -382,12 +380,12 @@ namespace Assets.Scripts.UI.Screens
             voiceFill.tag = Game.DIALOG;
             voiceFill.transform.SetParent(voiceSlideObj.transform);
             var voiceFillImg = voiceFill.AddComponent<Image>();
-            voiceFillImg.sprite = UIThemeSprites.GetRoundedFillSprite();
+            voiceFillImg.sprite = UIThemeSprites.GetPillSprite();
             voiceFillImg.type = Image.Type.Sliced;
-            voiceFillImg.color = new Color(0.28f, 0.52f, 0.78f, 0.85f);
+            voiceFillImg.color = UITheme.Current.Accent;
             voiceSlide.fillRect = voiceFill.GetComponent<RectTransform>();
-            voiceSlide.fillRect.offsetMin = Vector2.zero;
-            voiceSlide.fillRect.offsetMax = Vector2.zero;
+            voiceSlide.fillRect.offsetMin = new Vector2(4f, 6f);
+            voiceSlide.fillRect.offsetMax = new Vector2(-4f, -6f);
 
             GameObject voiceSlideObjRev = new GameObject("voiceSlideRev");
             voiceSlideObjRev.tag = Game.DIALOG;

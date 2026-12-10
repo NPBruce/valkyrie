@@ -125,8 +125,7 @@ public class EditorComponent {
     {
         scrollArea = new UIElementScrollVertical(Game.EDITOR);
         scrollArea.SetLocation(0, 1.3f, 21, 28.7f);
-        scrollArea.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.92f));
-        new UIElementBorder(scrollArea);
+        scrollArea.ApplyThemePanel();
     }
 
     protected float AddSectionHeader(float offset, string title)

@@ -80,8 +80,11 @@ public static class TableMatManager
         Transform existing = game.boardCanvas.transform.Find("TableMat");
         if (existing != null) Object.Destroy(existing.gameObject);
 
-        // Editor tiles render at editorTransparency (~0.2-0.3 alpha); skip mat in editMode so tiles don't look washed out
-        if (game.editMode) return;
+        if (game.editMode)
+        {
+            ApplyEditorBlueprintGrid(game.boardCanvas);
+            return;
+        }
 
         string questMat = quest.qd != null && quest.qd.quest != null ? quest.qd.quest.tableMat : "";
         string globalMat = game.config != null && game.config.data != null
@@ -110,6 +113,28 @@ public static class TableMatManager
         rt.sizeDelta = new Vector2(240f, 240f);
         tex.wrapMode = TextureWrapMode.Repeat;
         raw.uvRect = IsBuiltInPreset(active) ? new Rect(0f, 0f, 6f, 6f) : new Rect(0f, 0f, 1f, 1f);
+    }
+
+    private static void ApplyEditorBlueprintGrid(Canvas boardCanvas)
+    {
+        Texture2D tex = Assets.Scripts.UI.UIThemeSprites.GetEditorGridTexture();
+        if (tex == null) return;
+
+        GameObject matObj = new GameObject("TableMat");
+        matObj.tag = Game.BOARD;
+        matObj.transform.SetParent(boardCanvas.transform, false);
+        matObj.transform.SetAsFirstSibling();
+
+        RawImage raw = matObj.AddComponent<RawImage>();
+        raw.texture = tex;
+        raw.raycastTarget = false;
+        raw.color = Color.white;
+
+        RectTransform rt = matObj.GetComponent<RectTransform>();
+        rt.anchoredPosition = Vector2.zero;
+        rt.localPosition = new Vector3(0f, 0f, 0.5f);
+        rt.sizeDelta = new Vector2(240f, 240f);
+        raw.uvRect = new Rect(0f, 0f, 60f, 60f);
     }
 
     public static bool IsBuiltInPreset(string mat)

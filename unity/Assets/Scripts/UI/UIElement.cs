@@ -29,6 +29,9 @@ namespace Assets.Scripts.UI
 
         protected UnityEngine.Events.UnityAction buttonCall;
         protected UnityEngine.Events.UnityAction<string> buttonCallWithParams;
+        protected bool customImageSet = false;
+        protected bool customColorSet = false;
+        protected bool themedFrameSet = false;
 
         /// <summary>
         /// Construct a UI element with options tag name and parent.</summary>
@@ -101,7 +104,7 @@ namespace Assets.Scripts.UI
             UnityEngine.UI.Image uiImage = bg.AddComponent<UnityEngine.UI.Image>();
             uiImage.sprite = UIThemeSprites.GetRoundedFillSprite();
             uiImage.type = UnityEngine.UI.Image.Type.Sliced;
-            uiImage.pixelsPerUnitMultiplier = 0.75f;
+            uiImage.pixelsPerUnitMultiplier = 2.0f;
             uiImage.color = UITheme.Current.Elevated;
             if (parent == null) parent = Game.Get().uICanvas.transform;
             bg.transform.SetParent(parent);
@@ -118,9 +121,26 @@ namespace Assets.Scripts.UI
             {
                 c = new Color(0f, 0f, 0f, Mathf.Max(c.a, 0.96f));
             }
+            customColorSet = true;
             bg.GetComponent<UnityEngine.UI.Image>().color = c;
             var hover = bg.GetComponent<UIElementHover>();
             if (hover != null) hover.SetBaseColor(c);
+        }
+
+        public bool HasThemedFrame()
+        {
+            return themedFrameSet;
+        }
+
+        public void ApplyThemePanel()
+        {
+            if (bg == null || customImageSet) return;
+            var img = bg.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = UIThemeSprites.GetPanelSprite();
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 2.0f;
+            img.color = Color.white;
+            themedFrameSet = true;
         }
 
         /// <summary>
@@ -134,6 +154,7 @@ namespace Assets.Scripts.UI
             bool preserveAspect = false, AspectRatioFitter.AspectMode? aspectMode = null)
         {
             if (texture == null) return;
+            customImageSet = true;
             SetBGColor(Color.white);
             var component = bg.GetComponent<UnityEngine.UI.Image>();
             component.type = UnityEngine.UI.Image.Type.Simple;
@@ -168,6 +189,7 @@ namespace Assets.Scripts.UI
         public void SetImage(Sprite sprite)
         {
             if (sprite == null) return;
+            customImageSet = true;
             SetBGColor(Color.white);
             var img = bg.GetComponent<UnityEngine.UI.Image>();
             img.type = UnityEngine.UI.Image.Type.Simple;
@@ -231,6 +253,18 @@ namespace Assets.Scripts.UI
             }
             uiButton.interactable = true;
             uiButton.onClick.AddListener(call);
+            if (!customImageSet && !UIScaler.highContrast)
+            {
+                var img = bg.GetComponent<UnityEngine.UI.Image>();
+                if (img != null)
+                {
+                    img.sprite = UIThemeSprites.GetButtonSprite();
+                    img.type = UnityEngine.UI.Image.Type.Sliced;
+                    img.pixelsPerUnitMultiplier = 2.2f;
+                    if (!customColorSet) img.color = Color.white;
+                    themedFrameSet = true;
+                }
+            }
             EnsureHoverEffect();
             ApplyCompactBestFit();
             if (text != null)
@@ -245,7 +279,7 @@ namespace Assets.Scripts.UI
         {
             if (bg == null) return;
             var img = bg.GetComponent<UnityEngine.UI.Image>();
-            if (img == null || img.sprite != null) return;
+            if (img == null || customImageSet) return;
             var hover = bg.GetComponent<UIElementHover>();
             if (hover == null) hover = bg.AddComponent<UIElementHover>();
             hover.SetBaseColor(img.color);
