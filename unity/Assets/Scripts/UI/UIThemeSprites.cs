@@ -1,41 +1,56 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Assets.Scripts.UI
 {
     /// <summary>
-    /// Cached procedural 9-sliced sprites and atmospheric backdrop for Valkyrie's dark-obsidian & brass UI theme.
+    /// Cached procedural 9-sliced sprites (rounded, Art-Deco stepped, and chamfered) and backdrops for UITheme.
     /// </summary>
     public static class UIThemeSprites
     {
-        private static Sprite roundedFillSprite;
-        private static Sprite roundedBorderSprite;
+        private static readonly Dictionary<UIThemeCornerStyle, Sprite> fillCache =
+            new Dictionary<UIThemeCornerStyle, Sprite>();
+        private static readonly Dictionary<UIThemeCornerStyle, Sprite> borderCache =
+            new Dictionary<UIThemeCornerStyle, Sprite>();
         private static Sprite pillSprite;
-        private static readonly System.Collections.Generic.Dictionary<string, Texture2D> vignetteCache =
-            new System.Collections.Generic.Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, Texture2D> vignetteCache =
+            new Dictionary<string, Texture2D>();
 
         public static Sprite GetRoundedFillSprite()
         {
-            if (roundedFillSprite == null)
-            {
-                roundedFillSprite = CreateRoundedSprite(64, 12f, 0f, 14f, applyGradient: true);
-            }
-            return roundedFillSprite;
+            return GetFillSprite(UITheme.Current.CornerStyle);
         }
 
         public static Sprite GetRoundedBorderSprite()
         {
-            if (roundedBorderSprite == null)
+            return GetBorderSprite(UITheme.Current.CornerStyle);
+        }
+
+        public static Sprite GetFillSprite(UIThemeCornerStyle style)
+        {
+            if (!fillCache.TryGetValue(style, out Sprite s) || s == null)
             {
-                roundedBorderSprite = CreateRoundedSprite(64, 12f, 2.2f, 14f, applyGradient: false);
+                s = CreateShapedSprite(64, style, borderThickness: 0f, sliceInset: 16f, applyGradient: true);
+                fillCache[style] = s;
             }
-            return roundedBorderSprite;
+            return s;
+        }
+
+        public static Sprite GetBorderSprite(UIThemeCornerStyle style)
+        {
+            if (!borderCache.TryGetValue(style, out Sprite s) || s == null)
+            {
+                s = CreateShapedSprite(64, style, borderThickness: 2.2f, sliceInset: 16f, applyGradient: false);
+                borderCache[style] = s;
+            }
+            return s;
         }
 
         public static Sprite GetPillSprite()
         {
             if (pillSprite == null)
             {
-                pillSprite = CreateRoundedSprite(32, 14f, 0f, 15f, applyGradient: false);
+                pillSprite = CreateShapedSprite(32, UIThemeCornerStyle.Rounded, borderThickness: 0f, sliceInset: 15f, applyGradient: false);
             }
             return pillSprite;
         }
@@ -80,9 +95,32 @@ namespace Assets.Scripts.UI
             backdrop.SetImage(GetVignetteBackdropTexture());
         }
 
-        private static Sprite CreateRoundedSprite(
+        private static float SignedDistance(float ax, float ay, float half, UIThemeCornerStyle style, float radius)
+        {
+            if (style == UIThemeCornerStyle.Chamfered)
+            {
+                float cut = radius * 0.9f;
+                float dBox = Mathf.Max(ax - half, ay - half);
+                float dDiag = ((ax + ay) - (2f * half - cut)) * 0.70710678f;
+                return Mathf.Max(dBox, dDiag);
+            }
+            if (style == UIThemeCornerStyle.ArtDecoStepped)
+            {
+                float step = radius * 0.48f;
+                float dOuter = Mathf.Max(ax - (half - step), ay - half);
+                float dInner = Mathf.Max(ax - half, ay - (half - step));
+                return Mathf.Min(dOuter, dInner);
+            }
+
+            float innerHalf = half - radius;
+            float dx = Mathf.Max(0f, ax - innerHalf);
+            float dy = Mathf.Max(0f, ay - innerHalf);
+            return Mathf.Sqrt(dx * dx + dy * dy) - radius;
+        }
+
+        private static Sprite CreateShapedSprite(
             int size,
-            float radius,
+            UIThemeCornerStyle style,
             float borderThickness,
             float sliceInset,
             bool applyGradient)
@@ -92,18 +130,18 @@ namespace Assets.Scripts.UI
             tex.filterMode = FilterMode.Bilinear;
 
             float half = size * 0.5f;
-            float innerHalf = half - radius;
+            float radius = size >= 64 ? 12f : 14f;
             Color[] pixels = new Color[size * size];
 
             for (int y = 0; y < size; y++)
             {
-                float dy = Mathf.Max(0f, Mathf.Abs((y + 0.5f) - half) - innerHalf);
+                float ay = Mathf.Abs((y + 0.5f) - half);
                 float vNorm = y / (float)(size - 1);
                 float shade = applyGradient ? Mathf.Lerp(0.88f, 1.12f, vNorm) : 1f;
                 for (int x = 0; x < size; x++)
                 {
-                    float dx = Mathf.Max(0f, Mathf.Abs((x + 0.5f) - half) - innerHalf);
-                    float dist = Mathf.Sqrt(dx * dx + dy * dy) - radius;
+                    float ax = Mathf.Abs((x + 0.5f) - half);
+                    float dist = SignedDistance(ax, ay, half, style, radius);
                     float outerAlpha = Mathf.Clamp01(0.5f - dist);
 
                     float alpha = outerAlpha;
@@ -111,6 +149,13 @@ namespace Assets.Scripts.UI
                     {
                         float innerAlpha = Mathf.Clamp01(0.5f - (dist + borderThickness));
                         alpha = Mathf.Clamp01(outerAlpha - innerAlpha);
+                        if (style == UIThemeCornerStyle.ArtDecoStepped)
+                        {
+                            // Subtle secondary Art-Deco inner hairline
+                            float innerLineOuter = Mathf.Clamp01(0.5f - (dist + borderThickness + 2.2f));
+                            float innerLineInner = Mathf.Clamp01(0.5f - (dist + borderThickness + 3.2f));
+                            alpha = Mathf.Clamp01(alpha + (innerLineOuter - innerLineInner) * 0.45f);
+                        }
                     }
 
                     float c = Mathf.Clamp01(shade);

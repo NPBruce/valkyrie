@@ -134,7 +134,7 @@ public class EditorComponent {
         UIThemePalette theme = UITheme.Current;
         UIElement header = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         header.SetLocation(0.6f, offset, 18.8f, 1.0f);
-        header.SetText("<b>" + title + "</b>", theme.Accent);
+        header.SetText("<b>" + theme.SectionGlyph + title + "</b>", theme.Accent);
         header.SetFontSize(UIScaler.GetSmallerFont());
         header.SetTextAlignment(TextAnchor.MiddleLeft);
         header.SetBGColor(Color.clear);

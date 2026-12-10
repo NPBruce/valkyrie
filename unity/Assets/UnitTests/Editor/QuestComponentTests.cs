@@ -3689,6 +3689,9 @@ namespace Valkyrie.UnitTests
             Assert.AreNotEqual(mom.Accent, descent.Accent);
             Assert.AreNotEqual(mom.BackdropCenter, descent.BackdropCenter);
             Assert.AreNotEqual(mom.PositiveInk, descent.PositiveInk);
+            Assert.AreNotEqual(mom.CornerStyle, descent.CornerStyle);
+            Assert.AreEqual(Assets.Scripts.UI.UIThemeCornerStyle.ArtDecoStepped, mom.CornerStyle);
+            Assert.AreEqual(Assets.Scripts.UI.UIThemeCornerStyle.Chamfered, descent.CornerStyle);
         }
 
         #endregion

@@ -2,12 +2,21 @@ using UnityEngine;
 
 namespace Assets.Scripts.UI
 {
+    public enum UIThemeCornerStyle
+    {
+        Rounded,
+        ArtDecoStepped,
+        Chamfered,
+    }
+
     /// <summary>
-    /// Semantic color tokens for a Valkyrie game skin (Neutral, MoM, or Descent).
+    /// Semantic tokens (colors + geometry) for a Valkyrie game skin (Neutral, MoM, or Descent).
     /// </summary>
     public sealed class UIThemePalette
     {
         public string Name { get; }
+        public UIThemeCornerStyle CornerStyle { get; }
+        public string SectionGlyph { get; }
         public Color BackdropEdge { get; }
         public Color BackdropCenter { get; }
         public Color Surface { get; }
@@ -24,6 +33,8 @@ namespace Assets.Scripts.UI
 
         public UIThemePalette(
             string name,
+            UIThemeCornerStyle cornerStyle,
+            string sectionGlyph,
             Color backdropEdge,
             Color backdropCenter,
             Color surface,
@@ -39,6 +50,8 @@ namespace Assets.Scripts.UI
             Color destructiveInk)
         {
             Name = name;
+            CornerStyle = cornerStyle;
+            SectionGlyph = sectionGlyph;
             BackdropEdge = backdropEdge;
             BackdropCenter = backdropCenter;
             Surface = surface;
@@ -62,6 +75,8 @@ namespace Assets.Scripts.UI
     {
         public static readonly UIThemePalette Neutral = new UIThemePalette(
             name: "Neutral",
+            cornerStyle: UIThemeCornerStyle.Rounded,
+            sectionGlyph: "",
             backdropEdge: new Color(0.020f, 0.025f, 0.040f, 1f),
             backdropCenter: new Color(0.075f, 0.088f, 0.130f, 1f),
             surface: new Color(0.055f, 0.067f, 0.098f, 0.94f),
@@ -78,6 +93,8 @@ namespace Assets.Scripts.UI
 
         public static readonly UIThemePalette MoM = new UIThemePalette(
             name: "MoM",
+            cornerStyle: UIThemeCornerStyle.ArtDecoStepped,
+            sectionGlyph: "◆ ",
             backdropEdge: new Color(0.020f, 0.031f, 0.043f, 1f),
             backdropCenter: new Color(0.059f, 0.110f, 0.133f, 1f),
             surface: new Color(0.047f, 0.067f, 0.086f, 0.94f),
@@ -94,6 +111,8 @@ namespace Assets.Scripts.UI
 
         public static readonly UIThemePalette Descent = new UIThemePalette(
             name: "Descent",
+            cornerStyle: UIThemeCornerStyle.Chamfered,
+            sectionGlyph: "◈ ",
             backdropEdge: new Color(0.031f, 0.027f, 0.035f, 1f),
             backdropCenter: new Color(0.122f, 0.090f, 0.078f, 1f),
             surface: new Color(0.071f, 0.063f, 0.086f, 0.94f),
