@@ -71,6 +71,7 @@ namespace Assets.Scripts.UI.Screens
         /// <param name="game">current game</param>
         private void CreateElements()
         {
+            UIThemeSprites.AddScreenBackdrop();
             float rightX = UIScaler.GetHCenter() + RIGHT_X_OFFSET;
             UIElement leftPanel = new UIElement();
             leftPanel.SetLocation(LEFT_X - 0.8f, 1.4f, LEFT_W + 1.6f, 24.5f);

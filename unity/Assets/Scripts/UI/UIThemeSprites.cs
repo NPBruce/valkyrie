@@ -3,19 +3,20 @@ using UnityEngine;
 namespace Assets.Scripts.UI
 {
     /// <summary>
-    /// Cached procedural 9-sliced sprites for rounded dark-glass panels, borders, and pills.
+    /// Cached procedural 9-sliced sprites and atmospheric backdrop for Valkyrie's dark-obsidian & brass UI theme.
     /// </summary>
     public static class UIThemeSprites
     {
         private static Sprite roundedFillSprite;
         private static Sprite roundedBorderSprite;
         private static Sprite pillSprite;
+        private static Texture2D vignetteBackdropTex;
 
         public static Sprite GetRoundedFillSprite()
         {
             if (roundedFillSprite == null)
             {
-                roundedFillSprite = CreateRoundedSprite(32, 6f, 0f, 7f);
+                roundedFillSprite = CreateRoundedSprite(64, 12f, 0f, 14f, applyGradient: true);
             }
             return roundedFillSprite;
         }
@@ -24,7 +25,7 @@ namespace Assets.Scripts.UI
         {
             if (roundedBorderSprite == null)
             {
-                roundedBorderSprite = CreateRoundedSprite(32, 6f, 1.8f, 7f);
+                roundedBorderSprite = CreateRoundedSprite(64, 12f, 2.2f, 14f, applyGradient: false);
             }
             return roundedBorderSprite;
         }
@@ -33,12 +34,56 @@ namespace Assets.Scripts.UI
         {
             if (pillSprite == null)
             {
-                pillSprite = CreateRoundedSprite(32, 14f, 0f, 15f);
+                pillSprite = CreateRoundedSprite(32, 14f, 0f, 15f, applyGradient: false);
             }
             return pillSprite;
         }
 
-        private static Sprite CreateRoundedSprite(int size, float radius, float borderThickness, float sliceInset)
+        public static Texture2D GetVignetteBackdropTexture()
+        {
+            if (vignetteBackdropTex != null) return vignetteBackdropTex;
+
+            const int size = 256;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            Color[] pixels = new Color[size * size];
+
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y / (float)(size - 1)) * 2f - 1f;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x / (float)(size - 1)) * 2f - 1f;
+                    float dist = Mathf.Sqrt(nx * nx * 0.7f + ny * ny);
+                    float glow = Mathf.Clamp01(1f - dist * 0.78f);
+                    float r = Mathf.Lerp(0.020f, 0.075f, glow);
+                    float g = Mathf.Lerp(0.025f, 0.088f, glow);
+                    float b = Mathf.Lerp(0.040f, 0.130f, glow);
+                    pixels[y * size + x] = new Color(r, g, b, 1f);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply(false, true);
+            vignetteBackdropTex = tex;
+            return vignetteBackdropTex;
+        }
+
+        public static void AddScreenBackdrop(string tag = "")
+        {
+            if (string.IsNullOrEmpty(tag)) tag = Game.DIALOG;
+            UIElement backdrop = new UIElement(tag);
+            backdrop.SetLocation(0, 0, UIScaler.GetWidthUnits(), UIScaler.GetHeightUnits());
+            backdrop.SetImage(GetVignetteBackdropTexture());
+        }
+
+        private static Sprite CreateRoundedSprite(
+            int size,
+            float radius,
+            float borderThickness,
+            float sliceInset,
+            bool applyGradient)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             tex.wrapMode = TextureWrapMode.Clamp;
@@ -51,6 +96,8 @@ namespace Assets.Scripts.UI
             for (int y = 0; y < size; y++)
             {
                 float dy = Mathf.Max(0f, Mathf.Abs((y + 0.5f) - half) - innerHalf);
+                float vNorm = y / (float)(size - 1);
+                float shade = applyGradient ? Mathf.Lerp(0.88f, 1.12f, vNorm) : 1f;
                 for (int x = 0; x < size; x++)
                 {
                     float dx = Mathf.Max(0f, Mathf.Abs((x + 0.5f) - half) - innerHalf);
@@ -64,7 +111,8 @@ namespace Assets.Scripts.UI
                         alpha = Mathf.Clamp01(outerAlpha - innerAlpha);
                     }
 
-                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                    float c = Mathf.Clamp01(shade);
+                    pixels[y * size + x] = new Color(c, c, c, alpha);
                 }
             }
 

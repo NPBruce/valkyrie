@@ -44,6 +44,8 @@ public class QuestEditSelection
         foreach (GameObject go in GameObject.FindGameObjectsWithTag(Game.DIALOG))
             Object.Destroy(go);
 
+        Assets.Scripts.UI.UIThemeSprites.AddScreenBackdrop();
+
         // Heading
         UIElement ui = new UIElement();
         ui.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 3);

@@ -42,9 +42,10 @@ public class EditorComponentQuest : EditorComponent
     {
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0.6f, offset, 12.6f, 1.1f);
-        ui.SetText(label, new Color(0.84f, 0.88f, 0.94f));
+        ui.SetText(label, new Color(0.84f, 0.83f, 0.78f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         UIElement toggle = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         toggle.SetLocation(13.6f, offset, 5.8f, 1.1f);
@@ -77,9 +78,10 @@ public class EditorComponentQuest : EditorComponent
     {
         UIElement lbl = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         lbl.SetLocation(x, offset, labelWidth, 1.15f);
-        lbl.SetText(label, new Color(0.84f, 0.88f, 0.94f));
+        lbl.SetText(label, new Color(0.84f, 0.83f, 0.78f));
         lbl.SetFontSize(UIScaler.GetSmallerFont());
         lbl.SetTextAlignment(TextAnchor.MiddleLeft);
+        lbl.SetBGColor(Color.clear);
 
         field = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
         field.SetLocation(x + labelWidth + 0.15f, offset, inputWidth, 1.15f);
@@ -107,9 +109,10 @@ public class EditorComponentQuest : EditorComponent
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0.6f, offset, 5.8f, 1.15f);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "IMAGE")), new Color(0.84f, 0.88f, 0.94f));
+        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "IMAGE")), new Color(0.84f, 0.83f, 0.78f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(6.6f, offset, 12.8f, 1.15f);
@@ -179,9 +182,10 @@ public class EditorComponentQuest : EditorComponent
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0.6f, offset, 13.4f, 1.1f);
-        ui.SetText(REQUIRED_EXPANSIONS, new Color(0.84f, 0.88f, 0.94f));
+        ui.SetText(REQUIRED_EXPANSIONS, new Color(0.84f, 0.83f, 0.78f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(14.4f, offset, 5.0f, 1.1f);
@@ -258,9 +262,10 @@ public class EditorComponentQuest : EditorComponent
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0.6f, offset, 12.8f, 1.15f);
-        ui.SetText(new StringKey("val", "DIFFICULTY"), new Color(0.84f, 0.88f, 0.94f));
+        ui.SetText(new StringKey("val", "DIFFICULTY"), new Color(0.84f, 0.83f, 0.78f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         difficultyUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
         difficultyUIE.SetLocation(13.6f, offset, 5.8f, 1.15f);

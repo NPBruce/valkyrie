@@ -8,7 +8,7 @@ namespace Assets.Scripts.UI
     {
         protected GameObject[] bLine;
 
-        public static readonly Color DefaultBorderColor = new Color(0.62f, 0.68f, 0.78f, 0.42f);
+        public static readonly Color DefaultBorderColor = new Color(0.72f, 0.62f, 0.42f, 0.45f);
 
         public UIElementBorder(UIElement element)
         {
@@ -32,6 +32,11 @@ namespace Assets.Scripts.UI
                 if (color == Color.white || color == DefaultBorderColor) color = new Color(1f, 0.92f, 0.23f, 1f);
                 thickness = Mathf.Max(thickness, 0.07f);
             }
+            else
+            {
+                if (color == Color.red) color = new Color(0.88f, 0.36f, 0.38f, 0.75f);
+                else if (color == Color.green) color = new Color(0.35f, 0.82f, 0.60f, 0.75f);
+            }
 
             bLine = new GameObject[1];
             bLine[0] = new GameObject("BorderFrame");
@@ -39,6 +44,7 @@ namespace Assets.Scripts.UI
             var img = bLine[0].AddComponent<UnityEngine.UI.Image>();
             img.sprite = UIThemeSprites.GetRoundedBorderSprite();
             img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 0.75f;
             img.color = color;
             img.raycastTarget = false;
             bLine[0].transform.SetParent(transform, false);

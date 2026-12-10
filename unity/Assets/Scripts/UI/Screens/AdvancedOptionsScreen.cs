@@ -40,6 +40,7 @@ namespace Assets.Scripts.UI.Screens
 
         private void CreateElements()
         {
+            UIThemeSprites.AddScreenBackdrop();
             UIElement panel = new UIElement();
             panel.SetLocation(UIScaler.GetHCenter() - 19f, 4.4f, 38f, 23.6f);
             panel.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.84f));

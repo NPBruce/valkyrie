@@ -101,8 +101,9 @@ namespace Assets.Scripts.UI
             UnityEngine.UI.Image uiImage = bg.AddComponent<UnityEngine.UI.Image>();
             uiImage.sprite = UIThemeSprites.GetRoundedFillSprite();
             uiImage.type = UnityEngine.UI.Image.Type.Sliced;
-            // default color
-            uiImage.color = new Color(0.055f, 0.07f, 0.10f, 0.92f);
+            uiImage.pixelsPerUnitMultiplier = 0.75f;
+            // default obsidian-indigo theme color
+            uiImage.color = new Color(0.08f, 0.095f, 0.135f, 0.94f);
             if (parent == null) parent = Game.Get().uICanvas.transform;
             bg.transform.SetParent(parent);
         }
@@ -285,7 +286,7 @@ namespace Assets.Scripts.UI
         /// <param name="content">StringKey to be translated.</param>
         public void SetText(StringKey content)
         {
-            SetText(content.Translate(), Color.white);
+            SetText(content.Translate(), new Color(0.93f, 0.89f, 0.80f));
         }
 
         /// <summary>
@@ -302,7 +303,7 @@ namespace Assets.Scripts.UI
         /// <param name="content">Text to display.</param>
         public void SetText(string content)
         {
-            SetText(content, Color.white);
+            SetText(content, new Color(0.93f, 0.89f, 0.80f));
         }
 
         /// <summary>
@@ -311,6 +312,11 @@ namespace Assets.Scripts.UI
         /// <param name="textColor">Color to display text.</param>
         public virtual void SetText(string content, Color textColor)
         {
+            if (!UIScaler.highContrast)
+            {
+                if (textColor == Color.red) textColor = new Color(0.95f, 0.46f, 0.44f);
+                else if (textColor == Color.green) textColor = new Color(0.50f, 0.88f, 0.66f);
+            }
             UnityEngine.UI.Text uiText = null;
             if (text == null)
             {

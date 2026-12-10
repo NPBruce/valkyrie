@@ -50,9 +50,10 @@ public class EditorComponentTile : EditorComponent
         // Custom Image
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0.6f, offset, 5.8f, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "CUSTOM_IMAGE")), new Color(0.84f, 0.88f, 0.94f));
+        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "CUSTOM_IMAGE")), new Color(0.84f, 0.83f, 0.78f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         if (tileComponent.customImage.Length > 0)
         {
@@ -100,8 +101,11 @@ public class EditorComponentTile : EditorComponent
         offset += 2;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.POSITION));
+        ui.SetLocation(0.6f, offset, 3.4f, 1);
+        ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.POSITION), new Color(0.84f, 0.83f, 0.78f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(4, offset, 4, 1);
@@ -117,8 +121,11 @@ public class EditorComponentTile : EditorComponent
         offset += 2;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "ROTATION")));
+        ui.SetLocation(0.6f, offset, 3.4f, 1);
+        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "ROTATION")), new Color(0.84f, 0.83f, 0.78f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(4, offset, 3, 1);

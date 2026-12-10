@@ -49,6 +49,7 @@ namespace Assets.Scripts.UI.Screens
             // Clean up
             Destroyer.Dialog();
 
+            UIThemeSprites.AddScreenBackdrop();
             // Draw a header
             DrawTypeListHeader();
 
