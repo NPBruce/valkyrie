@@ -19,9 +19,9 @@ public class EditorGraphWindow
 
         // Backdrop panel
         UIElement bg = new UIElement();
-        bg.SetLocation(1f, 1f, UIScaler.GetWidthUnits() - 2f, UIScaler.GetHeightUnits() - 2f);
-        bg.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.96f));
-        new UIElementBorder(bg);
+        bg.SetLocation(0.5f, 0.5f, UIScaler.GetWidthUnits() - 1f, UIScaler.GetHeightUnits() - 1f);
+        bg.SetBGColor(new Color(0.025f, 0.032f, 0.05f, 0.99f));
+        new UIElementBorder(bg, new Color(0.45f, 0.72f, 0.95f, 0.6f));
 
         // Header + Validation Summary
         UIElement header = new UIElement();
@@ -46,11 +46,12 @@ public class EditorGraphWindow
 
         // Scrollable graph canvas
         UIElementScrollVertical scroll = new UIElementScrollVertical();
-        scroll.SetLocation(2f, 4f, UIScaler.GetWidthUnits() - 4f, UIScaler.GetHeightUnits() - 6f);
-        new UIElementBorder(scroll, new Color(1f, 1f, 1f, 0.25f));
+        scroll.SetLocation(1.5f, 3.8f, UIScaler.GetWidthUnits() - 3f, UIScaler.GetHeightUnits() - 4.8f);
+        scroll.SetBGColor(new Color(0.02f, 0.025f, 0.04f, 0.95f));
+        new UIElementBorder(scroll, new Color(1f, 1f, 1f, 0.22f));
 
-        float colW = 11.5f;
-        float nodeW = 10.2f;
+        float colW = 9.8f;
+        float nodeW = 9.0f;
         float nodeH = 3.2f;
         float rowH = 3.8f;
         float maxY = 4f;

@@ -193,7 +193,7 @@ namespace Assets.Scripts.UI.Screens
             if (string.IsNullOrEmpty(scalePreset)) scalePreset = "default";
 
             UIElement scaleBtn = new UIElement();
-            scaleBtn.SetLocation(UIScaler.GetHCenter() - 18f, 25.5f, 11f, 2f);
+            scaleBtn.SetLocation(UIScaler.GetHCenter() - 16.5f, 25.5f, 9.8f, 2f);
             scaleBtn.SetText("Text Scale: " + scalePreset.ToUpperInvariant());
             scaleBtn.SetFont(game.gameType.GetHeaderFont());
             scaleBtn.SetFontSize(UIScaler.GetSmallFont());
@@ -248,7 +248,7 @@ namespace Assets.Scripts.UI.Screens
 
             bool hc = game.config.data.Get("UserConfig", "highcontrast") == "1";
             UIElement hcBtn = new UIElement();
-            hcBtn.SetLocation(UIScaler.GetHCenter() + 7f, 25.5f, 11f, 2f);
+            hcBtn.SetLocation(UIScaler.GetHCenter() + 6.7f, 25.5f, 9.8f, 2f);
             hcBtn.SetText("High Contrast: " + (hc ? "ON" : "OFF"));
             hcBtn.SetFont(game.gameType.GetHeaderFont());
             hcBtn.SetFontSize(UIScaler.GetSmallFont());
