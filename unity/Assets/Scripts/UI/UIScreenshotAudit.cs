@@ -26,10 +26,13 @@ namespace Assets.Scripts.UI
 
         private IEnumerator Start()
         {
+            Game game = Game.Get();
+            Destroyer.Dialog();
+            yield return null;
+            new GameSelectionScreen(false);
             yield return new WaitForSeconds(0.5f);
             yield return Capture("01_game_selection.png");
 
-            Game game = Game.Get();
             if (game.gameSelect != null)
             {
                 game.gameSelect.MoM();
@@ -54,6 +57,19 @@ namespace Assets.Scripts.UI
             yield return Capture("04_quest_selection.png");
 
             Destroyer.Dialog();
+            yield return null;
+            new ContentSelectScreen();
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture("17_content_select.png");
+
+            Destroyer.Dialog();
+            yield return null;
+            new SaveSelectScreen();
+            yield return new WaitForSeconds(0.4f);
+            yield return Capture("19_save_select.png");
+
+            Destroyer.Dialog();
+            yield return null;
             GameStateManager.MainMenu();
             yield return new WaitForSeconds(0.3f);
             game.SelectEditQuest();
@@ -113,6 +129,38 @@ namespace Assets.Scripts.UI
                             yield return new WaitForSeconds(1.0f);
                             yield return Capture("12_quest_editor_spawn.png");
                         }
+
+                        string puzzleKey = FindFirstKey<QuestData.Puzzle>(comps);
+                        if (!string.IsNullOrEmpty(puzzleKey))
+                        {
+                            QuestEditorData.SelectComponent(puzzleKey);
+                            yield return new WaitForSeconds(0.6f);
+                            yield return Capture("20_quest_editor_puzzle.png");
+                        }
+
+                        string itemKey = FindFirstKey<QuestData.QItem>(comps);
+                        if (!string.IsNullOrEmpty(itemKey))
+                        {
+                            QuestEditorData.SelectComponent(itemKey);
+                            yield return new WaitForSeconds(0.6f);
+                            yield return Capture("21_quest_editor_item.png");
+                        }
+
+                        string uiKey = FindFirstKey<QuestData.UI>(comps);
+                        if (!string.IsNullOrEmpty(uiKey))
+                        {
+                            QuestEditorData.SelectComponent(uiKey);
+                            yield return new WaitForSeconds(0.6f);
+                            yield return Capture("22_quest_editor_ui.png");
+                        }
+
+                        string monsterKey = FindFirstKey<QuestData.CustomMonster>(comps);
+                        if (!string.IsNullOrEmpty(monsterKey))
+                        {
+                            QuestEditorData.SelectComponent(monsterKey);
+                            yield return new WaitForSeconds(0.6f);
+                            yield return Capture("23_quest_editor_custom_monster.png");
+                        }
                     }
 
                     QuestEditorData.TypeSelect();
@@ -139,6 +187,12 @@ namespace Assets.Scripts.UI
                     Destroyer.Dialog();
                     yield return null;
 
+                    new ReorderComponents();
+                    yield return new WaitForSeconds(0.4f);
+                    yield return Capture("24_quest_editor_reorder.png");
+                    Destroyer.Dialog();
+                    yield return null;
+
                     if (game.qed != null && game.qed.selection != null)
                     {
                         EditorComponent.IsCollapsed = true;
@@ -146,6 +200,22 @@ namespace Assets.Scripts.UI
                         yield return new WaitForSeconds(0.4f);
                         yield return Capture("16_quest_editor_collapsed.png");
                         EditorComponent.IsCollapsed = false;
+                    }
+
+                    // Capture live in-game HUD
+                    QuestData.Quest firstQuest = null;
+                    foreach (var kv in userQuests)
+                    {
+                        firstQuest = kv.Value;
+                        break;
+                    }
+                    if (firstQuest != null)
+                    {
+                        Destroyer.Destroy();
+                        yield return null;
+                        game.StartQuest(firstQuest);
+                        yield return new WaitForSeconds(1.5f);
+                        yield return Capture("25_in_game_hud.png");
                     }
                 }
             }
