@@ -70,11 +70,10 @@ public class ToolsButton
 
         ui = new UIElement(Game.QUESTUI);
         ui.SetLocation(xQuick, 0, wQuick, 1.3f);
-        ui.SetText("Quick Test");
+        ui.SetText("Quick Test", UITheme.Current.PositiveInk);
         ui.SetFontSize(UIScaler.GetSmallerFont());
-        ui.SetBGColor(barBg);
         ui.SetButton(QuickTest);
-        new UIElementBorder(ui, new Color(0.35f, 0.85f, 0.65f, 0.9f));
+        new UIElementBorder(ui, UITheme.Current.PositiveInk);
 
         ui = new UIElement(Game.QUESTUI);
         ui.SetLocation(xSaveTest, 0, wSaveTest, 1.3f);
@@ -86,11 +85,10 @@ public class ToolsButton
 
         ui = new UIElement(Game.QUESTUI);
         ui.SetLocation(xSave, 0, wSave, 1.3f);
-        ui.SetText(new StringKey("val", "SAVE"));
+        ui.SetText(new StringKey("val", "SAVE"), UITheme.Current.Accent);
         ui.SetFontSize(UIScaler.GetSmallerFont());
-        ui.SetBGColor(barBg);
         ui.SetButton(QuickSave);
-        new UIElementBorder(ui, new Color(0.88f, 0.68f, 0.28f, 0.9f));
+        new UIElementBorder(ui, UITheme.Current.Accent);
 
         ui = new UIElement(Game.QUESTUI);
         ui.SetLocation(xHelp, 0, wHelp, 1.3f);
@@ -107,26 +105,33 @@ public class ToolsButton
         handler.onSave = QuickSave;
         handler.onQuickTest = QuickTest;
 
-        // 1-click Component Category Quick-Jump strip
+        // 1-click Component Category Quick-Jump strip with active tab underline
         string[] quickCats = game.gameType is MoMGameType
             ? new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Puzzle", "QItem" }
             : new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Door", "QItem" };
         float qx = 21.5f;
         float qw = 3.2f;
+        UIThemePalette theme = UITheme.Current;
+        string activeCat = GetActiveCategoryName(game);
         foreach (string cat in quickCats)
         {
             string captured = cat;
+            bool isActive = captured == activeCat;
             UIElement qbtn = new UIElement(Game.QUESTUI);
-            qbtn.SetLocation(qx, 1.45f, qw, 1.1f);
-            qbtn.SetText(captured == "QItem" ? "Item" : captured, new Color(0.84f, 0.88f, 0.94f));
+            qbtn.SetLocation(qx, 1.45f, qw, 1.05f);
+            qbtn.SetText(captured == "QItem" ? "Item" : captured, isActive ? theme.Accent : theme.MutedInk);
             qbtn.SetFontSize(UIScaler.GetSmallerFont());
-            qbtn.SetBGColor(new Color(0.05f, 0.065f, 0.09f, 0.88f));
             qbtn.SetButton(delegate
             {
                 if (captured == "Quest") QuestEditorData.SelectQuest();
                 else QuestEditorData.TypeSelect(captured);
             });
-            new UIElementBorder(qbtn);
+            if (isActive)
+            {
+                UIElement underline = new UIElement(Game.QUESTUI);
+                underline.SetLocation(qx + 0.15f, 2.48f, qw - 0.3f, 0.12f);
+                underline.SetBGColor(theme.Accent);
+            }
             qx += qw + 0.25f;
         }
 
@@ -138,6 +143,21 @@ public class ToolsButton
         coordHud.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.88f));
         new UIElementBorder(coordHud);
         handler.coordHud = coordHud;
+    }
+
+    private static string GetActiveCategoryName(Game game)
+    {
+        if (game == null || game.qed == null || game.qed.selection == null) return "Quest";
+        var comp = game.qed.selection.component;
+        if (comp == null) return "Quest";
+        if (comp is QuestData.Tile) return "Tile";
+        if (comp is QuestData.Token) return "Token";
+        if (comp is QuestData.Event) return "Event";
+        if (comp is QuestData.Spawn) return "Spawn";
+        if (comp is QuestData.Puzzle) return "Puzzle";
+        if (comp is QuestData.Door) return "Door";
+        if (comp is QuestData.QItem) return "QItem";
+        return "Quest";
     }
 
     public static string FindBoardComponentAt(

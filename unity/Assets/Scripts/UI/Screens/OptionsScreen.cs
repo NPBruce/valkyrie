@@ -243,8 +243,8 @@ namespace Assets.Scripts.UI.Screens
             float musicBtnY = ROW0_Y + ROW_LABEL_H;
             ui = new UIElement();
             ui.SetLocation(rightX, musicBtnY, RIGHT_W, ROW_BTN_H);
-            ui.SetBGColor(Color.clear);
-            new UIElementBorder(ui);
+            ui.SetBGColor(UITheme.Current.Surface);
+            new UIElementBorder(ui, UITheme.Current.BorderDefault);
 
             GameObject musicSlideObj = new GameObject("musicSlide");
             musicSlideObj.tag = Game.DIALOG;
@@ -263,8 +263,9 @@ namespace Assets.Scripts.UI.Screens
             musicFillImg.type = Image.Type.Sliced;
             musicFillImg.color = UITheme.Current.Accent;
             musicSlide.fillRect = musicFill.GetComponent<RectTransform>();
-            musicSlide.fillRect.offsetMin = new Vector2(4f, 6f);
-            musicSlide.fillRect.offsetMax = new Vector2(-4f, -6f);
+            musicSlide.fillRect.offsetMin = new Vector2(6f, 10f);
+            musicSlide.fillRect.offsetMax = new Vector2(-6f, -10f);
+            AttachSliderKnob(musicSlideObj, musicSlide);
 
             GameObject musicSlideObjRev = new GameObject("musicSlideRev");
             musicSlideObjRev.tag = Game.DIALOG;
@@ -303,8 +304,8 @@ namespace Assets.Scripts.UI.Screens
             float effectBtnY = ROW1_Y + ROW_LABEL_H;
             ui = new UIElement();
             ui.SetLocation(rightX, effectBtnY, RIGHT_W, ROW_BTN_H);
-            ui.SetBGColor(Color.clear);
-            new UIElementBorder(ui);
+            ui.SetBGColor(UITheme.Current.Surface);
+            new UIElementBorder(ui, UITheme.Current.BorderDefault);
 
             GameObject effectSlideObj = new GameObject("effectSlide");
             effectSlideObj.tag = Game.DIALOG;
@@ -327,8 +328,9 @@ namespace Assets.Scripts.UI.Screens
             effectFillImg.type = Image.Type.Sliced;
             effectFillImg.color = UITheme.Current.Accent;
             effectSlide.fillRect = effectFill.GetComponent<RectTransform>();
-            effectSlide.fillRect.offsetMin = new Vector2(4f, 6f);
-            effectSlide.fillRect.offsetMax = new Vector2(-4f, -6f);
+            effectSlide.fillRect.offsetMin = new Vector2(6f, 10f);
+            effectSlide.fillRect.offsetMax = new Vector2(-6f, -10f);
+            AttachSliderKnob(effectSlideObj, effectSlide);
 
             GameObject effectSlideObjRev = new GameObject("effectSlideRev");
             effectSlideObjRev.tag = Game.DIALOG;
@@ -364,8 +366,8 @@ namespace Assets.Scripts.UI.Screens
             float voiceBtnY = ROW2_Y + ROW_LABEL_H;
             ui = new UIElement();
             ui.SetLocation(rightX, voiceBtnY, RIGHT_W, ROW_BTN_H);
-            ui.SetBGColor(Color.clear);
-            new UIElementBorder(ui);
+            ui.SetBGColor(UITheme.Current.Surface);
+            new UIElementBorder(ui, UITheme.Current.BorderDefault);
 
             GameObject voiceSlideObj = new GameObject("voiceSlide");
             voiceSlideObj.tag = Game.DIALOG;
@@ -384,8 +386,9 @@ namespace Assets.Scripts.UI.Screens
             voiceFillImg.type = Image.Type.Sliced;
             voiceFillImg.color = UITheme.Current.Accent;
             voiceSlide.fillRect = voiceFill.GetComponent<RectTransform>();
-            voiceSlide.fillRect.offsetMin = new Vector2(4f, 6f);
-            voiceSlide.fillRect.offsetMax = new Vector2(-4f, -6f);
+            voiceSlide.fillRect.offsetMin = new Vector2(6f, 10f);
+            voiceSlide.fillRect.offsetMax = new Vector2(-6f, -10f);
+            AttachSliderKnob(voiceSlideObj, voiceSlide);
 
             GameObject voiceSlideObjRev = new GameObject("voiceSlideRev");
             voiceSlideObjRev.tag = Game.DIALOG;
@@ -622,6 +625,33 @@ namespace Assets.Scripts.UI.Screens
         }
 
 
+
+        private static void AttachSliderKnob(GameObject slideObj, Slider slider)
+        {
+            GameObject handleArea = new GameObject("HandleSlideArea");
+            handleArea.tag = Game.DIALOG;
+            handleArea.transform.SetParent(slideObj.transform, false);
+            RectTransform areaRt = handleArea.AddComponent<RectTransform>();
+            areaRt.anchorMin = Vector2.zero;
+            areaRt.anchorMax = Vector2.one;
+            areaRt.offsetMin = new Vector2(10f, 0f);
+            areaRt.offsetMax = new Vector2(-10f, 0f);
+
+            GameObject knob = new GameObject("Handle");
+            knob.tag = Game.DIALOG;
+            knob.transform.SetParent(handleArea.transform, false);
+            RectTransform knobRt = knob.AddComponent<RectTransform>();
+            knobRt.sizeDelta = new Vector2(20f, 0f);
+            Image knobImg = knob.AddComponent<Image>();
+            knobImg.sprite = UIThemeSprites.GetPillSprite();
+            knobImg.type = Image.Type.Sliced;
+            knobImg.color = UITheme.Current.PrimaryInk;
+            Shadow sh = knob.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.55f);
+            sh.effectDistance = new Vector2(0f, -2f);
+            slider.targetGraphic = knobImg;
+            slider.handleRect = knobRt;
+        }
 
         private static void ScheduleOptionsScreenReload()
         {

@@ -138,7 +138,7 @@ namespace Assets.Scripts.UI
             var img = bg.GetComponent<UnityEngine.UI.Image>();
             img.sprite = UIThemeSprites.GetPanelSprite();
             img.type = UnityEngine.UI.Image.Type.Sliced;
-            img.pixelsPerUnitMultiplier = 2.0f;
+            img.pixelsPerUnitMultiplier = 0.9f;
             img.color = Color.white;
             themedFrameSet = true;
         }
@@ -260,7 +260,7 @@ namespace Assets.Scripts.UI
                 {
                     img.sprite = UIThemeSprites.GetButtonSprite();
                     img.type = UnityEngine.UI.Image.Type.Sliced;
-                    img.pixelsPerUnitMultiplier = 2.2f;
+                    img.pixelsPerUnitMultiplier = 1.15f;
                     if (!customColorSet) img.color = Color.white;
                     themedFrameSet = true;
                 }
