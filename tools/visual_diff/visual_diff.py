@@ -17,6 +17,7 @@ DEFAULT_CHANNEL_TOLERANCE = 12
 DEFAULT_MAX_MISMATCH_RATIO = 0.015
 DEFAULT_PER_FILE_THRESHOLDS: Dict[str, float] = {
     "04_quest_selection.png": 0.25,
+    "10_quest_editor_token.png": 0.03,
 }
 
 

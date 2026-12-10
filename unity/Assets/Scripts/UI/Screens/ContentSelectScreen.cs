@@ -155,8 +155,9 @@ namespace Assets.Scripts.UI.Screens
                 ui.SetLocation(10, offset + 1.5f, UIScaler.GetWidthUnits() - 20, 3);
             }
 
-            ui.SetBGColor(Color.white);
+            ui.SetBGColor(new Color(0.06f, 0.08f, 0.13f, 0.94f));
             ui.SetButton(delegate { DrawList(typeId); });
+            new UIElementBorder(ui, new Color(0.45f, 0.56f, 0.72f, 0.45f));
 
             ui = new UIElement();
             if (left)
@@ -168,14 +169,14 @@ namespace Assets.Scripts.UI.Screens
                 ui.SetLocation(11, offset + 1.5f, UIScaler.GetWidthUnits() - 20, 3);
             }
 
-            ui.SetBGColor(Color.white);
+            ui.SetBGColor(new Color(0.06f, 0.08f, 0.13f, 0.94f));
             if(string.IsNullOrWhiteSpace(typeName))
             {
-                ui.SetText(SELECT_EXPANSION_CUSTOM, Color.black); 
+                ui.SetText(SELECT_EXPANSION_CUSTOM, new Color(0.92f, 0.95f, 0.99f)); 
             }
             else
             {
-                ui.SetText(new StringKey(typeName).Translate(), Color.black);
+                ui.SetText(new StringKey(typeName).Translate(), new Color(0.92f, 0.95f, 0.99f));
             }
             
             ui.SetTextAlignment(TextAnchor.MiddleLeft);

@@ -118,7 +118,7 @@ namespace Assets.Scripts.UI
                         if (!string.IsNullOrEmpty(eventKey))
                         {
                             QuestEditorData.SelectComponent(eventKey);
-                            yield return new WaitForSeconds(1.0f);
+                            yield return new WaitForSeconds(1.8f);
                             yield return Capture("11_quest_editor_event.png");
                         }
 

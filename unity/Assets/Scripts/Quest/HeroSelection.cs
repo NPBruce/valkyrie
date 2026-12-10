@@ -52,8 +52,9 @@ public class HeroSelection {
             {
                 ui.SetLocation(7.75f, offset + 1.5f, UIScaler.GetWidthUnits() - 18, 1.5f);
             }
-            ui.SetBGColor(Color.white);
+            ui.SetBGColor(new Color(0.06f, 0.08f, 0.13f, 0.94f));
             ui.SetButton(delegate { Select(hero); });
+            new UIElementBorder(ui, new Color(0.45f, 0.56f, 0.72f, 0.45f));
             buttons[hero].Add(ui);
 
             ui = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
@@ -78,11 +79,12 @@ public class HeroSelection {
             {
                 ui.SetLocation(8.75f, offset + 1.5f, UIScaler.GetWidthUnits() - 20, 1.5f);
             }
-            ui.SetBGColor(Color.white);
-            ui.SetText(game.cd.Get<HeroData>(hero).name, Color.black);
+            ui.SetBGColor(new Color(0.06f, 0.08f, 0.13f, 0.94f));
+            ui.SetText(game.cd.Get<HeroData>(hero).name, new Color(0.92f, 0.95f, 0.99f));
             ui.SetTextAlignment(TextAnchor.MiddleLeft);
             ui.SetFontSize(ui.GetText().Length > LARGE_FONT_LIMIT ? UIScaler.GetSmallFont() : UIScaler.GetMediumFont());
             ui.SetButton(delegate { Select(hero); });
+            new UIElementBorder(ui, new Color(0.45f, 0.56f, 0.72f, 0.45f));
             buttons[hero].Add(ui);
 
             left = !left;
@@ -114,9 +116,9 @@ public class HeroSelection {
         {
             if (h.heroData == null)
             {
-                foreach (UIElement ui in buttons[name])
+                for (int i = 0; i < buttons[name].Count; i++)
                 {
-                    ui.SetBGColor(new Color(0.4f, 0.4f, 0.4f));
+                    buttons[name][i].SetBGColor(i == 1 ? new Color(0.45f, 0.45f, 0.45f) : new Color(0.03f, 0.04f, 0.06f, 0.72f));
                 }
                 h.heroData = hData;
                 game.heroCanvas.UpdateImages();
@@ -129,18 +131,25 @@ public class HeroSelection {
     {
         foreach (KeyValuePair<string, List<UIElement>> kv in buttons)
         {
-            Color c = Color.white;
+            bool selected = false;
             foreach (Quest.Hero h in Game.Get().CurrentQuest.heroes)
             {
                 if (h.heroData != null && h.heroData.sectionName.Equals(kv.Key))
                 {
-                    c = new Color(0.4f, 0.4f, 0.4f);
+                    selected = true;
                 }
             }
 
-            foreach (UIElement ui in kv.Value)
+            for (int i = 0; i < kv.Value.Count; i++)
             {
-                ui.SetBGColor(c);
+                if (i == 1)
+                {
+                    kv.Value[i].SetBGColor(selected ? new Color(0.45f, 0.45f, 0.45f) : Color.white);
+                }
+                else
+                {
+                    kv.Value[i].SetBGColor(selected ? new Color(0.03f, 0.04f, 0.06f, 0.72f) : new Color(0.06f, 0.08f, 0.13f, 0.94f));
+                }
             }
         }
     }
