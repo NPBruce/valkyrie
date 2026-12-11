@@ -63,18 +63,20 @@ namespace Assets.Scripts.UI.Screens
             CreateAudioElements(grid);
 
             float center = panelX + panelW * 0.5f;
+            float footerBtnW = 11.2f;
+            float footerGap = 1.2f;
             UIWidgets.Button(
-                center - 11.4f,
+                center - footerBtnW - footerGap * 0.5f,
                 footerY,
-                9.0f,
+                footerBtnW,
                 2.2f,
                 CommonStringKeys.BACK.Translate(),
                 GameStateManager.MainMenu,
                 UIWidgetButtonStyle.Destructive);
             UIWidgets.Button(
-                center - 1.2f,
+                center + footerGap * 0.5f,
                 footerY,
-                12.6f,
+                footerBtnW,
                 2.2f,
                 ADVANCED_OPTIONS.Translate(),
                 delegate { new AdvancedOptionsScreen(); },
