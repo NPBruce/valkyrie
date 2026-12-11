@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using Assets.Scripts.Content;
+using Assets.Scripts.UI.Widgets;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Assets.Scripts.UI.Screens
 {
@@ -18,112 +20,144 @@ namespace Assets.Scripts.UI.Screens
             save = performSave;
             if (!save)
             {
-                // This will destroy all, because we shouldn't have anything left at the main menu
                 Destroyer.Destroy();
             }
 
             saves = SaveManager.GetSaves();
-
-            // Create elements for the screen
             CreateElements();
         }
 
         private void CreateElements()
         {
-            float offset = 1f;
-            UIElement ui = null;
-            if (save)
+            if (!save)
             {
-                offset += 2;
-                ui = new UIElement();
-                ui.SetLocation(UIScaler.GetHCenter(-21), offset, 42, 24);
-                offset += 1;
+                UIThemeSprites.AddScreenBackdrop();
             }
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-10), offset, 20, 3);
-            ui.SetText(SELECT_SAVE);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetLargeFont());
 
-            offset += 4;
+            float totalW = UIScaler.GetWidthUnits();
+            float panelW = Mathf.Min(42.0f, totalW - 4.0f);
+            float panelH = 24.4f;
+            float panelX = (totalW - panelW) * 0.5f;
+            float panelY = 1.8f;
+
+            UIWidgets.Panel(panelX, panelY, panelW, panelH, SELECT_SAVE.Translate());
+
+            int visibleSlots = 0;
             for (int i = 0; i < saves.Count; i++)
             {
-                if (i == 0 && save)
-                    continue;
+                if (i == 0 && save) continue;
+                visibleSlots++;
+            }
 
-                int tmp = i;
+            float slotH = 3.8f;
+            float rowGap = 0.6f;
+            float contentH = visibleSlots > 0 ? (visibleSlots * slotH + (visibleSlots - 1) * rowGap) : slotH;
+
+            var grid = new UIWidgetGrid(panelX, panelY, panelW, panelH, columns: 1, rowGap: rowGap);
+            float footerY = grid.CenterContentAndFooter(contentHeight: contentH, footerHeight: 2.2f, footerGap: 1.2f);
+
+            for (int i = 0; i < saves.Count; i++)
+            {
+                if (i == 0 && save) continue;
+
+                int slotIdx = i;
+                UIWidgetCell cell = grid.NextCell(0, slotH);
                 if (saves[i].valid)
                 {
-                    string name = SAVE.Translate() + " " + i;
-                    if (i == 0)
-                    { name = AUTOSAVE.Translate(); }
-
-                    ui = new UIElement();
-                    ui.SetLocation(UIScaler.GetHCenter(-20), offset, 40, 4);
-                    ui.SetButton(delegate { Select(tmp); });
-                    new UIElementBorder(ui);
-
-                    if (saves[i].image != null)
-                    {
-                        Sprite imgSprite = Sprite.Create(saves[i].image, new Rect(0, 0, saves[i].image.width, saves[i].image.height), Vector2.zero, 1, 0, SpriteMeshType.FullRect);
-                        ui = new UIElement();
-                        ui.SetLocation(UIScaler.GetHCenter(-20), offset, 4f * (float)saves[i].image.width / (float)saves[i].image.height, 4);
-                        ui.SetButton(delegate { Select(tmp); });
-                        ui.SetImage(imgSprite);
-                        new UIElementBorder(ui);
-                    }
-
-                    ui = new UIElement();
-                    ui.SetLocation(UIScaler.GetHCenter(-12), offset + 0.5f, 10, 2);
-                    ui.SetText(name);
-                    ui.SetTextAlignment(TextAnchor.MiddleLeft);
-                    ui.SetFontSize(UIScaler.GetMediumFont());
-                    ui.SetButton(delegate { Select(tmp); });
-
-                    ui = new UIElement();
-                    ui.SetLocation(UIScaler.GetHCenter(-1), offset + 0.5f, 20, 2);
-                    ui.SetText(saves[i].saveTime.ToString());
-                    ui.SetTextAlignment(TextAnchor.MiddleRight);
-                    ui.SetFontSize(UIScaler.GetMediumFont());
-                    ui.SetButton(delegate { Select(tmp); });
-
-                    ui = new UIElement();
-                    ui.SetLocation(UIScaler.GetHCenter(-12), offset + 2.6f, 31, 1);
-                    ui.SetText(saves[i].quest_name);
-                    ui.SetTextAlignment(TextAnchor.MiddleLeft);
-                    ui.SetButton(delegate { Select(tmp); });
+                    DrawValidSaveSlot(cell, slotIdx, saves[i]);
                 }
                 else
                 {
-                    ui = new UIElement();
-                    ui.SetLocation(UIScaler.GetHCenter(-20), offset, 40, 4);
-                    ui.SetButton(delegate { Select(tmp); });
-                    new UIElementBorder(ui, Color.gray);
+                    DrawEmptySaveSlot(cell, slotIdx);
                 }
-                offset += 5;
             }
 
+            float center = panelX + panelW * 0.5f;
+            float btnW = 10.4f;
             if (save)
             {
-                // Button for cancel
-                ui = new UIElement();
-                ui.SetLocation(UIScaler.GetHCenter(-4), 24, 8, 2);
-                ui.SetText(CommonStringKeys.CANCEL);
-                ui.SetFontSize(UIScaler.GetMediumFont());
-                ui.SetButton(Destroyer.Dialog);
-                new UIElementBorder(ui);
+                UIWidgets.Button(center - btnW * 0.5f, footerY, btnW, 2.2f, CommonStringKeys.CANCEL.Translate(), Destroyer.Dialog, UIWidgetButtonStyle.Destructive);
             }
             else
             {
-                // Button for back to main menu
-                ui = new UIElement();
-                ui.SetLocation(1, UIScaler.GetBottom(-3), 8, 2);
-                ui.SetText(CommonStringKeys.BACK, Color.red);
-                ui.SetFontSize(UIScaler.GetMediumFont());
-                ui.SetButton(GameStateManager.MainMenu);
-                new UIElementBorder(ui, Color.red);
+                UIWidgets.Button(center - btnW * 0.5f, footerY, btnW, 2.2f, CommonStringKeys.BACK.Translate(), GameStateManager.MainMenu, UIWidgetButtonStyle.Destructive);
             }
-            ui.SetFont(game.gameType.GetHeaderFont());
+        }
+
+        private void DrawValidSaveSlot(UIWidgetCell cell, int slotIdx, SaveManager.SaveData data)
+        {
+            UIThemePalette theme = UITheme.Current;
+            UIElement card = new UIElement();
+            card.SetLocation(cell.X, cell.Y, cell.W, cell.H);
+            card.SetButton(delegate { Select(slotIdx); });
+            Image bgImg = card.GetRectTransform().GetComponent<Image>();
+            if (bgImg != null)
+            {
+                bgImg.sprite = UIThemeSprites.GetButtonSprite();
+                bgImg.type = Image.Type.Sliced;
+                bgImg.pixelsPerUnitMultiplier = 1.4f;
+                bgImg.color = Color.white;
+                var hover = card.GetRectTransform().GetComponent<UIElementHover>();
+                if (hover != null) hover.SetBaseColor(Color.white);
+            }
+
+            float textOffsetX = 1.0f;
+            if (data.image != null)
+            {
+                float thumbH = cell.H - 0.6f;
+                float thumbW = thumbH * (float)data.image.width / (float)data.image.height;
+                Sprite imgSprite = Sprite.Create(data.image, new Rect(0, 0, data.image.width, data.image.height), Vector2.zero, 1, 0, SpriteMeshType.FullRect);
+                UIElement thumb = new UIElement();
+                thumb.SetLocation(cell.X + 0.5f, cell.Y + 0.3f, thumbW, thumbH);
+                thumb.SetImage(imgSprite);
+                DisableRaycast(thumb);
+                new UIElementBorder(thumb, theme.BorderDefault);
+                textOffsetX = thumbW + 1.2f;
+            }
+
+            string name = slotIdx == 0 ? AUTOSAVE.Translate() : (SAVE.Translate() + " " + slotIdx);
+            float textW = cell.W - textOffsetX - 0.8f;
+
+            UIElement titleEl = new UIElement();
+            titleEl.SetLocation(cell.X + textOffsetX, cell.Y + 0.45f, textW * 0.55f, 1.5f);
+            titleEl.SetText(name, theme.PrimaryInk);
+            titleEl.SetTextAlignment(TextAnchor.MiddleLeft);
+            titleEl.SetFont(game.gameType.GetHeaderFont());
+            titleEl.SetFontSize(UIScaler.GetSmallFont());
+            titleEl.SetBGColor(Color.clear);
+            DisableRaycast(titleEl);
+
+            UIElement dateEl = new UIElement();
+            dateEl.SetLocation(cell.X + textOffsetX + textW * 0.45f, cell.Y + 0.45f, textW * 0.55f, 1.5f);
+            dateEl.SetText(data.saveTime.ToString(), theme.Accent);
+            dateEl.SetTextAlignment(TextAnchor.MiddleRight);
+            dateEl.SetFont(game.gameType.GetHeaderFont());
+            dateEl.SetFontSize(UIScaler.GetSmallFont());
+            dateEl.SetBGColor(Color.clear);
+            DisableRaycast(dateEl);
+
+            UIElement questEl = new UIElement();
+            questEl.SetLocation(cell.X + textOffsetX, cell.Y + 2.0f, textW, 1.3f);
+            questEl.SetText(data.quest_name, theme.MutedInk);
+            questEl.SetTextAlignment(TextAnchor.MiddleLeft);
+            questEl.SetFont(game.gameType.GetFont());
+            questEl.SetFontSize(UIScaler.GetSmallFont());
+            questEl.SetBGColor(Color.clear);
+            DisableRaycast(questEl);
+        }
+
+        private void DrawEmptySaveSlot(UIWidgetCell cell, int slotIdx)
+        {
+            string label = SAVE.Translate() + " " + slotIdx + " — Empty";
+            UIWidgets.Button(cell.X, cell.Y, cell.W, cell.H, label, delegate { Select(slotIdx); }, UIWidgetButtonStyle.Secondary);
+        }
+
+        private static void DisableRaycast(UIElement el)
+        {
+            foreach (Graphic g in el.GetTransform().GetComponentsInChildren<Graphic>(true))
+            {
+                g.raycastTarget = false;
+            }
         }
 
         public void Select(int num)
@@ -133,12 +167,9 @@ namespace Assets.Scripts.UI.Screens
                 SaveManager.Save(num);
                 Destroyer.Dialog();
             }
-            else
+            else if (saves[num].valid)
             {
-                if (saves[num].valid)
-                {
-                    SaveManager.Load(num);
-                }
+                SaveManager.Load(num);
             }
         }
     }

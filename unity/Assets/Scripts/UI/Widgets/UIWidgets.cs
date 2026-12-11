@@ -117,16 +117,16 @@ namespace Assets.Scripts.UI.Widgets
             btn.SetLocation(x, y, w, h);
 
             Color ink = theme.PrimaryInk;
-            Color tint = Color.white;
+            Color tint = theme.Name == "Neutral" ? theme.Elevated : Color.white;
             if (style == UIWidgetButtonStyle.Primary || style == UIWidgetButtonStyle.ActiveTab)
             {
                 ink = theme.Name == "MoM" ? new Color(1.00f, 0.93f, 0.72f, 1f) : new Color(1.00f, 0.88f, 0.62f, 1f);
-                tint = theme.Name == "MoM" ? MomPrimaryTint : Color.white;
+                tint = theme.Name == "MoM" ? MomPrimaryTint : (theme.Name == "Neutral" ? theme.PositiveBg : Color.white);
             }
             else if (style == UIWidgetButtonStyle.Destructive)
             {
                 ink = theme.DestructiveInk;
-                tint = DestructiveTint;
+                tint = theme.Name == "Neutral" ? theme.DestructiveBg : DestructiveTint;
             }
 
             btn.SetText(text, ink);
@@ -278,7 +278,7 @@ namespace Assets.Scripts.UI.Widgets
                 widget.SetState(!widget.IsOn);
                 onChanged?.Invoke(widget.IsOn);
             });
-            ApplyFrame(row, UIThemeSprites.GetButtonSprite(), 1.6f, Color.white);
+            ApplyFrame(row, UIThemeSprites.GetButtonSprite(), 1.6f, theme.Name == "Neutral" ? theme.Elevated : Color.white);
             return widget;
         }
 

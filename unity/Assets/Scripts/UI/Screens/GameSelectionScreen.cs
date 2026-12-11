@@ -243,22 +243,22 @@ namespace Assets.Scripts.UI.Screens
             Font titleFont,
             UnityEngine.Events.UnityAction playAction)
         {
-            Color borderColor = needImport ? new Color(0.45f, 0.48f, 0.52f, 0.85f) : accentColor;
+            UIThemePalette skin = UITheme.ForTypeName(gameTypeName);
+            Color borderColor = needImport ? skin.BorderDefault : skin.BorderActive;
             UnityEngine.Events.UnityAction primaryAction = !needImport
                 ? playAction
                 : (importAvailable ? (UnityEngine.Events.UnityAction)delegate { new ContentImportScreen(gameTypeName, needImport); } : null);
 
-            // Translucent dark glass card over the split backdrop (no duplicate background image)
             UIElement card = new UIElement();
             card.SetLocation(x, y, w, h);
-            card.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.82f));
+            card.SetBGColor(skin.Surface);
             card.GetTransform().gameObject.AddComponent<RectMask2D>();
             DisableRaycast(card);
 
             // Top accent bar
             UIElement topBar = new UIElement(card.GetTransform());
             topBar.SetLocation(0f, 0f, w, 0.22f);
-            topBar.SetBGColor(borderColor);
+            topBar.SetBGColor(skin.Accent);
             DisableRaycast(topBar);
 
             // Status pill when import is required
@@ -266,18 +266,18 @@ namespace Assets.Scripts.UI.Screens
             {
                 UIElement badge = new UIElement(card.GetTransform());
                 badge.SetLocation(1.0f, 0.65f, w - 2.0f, 1.5f);
-                badge.SetText(importAvailable ? IMPORT_GAME_DATA : notFoundKey, new Color(0.96f, 0.78f, 0.35f));
+                badge.SetText(importAvailable ? IMPORT_GAME_DATA : notFoundKey, skin.Accent);
                 badge.SetFontSize(UIScaler.GetSmallerFont());
-                badge.SetBGColor(new Color(0.05f, 0.06f, 0.08f, 0.9f));
+                badge.SetBGColor(skin.Elevated);
                 DisableRaycast(badge);
-                new UIElementBorder(badge, new Color(0.96f, 0.78f, 0.35f, 0.65f));
+                new UIElementBorder(badge, skin.BorderDefault);
             }
 
-            // Game Title (best-fit + truncated so long titles never collide with buttons)
+            // Game Title
             float titleY = needImport ? 2.4f : 0.8f;
             UIElement title = new UIElement(card.GetTransform());
             title.SetLocation(1.0f, titleY, w - 2.0f, 2.6f);
-            title.SetText(titleKey, needImport ? new Color(0.76f, 0.78f, 0.82f) : Color.white);
+            title.SetText(titleKey, needImport ? skin.MutedInk : skin.PrimaryInk);
             if (titleFont != null) title.SetFont(titleFont);
             title.SetFontSize(UIScaler.GetMediumFont());
             title.SetTextOutline(Color.black, 2);
@@ -292,24 +292,24 @@ namespace Assets.Scripts.UI.Screens
             primaryBtn.SetLocation(1.6f, primaryY, btnW, 2.2f);
             if (!needImport)
             {
-                Color fill = new Color(accentColor.r * 0.24f, accentColor.g * 0.24f, accentColor.b * 0.24f, 0.94f);
-                primaryBtn.SetText(new StringKey("val", "START"), Color.white);
+                Color fill = skin.PositiveBg;
+                primaryBtn.SetText(new StringKey("val", "START"), skin.PrimaryInk);
                 primaryBtn.SetFontSize(UIScaler.GetMediumFont());
                 if (titleFont != null) primaryBtn.SetFont(titleFont);
                 primaryBtn.SetButton(playAction);
                 primaryBtn.SetBGColor(fill);
-                ApplyButtonHoverTint(primaryBtn, fill, accentColor);
-                new UIElementBorder(primaryBtn, accentColor);
+                ApplyButtonHoverTint(primaryBtn, fill, skin.Elevated);
+                new UIElementBorder(primaryBtn, skin.BorderActive);
             }
             else
             {
-                Color fill = new Color(0.14f, 0.14f, 0.16f, 0.92f);
-                primaryBtn.SetText(IMPORT_GAME_DATA, importAvailable ? Color.white : Color.grey);
+                Color fill = skin.Elevated;
+                primaryBtn.SetText(IMPORT_GAME_DATA, importAvailable ? skin.PrimaryInk : skin.MutedInk);
                 primaryBtn.SetFontSize(UIScaler.GetMediumFont());
                 if (importAvailable)
                 {
                     primaryBtn.SetButton(primaryAction);
-                    ApplyButtonHoverTint(primaryBtn, fill, new Color(0.32f, 0.34f, 0.38f, 0.96f));
+                    ApplyButtonHoverTint(primaryBtn, fill, skin.BorderDefault);
                 }
                 primaryBtn.SetBGColor(fill);
                 new UIElementBorder(primaryBtn, borderColor);
@@ -318,15 +318,15 @@ namespace Assets.Scripts.UI.Screens
             // Secondary Reimport button
             if (!needImport)
             {
-                Color reimportFill = new Color(0.05f, 0.06f, 0.08f, 0.9f);
+                Color reimportFill = skin.Elevated;
                 UIElement importBtn = new UIElement(card.GetTransform());
                 importBtn.SetLocation(1.6f, h - 2.15f, btnW, 1.55f);
-                importBtn.SetText(REIMPORT_GAME_DATA, new Color(0.82f, 0.85f, 0.9f));
+                importBtn.SetText(REIMPORT_GAME_DATA, skin.MutedInk);
                 importBtn.SetFontSize(UIScaler.GetSmallerFont());
                 importBtn.SetButton(delegate { new ContentImportScreen(gameTypeName, needImport); });
                 importBtn.SetBGColor(reimportFill);
-                ApplyButtonHoverTint(importBtn, reimportFill, new Color(0.16f, 0.19f, 0.24f, 0.95f));
-                new UIElementBorder(importBtn, new Color(1f, 1f, 1f, 0.25f));
+                ApplyButtonHoverTint(importBtn, reimportFill, skin.Surface);
+                new UIElementBorder(importBtn, skin.BorderDefault);
             }
 
             new UIElementBorder(card, borderColor);
@@ -375,37 +375,31 @@ namespace Assets.Scripts.UI.Screens
             Game game = Game.Get();
             bool remember = game != null && game.config != null && game.config.data != null &&
                             game.config.data.Get("UserConfig", "rememberGame") == "1";
-            Color fill = remember ? new Color(0.08f, 0.14f, 0.12f, 0.92f) : new Color(0.05f, 0.06f, 0.08f, 0.9f);
-            Color border = remember ? new Color(0.35f, 0.85f, 0.7f, 0.9f) : new Color(1f, 1f, 1f, 0.28f);
 
-            UIElement ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-7.5f), UIScaler.GetBottom(-3), 15f, 2f);
-            ui.SetText("Remember Choice: " + (remember ? "ON" : "OFF"), remember ? Color.white : new Color(0.8f, 0.84f, 0.9f));
-            ui.SetFontSize(UIScaler.GetSmallerFont());
-            ui.SetButton(delegate
-            {
-                if (game == null || game.config == null || game.config.data == null) return;
-                bool next = !remember;
-                game.config.data.Add("UserConfig", "rememberGame", next ? "1" : "0");
-                game.config.Save();
-                Draw();
-            });
-            ui.SetBGColor(fill);
-            ApplyButtonHoverTint(ui, fill, new Color(0.16f, 0.22f, 0.26f, 0.95f));
-            new UIElementBorder(ui, border);
+            Assets.Scripts.UI.Widgets.UIWidgets.Toggle(
+                UIScaler.GetHCenter(-7.5f),
+                UIScaler.GetBottom(-3),
+                15f,
+                "Remember Choice",
+                remember,
+                next =>
+                {
+                    if (game == null || game.config == null || game.config.data == null) return;
+                    game.config.data.Add("UserConfig", "rememberGame", next ? "1" : "0");
+                    game.config.Save();
+                });
         }
 
         private void DrawExitButton()
         {
-            Color exitFill = new Color(0.10f, 0.02f, 0.03f, 0.9f);
-            UIElement ui = new UIElement();
-            ui.SetLocation(1, UIScaler.GetBottom(-3), 8, 2);
-            ui.SetText(CommonStringKeys.EXIT, Color.red);
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(Exit);
-            ui.SetBGColor(exitFill);
-            ApplyButtonHoverTint(ui, exitFill, new Color(0.32f, 0.06f, 0.08f, 0.95f));
-            new UIElementBorder(ui, new Color(0.85f, 0.22f, 0.22f, 0.9f));
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                1,
+                UIScaler.GetBottom(-3),
+                8,
+                2,
+                CommonStringKeys.EXIT.Translate(),
+                Exit,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
         }
 
         private class GameSelectionInputHandler : MonoBehaviour
