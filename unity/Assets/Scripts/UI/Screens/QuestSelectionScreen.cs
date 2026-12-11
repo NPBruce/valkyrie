@@ -1340,7 +1340,8 @@ namespace Assets.Scripts.UI.Screens
                 Texture2D flagTex = null;
                 const float flag_size = 0.9f;
                 float flag_y_offset = offset + 0.25f;
-                float flag_x_offset = (UIScaler.GetWidthUnits() - 10f) - languages.Count * (flag_size + 0.2f); // align right
+                float flags_total_w = languages.Count * flag_size + (languages.Count - 1) * 0.2f;
+                float flag_x_offset = UIScaler.GetRight(-4.4f) - flags_total_w; // align right with action button
 
                 foreach (string lang_name in languages)
                 {
@@ -1777,7 +1778,7 @@ namespace Assets.Scripts.UI.Screens
         private UIElement QuestRenderMinMaxHeroes(QuestData.Quest q, float heroes_y_offset, int expansions_symbol_font_size)
         {
             UIElement ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
-            ui.SetLocation(UIScaler.GetRight(-10f) - 10f, heroes_y_offset, 10f, 1);
+            ui.SetLocation(UIScaler.GetRight(-11.4f) - 10f, heroes_y_offset, 10f, 1);
             ui.SetText($"{q.minHero}-{q.maxHero} {game.gameType.HeroesName().Translate()}", UITheme.Current.MutedInk);
             ui.SetTextAlignment(TextAnchor.MiddleRight);
             ui.SetBGColor(Color.clear);

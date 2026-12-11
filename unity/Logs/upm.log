@@ -1,22 +1,22 @@
-[2026-12-11T03:39:29.986Z][INFO] Command-line: 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.12f1\\Editor\\Data\\Resources\\PackageManager\\Server\\UnityPackageManager.exe' server -s 20588 --ipc-path Unity-Upm-20588 -l 2 --log-file C:\\Users\\plbog\\.gemini\\antigravity\\scratch\\valkyrie-unity6\\unity/Logs/upm.log
-[2026-12-11T03:39:30.034Z][INFO] IPC server started (IPC path=Unity-Upm-20588).
-[2026-12-11T03:39:30.034Z][INFO] Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-20588.
-[2026-12-11T03:39:31.517Z][INFO] project:list-packages <-- Request received
+[2026-12-11T03:58:21.176Z][INFO] Command-line: 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.12f1\\Editor\\Data\\Resources\\PackageManager\\Server\\UnityPackageManager.exe' server -s 9652 --ipc-path Unity-Upm-9652 -l 2 --log-file C:\\Users\\plbog\\.gemini\\antigravity\\scratch\\valkyrie-unity6\\unity/Logs/upm.log
+[2026-12-11T03:58:21.226Z][INFO] IPC server started (IPC path=Unity-Upm-9652).
+[2026-12-11T03:58:21.226Z][INFO] Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-9652.
+[2026-12-11T03:58:22.995Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-11T03:39:31.662Z][WARN] Package [com.google.firebase.crashlytics] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:31.662Z][WARN] Package [com.google.external-dependency-manager] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:31.663Z][WARN] Package [com.google.firebase.app] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:31.686Z][INFO] project:list-packages --> 200 (169 ms)
-[2026-12-11T03:39:34.051Z][INFO] project:list-packages <-- Request received
+[2026-12-11T03:58:23.188Z][WARN] Package [com.google.firebase.app] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:23.189Z][WARN] Package [com.google.firebase.crashlytics] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:23.189Z][WARN] Package [com.google.external-dependency-manager] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:23.217Z][INFO] project:list-packages --> 200 (222 ms)
+[2026-12-11T03:58:26.425Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-11T03:39:34.066Z][INFO] project:list-packages <-- Request received
+[2026-12-11T03:58:26.461Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-11T03:39:34.193Z][WARN] Package [com.google.external-dependency-manager] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:34.193Z][WARN] Package [com.google.firebase.app] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:34.193Z][WARN] Package [com.google.firebase.crashlytics] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:34.194Z][WARN] Package [com.google.firebase.crashlytics] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:34.194Z][WARN] Package [com.google.external-dependency-manager] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:34.194Z][WARN] Package [com.google.firebase.app] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
-[2026-12-11T03:39:34.221Z][INFO] project:list-packages --> 200 (154 ms)
-[2026-12-11T03:39:34.222Z][INFO] project:list-packages --> 200 (171 ms)
-[2026-12-11T03:39:46.130Z][INFO] Shutting down UnityPackageManager.exe: parent process [20588] is no longer running.
+[2026-12-11T03:58:26.625Z][WARN] Package [com.google.firebase.crashlytics] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:26.626Z][WARN] Package [com.google.external-dependency-manager] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:26.626Z][WARN] Package [com.google.firebase.app] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:26.668Z][INFO] project:list-packages --> 200 (243 ms)
+[2026-12-11T03:58:26.683Z][WARN] Package [com.google.firebase.app] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:26.683Z][WARN] Package [com.google.external-dependency-manager] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:26.684Z][WARN] Package [com.google.firebase.crashlytics] has a non-valid signature — status: Unsigned, reason: No attestation file found, errorCode: ERR_ATTESTATION_NOT_FOUND
+[2026-12-11T03:58:26.695Z][INFO] project:list-packages --> 200 (234 ms)
+[2026-12-11T03:58:42.413Z][INFO] Shutting down UnityPackageManager.exe: parent process [9652] is no longer running.
