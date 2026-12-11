@@ -61,7 +61,15 @@ namespace Assets.Scripts.UI
             new AdvancedOptionsScreen();
             yield return new WaitForSeconds(0.4f);
             yield return Capture("27_descent_advanced_options.png");
+
+            new WidgetGalleryScreen();
+            yield return new WaitForSeconds(0.4f);
+            yield return Capture("29_descent_widget_gallery.png");
             game.gameType = savedType;
+
+            new WidgetGalleryScreen();
+            yield return new WaitForSeconds(0.4f);
+            yield return Capture("28_mom_widget_gallery.png");
 
             Destroyer.Dialog();
             GameStateManager.MainMenu();

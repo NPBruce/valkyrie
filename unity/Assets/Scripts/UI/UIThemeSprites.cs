@@ -80,7 +80,7 @@ namespace Assets.Scripts.UI
                 tex,
                 new Rect(0, 0, tex.width, tex.height),
                 new Vector2(0.5f, 0.5f),
-                100f,
+                1f,
                 0,
                 SpriteMeshType.FullRect,
                 border);
@@ -272,7 +272,7 @@ namespace Assets.Scripts.UI
                 tex,
                 new Rect(0, 0, size, size),
                 new Vector2(0.5f, 0.5f),
-                100f,
+                1f,
                 0,
                 SpriteMeshType.FullRect,
                 new Vector4(sliceInset, sliceInset, sliceInset, sliceInset));
@@ -310,7 +310,7 @@ namespace Assets.Scripts.UI
                 tex,
                 new Rect(0, 0, size, size),
                 new Vector2(0.5f, 0.5f),
-                100f,
+                1f,
                 0,
                 SpriteMeshType.FullRect,
                 new Vector4(sliceInset, sliceInset, sliceInset, sliceInset));

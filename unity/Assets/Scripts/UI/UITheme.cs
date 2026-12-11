@@ -112,7 +112,7 @@ namespace Assets.Scripts.UI
         public static readonly UIThemePalette Descent = new UIThemePalette(
             name: "Descent",
             cornerStyle: UIThemeCornerStyle.Chamfered,
-            sectionGlyph: "◈ ",
+            sectionGlyph: "",
             backdropEdge: new Color(0.020f, 0.043f, 0.078f, 1f),
             backdropCenter: new Color(0.063f, 0.157f, 0.271f, 1f),
             surface: new Color(0.047f, 0.102f, 0.169f, 0.95f),
