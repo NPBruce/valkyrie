@@ -60,20 +60,62 @@ public class EditorGraphWindow
         scroll.SetBGColor(theme.Surface);
         new UIElementBorder(scroll, theme.BorderDefault);
 
-        float colW = 9.8f;
-        float nodeW = 9.0f;
+        float colW = 10.8f;
+        float nodeW = 8.8f;
         float nodeH = 3.2f;
-        float rowH = 3.8f;
+        float rowH = 3.9f;
         float maxX = 10f;
         float maxY = 4f;
 
+        var nodeRects = new Dictionary<string, Rect>();
         foreach (ScenarioGraphModel.Node node in model.orderedNodes)
         {
             int col = node.depth >= 0 ? node.depth : model.maxDepth + 1;
             float x = 0.6f + col * colW;
             float y = 0.6f + node.row * rowH;
+            nodeRects[node.id] = new Rect(x, y, nodeW, nodeH);
             if (x + nodeW + 1f > maxX) maxX = x + nodeW + 1f;
             if (y + rowH > maxY) maxY = y + rowH;
+        }
+
+        // Draw orthogonal connector lines + arrowheads behind node cards
+        foreach (ScenarioGraphModel.Node node in model.orderedNodes)
+        {
+            if (!nodeRects.TryGetValue(node.id, out Rect src)) continue;
+            Color edgeColor = new Color(theme.Accent.r, theme.Accent.g, theme.Accent.b, 0.55f);
+            if (node.health == ScenarioGraphModel.NodeHealth.Unreachable)
+                edgeColor = new Color(theme.DestructiveInk.r, theme.DestructiveInk.g, theme.DestructiveInk.b, 0.45f);
+
+            float sx = src.xMax;
+            float sy = src.y + src.height * 0.5f;
+
+            foreach (string targetId in node.targets)
+            {
+                if (!nodeRects.TryGetValue(targetId, out Rect dst)) continue;
+                float dx = dst.xMin;
+                float dy = dst.y + dst.height * 0.5f;
+
+                if (dx > sx + 0.2f)
+                {
+                    float midX = sx + (dx - sx) * 0.5f;
+                    DrawLineSegment(scroll.GetScrollTransform(), sx, sy, midX, sy, edgeColor);
+                    DrawLineSegment(scroll.GetScrollTransform(), midX, sy, midX, dy, edgeColor);
+                    DrawLineSegment(scroll.GetScrollTransform(), midX, dy, dx - 0.15f, dy, edgeColor);
+                    DrawArrowHead(scroll.GetScrollTransform(), dx - 0.55f, dy - 0.45f, edgeColor);
+                }
+                else
+                {
+                    // Back-edge or same-column link: angled line from bottom/side
+                    DrawAngledLine(scroll.GetScrollTransform(), sx - src.width * 0.5f, src.yMax, dst.xMin + dst.width * 0.5f, dst.yMin, new Color(theme.MutedInk.r, theme.MutedInk.g, theme.MutedInk.b, 0.35f));
+                }
+            }
+        }
+
+        foreach (ScenarioGraphModel.Node node in model.orderedNodes)
+        {
+            Rect rect = nodeRects[node.id];
+            float x = rect.x;
+            float y = rect.y;
 
             Color borderColor = Color.green;
             if (node.health == ScenarioGraphModel.NodeHealth.DeadEnd) borderColor = new Color(0.95f, 0.72f, 0.2f);
@@ -107,5 +149,52 @@ public class EditorGraphWindow
 
         scroll.SetScrollSize(maxY + 1f);
         scroll.SetHorizontalScroll(maxX + 1f);
+    }
+
+    private static void DrawLineSegment(Transform parent, float x1, float y1, float x2, float y2, Color color)
+    {
+        float minX = Mathf.Min(x1, x2);
+        float minY = Mathf.Min(y1, y2);
+        float w = Mathf.Max(0.12f, Mathf.Abs(x2 - x1));
+        float h = Mathf.Max(0.12f, Mathf.Abs(y2 - y1));
+        UIElement seg = new UIElement(parent);
+        seg.SetLocation(minX - 0.06f, minY - 0.06f, w, h);
+        seg.SetBGColor(color);
+        seg.GetTransform().SetAsFirstSibling();
+    }
+
+    private static void DrawArrowHead(Transform parent, float x, float y, Color color)
+    {
+        UIElement arrow = new UIElement(parent);
+        arrow.SetLocation(x, y, 0.7f, 0.9f);
+        arrow.SetText("▶", color);
+        arrow.SetFontSize(UIScaler.GetSmallerFont());
+        arrow.SetBGColor(Color.clear);
+        arrow.GetTransform().SetAsFirstSibling();
+    }
+
+    private static void DrawAngledLine(Transform parent, float x1, float y1, float x2, float y2, Color color)
+    {
+        float ppu = UIScaler.GetPixelsPerUnit();
+        Vector2 p1 = new Vector2(x1 * ppu, -y1 * ppu);
+        Vector2 p2 = new Vector2(x2 * ppu, -y2 * ppu);
+        Vector2 diff = p2 - p1;
+        float len = diff.magnitude;
+        if (len < 1f) return;
+
+        GameObject go = new GameObject("GraphEdge");
+        go.transform.SetParent(parent, false);
+        go.transform.SetAsFirstSibling();
+        RectTransform rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.anchoredPosition = p1;
+        rt.sizeDelta = new Vector2(len, 0.1f * ppu);
+        rt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(diff.y, diff.x) * Mathf.Rad2Deg);
+
+        var img = go.AddComponent<UnityEngine.UI.Image>();
+        img.color = color;
+        img.raycastTarget = false;
     }
 }

@@ -90,13 +90,13 @@ public class EditorComponentToken : EditorComponentEvent
         if (tokenComponent.customImage.Length > 0)
         {
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(4, offset, 11, 1);
+            ui.SetLocation(4, offset, 10.7f, 1);
             ui.SetTextFileName(tokenComponent.customImage);
             ui.SetButton(delegate { SetCustomImage(); });
             new UIElementBorder(ui);
 
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(16.5f, offset, 3, 1);
+            ui.SetLocation(15.0f, offset, 3.0f, 1);
             ui.SetText(CommonStringKeys.RESET);
             ui.SetButton(delegate { ClearCustomImage(); });
             new UIElementBorder(ui);
@@ -104,7 +104,7 @@ public class EditorComponentToken : EditorComponentEvent
         else
         {
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(16.5f, offset, 3, 1);
+            ui.SetLocation(15.0f, offset, 3.0f, 1);
             ui.SetText(CommonStringKeys.SET);
             ui.SetButton(delegate { SetCustomImage(); });
             new UIElementBorder(ui);

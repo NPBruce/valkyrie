@@ -57,7 +57,7 @@ public class ToolsButton
         float xHelp = xSave - gap - wHelp;
 
         UIElement ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xComp, 0, wComp, 1.3f);
+        ui.SetLocation(xComp, 0.06f, wComp, 1.12f);
         ui.SetText(new StringKey("val", "COMPONENTS"));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -65,7 +65,7 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xTools, 0, wTools, 1.3f);
+        ui.SetLocation(xTools, 0.06f, wTools, 1.12f);
         ui.SetText(TOOLS);
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -73,7 +73,7 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xGraph, 0, wGraph, 1.3f);
+        ui.SetLocation(xGraph, 0.06f, wGraph, 1.12f);
         ui.SetText("Graph");
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -81,7 +81,7 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xQuick, 0, wQuick, 1.3f);
+        ui.SetLocation(xQuick, 0.06f, wQuick, 1.12f);
         ui.SetText("Quick Test");
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -89,7 +89,7 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xSaveTest, 0, wSaveTest, 1.3f);
+        ui.SetLocation(xSaveTest, 0.06f, wSaveTest, 1.12f);
         ui.SetText(new StringKey("val", "SAVE_TEST"));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -97,14 +97,14 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xSave, 0, wSave, 1.3f);
+        ui.SetLocation(xSave, 0.06f, wSave, 1.12f);
         ui.SetText(new StringKey("val", "SAVE"), UITheme.Current.Accent);
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetButton(QuickSave);
         new UIElementBorder(ui, UITheme.Current.Accent);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xHelp, 0, wHelp, 1.3f);
+        ui.SetLocation(xHelp, 0.06f, wHelp, 1.12f);
         ui.SetText("?", new Color(0.75f, 0.88f, 1f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -130,7 +130,7 @@ public class ToolsButton
             string captured = cat;
             bool isActive = captured == activeCat;
             UIElement qbtn = new UIElement(Game.QUESTUI);
-            qbtn.SetLocation(qx, 1.45f, qw, 1.05f);
+            qbtn.SetLocation(qx, 1.42f, qw, 1.05f);
             qbtn.SetText(captured == "QItem" ? "Item" : captured, isActive ? theme.Accent : theme.MutedInk);
             qbtn.SetFontSize(UIScaler.GetSmallerFont());
             qbtn.SetButton(delegate
@@ -141,7 +141,7 @@ public class ToolsButton
             if (isActive)
             {
                 UIElement underline = new UIElement(Game.QUESTUI);
-                underline.SetLocation(qx + 0.15f, 2.48f, qw - 0.3f, 0.12f);
+                underline.SetLocation(qx + 0.15f, 2.50f, qw - 0.3f, 0.12f);
                 underline.SetBGColor(theme.Accent);
             }
             qx += qw + 0.25f;

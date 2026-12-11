@@ -396,12 +396,31 @@ public class Game : MonoBehaviour
         ui.SetButton(EndSelection);
         new UIElementBorder(ui, Color.green);
 
-        // Add a title to the page
+        // Add a themed title plaque to the page
         ui = new UIElement(HEROSELECT);
-        ui.SetLocation(8, 1, UIScaler.GetWidthUnits() - 16, 3);
-        ui.SetText(new StringKey("val", "SELECT", gameType.HeroesName()));
+        ui.SetLocation(UIScaler.GetHCenter(-14f), 0.9f, 28f, 2.3f);
+        string selectTitle = new StringKey("val", "SELECT", gameType.HeroesName()).Translate();
+        UIThemePalette heroTheme = UITheme.Current;
+        if (heroTheme.Name == "MoM")
+        {
+            ui.SetText(selectTitle.ToUpperInvariant(), new Color(0.14f, 0.09f, 0.05f, 1f));
+            var titleImg = ui.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+            if (titleImg != null)
+            {
+                titleImg.sprite = Assets.Scripts.UI.Widgets.UIWidgetSprites.GetParchmentPlaque(withRivets: true);
+                titleImg.type = UnityEngine.UI.Image.Type.Sliced;
+                titleImg.pixelsPerUnitMultiplier = 1.8f;
+                titleImg.color = Color.white;
+            }
+        }
+        else
+        {
+            ui.SetText(selectTitle.ToUpperInvariant(), heroTheme.PrimaryInk);
+            ui.SetBGColor(heroTheme.Elevated);
+            new UIElementBorder(ui, heroTheme.BorderActive);
+        }
         ui.SetFont(gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetLargeFont());
+        ui.SetFontSize(UIScaler.GetMediumFont());
 
         heroCanvas.heroSelection = new HeroSelection();
 

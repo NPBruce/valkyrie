@@ -44,9 +44,10 @@ namespace Assets.Scripts.UI
             scrollBarHandle = new GameObject("scrollbarhandle");
             scrollBarHandle.tag = tag;
             var handleImg = scrollBarHandle.AddComponent<UnityEngine.UI.Image>();
-            handleImg.sprite = Assets.Scripts.UI.Widgets.UIWidgetSprites.GetSliderFill(theme);
+            handleImg.sprite = UIThemeSprites.GetButtonSprite();
             handleImg.type = UnityEngine.UI.Image.Type.Sliced;
-            handleImg.color = new Color(1f, 1f, 1f, 0.92f);
+            handleImg.pixelsPerUnitMultiplier = 2.0f;
+            handleImg.color = new Color(theme.Accent.r, theme.Accent.g, theme.Accent.b, 0.92f);
             scrollBarHandle.transform.SetParent(scrollBar.transform, false);
 
             scrollBarCmp.handleRect = scrollBarHandle.GetComponent<RectTransform>();

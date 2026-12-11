@@ -44,11 +44,10 @@ public class HeroSelection {
             // Should be game type specific
             Texture2D newTex = ContentData.FileToTexture(game.cd.Get<HeroData>(hero).image);
 
-            // Unified clickable card
+            // Unified clickable themed button card
             UIElement card = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
             float cardX = left ? 4.6f : 1.0f;
             card.SetLocation(cardX, offset + 0.55f, rowW - 4.4f, 2.5f);
-            card.SetBGColor(theme.Elevated);
             card.SetText("   " + game.cd.Get<HeroData>(hero).name.Translate(), theme.PrimaryInk);
             card.SetTextAlignment(left ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
             card.SetFontSize(card.GetText().Length > LARGE_FONT_LIMIT ? UIScaler.GetSmallFont() : UIScaler.GetMediumFont());
@@ -58,7 +57,14 @@ public class HeroSelection {
                 cardTxt.verticalOverflow = VerticalWrapMode.Truncate;
             }
             card.SetButton(delegate { Select(hero); });
-            new UIElementBorder(card, theme.BorderActive);
+            var cardImg = card.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+            if (cardImg != null)
+            {
+                cardImg.sprite = UIThemeSprites.GetButtonSprite();
+                cardImg.type = UnityEngine.UI.Image.Type.Sliced;
+                cardImg.pixelsPerUnitMultiplier = 1.6f;
+                cardImg.color = Color.white;
+            }
             buttons[hero].Add(card);
 
             // Portrait beside card
@@ -101,7 +107,7 @@ public class HeroSelection {
                 UIThemePalette theme = UITheme.Current;
                 for (int i = 0; i < buttons[name].Count; i++)
                 {
-                    buttons[name][i].SetBGColor(i == 1 ? new Color(0.45f, 0.45f, 0.45f) : theme.Surface);
+                    buttons[name][i].SetBGColor(new Color(0.45f, 0.45f, 0.45f, 0.72f));
                 }
                 h.heroData = hData;
                 game.heroCanvas.UpdateImages();
@@ -126,14 +132,7 @@ public class HeroSelection {
 
             for (int i = 0; i < kv.Value.Count; i++)
             {
-                if (i == 1)
-                {
-                    kv.Value[i].SetBGColor(selected ? new Color(0.45f, 0.45f, 0.45f) : Color.white);
-                }
-                else
-                {
-                    kv.Value[i].SetBGColor(selected ? theme.Surface : theme.Elevated);
-                }
+                kv.Value[i].SetBGColor(selected ? new Color(0.45f, 0.45f, 0.45f, 0.72f) : Color.white);
             }
         }
     }
