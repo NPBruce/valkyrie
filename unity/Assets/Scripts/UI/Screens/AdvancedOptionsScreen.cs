@@ -7,14 +7,9 @@ namespace Assets.Scripts.UI.Screens
     // Class for advanced options menu
     public class AdvancedOptionsScreen
     {
-        private static readonly string IMG_LOW_EDITOR_TRANSPARENCY = "ImageLowEditorTransparency";
-        private static readonly string IMG_MEDIUM_EDITOR_TRANSPARENCY = "ImageMediumEditorTransparency";
-        private static readonly string IMG_HIGH_EDITOR_TRANSPARENCY = "ImageHighEditorTransparency";
-
         private readonly StringKey ADVANCED_OPTIONS = new StringKey("val", "ADVANCED_OPTIONS");
         private readonly StringKey SET_EDITOR_ALPHA = new StringKey("val", "SET_EDITOR_ALPHA");
         private readonly StringKey PLAY_AUDIO_IN_BACKGROUND = new StringKey("val", "PLAY_AUDIO_IN_BACKGROUND");
-        private readonly StringKey VIEW_LOCK = new StringKey("val", "VIEW_LOCK");
         private readonly StringKey EXPORT_LOG = new StringKey("val", "EXPORT_LOG");
 
         Game game = Game.Get();
@@ -39,7 +34,7 @@ namespace Assets.Scripts.UI.Screens
             UIWidgets.Panel(panelX, panelY, panelW, panelH, ADVANCED_OPTIONS.Translate());
 
             var grid = new UIWidgetGrid(panelX, panelY, panelW, panelH, columns: 2, rowGap: 0.65f);
-            float footerY = grid.CenterContentAndFooter(contentHeight: 14.8f, footerHeight: 2.2f, footerGap: 1.5f);
+            float footerY = grid.CenterContentAndFooter(contentHeight: 13.8f, footerHeight: 2.2f, footerGap: 1.8f);
 
             CreateEditorTransparencyElements(grid);
             CreateTableMatElements(grid);
@@ -66,30 +61,29 @@ namespace Assets.Scripts.UI.Screens
 
         private void CreateEditorTransparencyElements(UIWidgetGrid grid)
         {
-            UIWidgetCell hdr = grid.NextCell(0, 1.85f, customGap: 0.95f);
+            UIWidgetCell hdr = grid.NextCell(0, 1.85f, customGap: 0.85f);
             UIWidgets.SectionHeader(hdr.X, hdr.Y, hdr.W, hdr.H, SET_EDITOR_ALPHA.Translate());
 
-            UIWidgetCell row = grid.NextCell(0, 4.6f, customGap: 2.2f);
-            float boxSize = 4.6f;
-            float gap = (row.W - boxSize * 3f) * 0.5f;
+            UIWidgetCell row = grid.NextCell(0, 2.2f, customGap: 2.2f);
+            float gap = 0.6f;
+            float btnW = (row.W - gap * 2f) / 3f;
 
-            CreateAlphaSample(row.X, row.Y, boxSize, IMG_LOW_EDITOR_TRANSPARENCY, 0.2f);
-            CreateAlphaSample(row.X + boxSize + gap, row.Y, boxSize, IMG_MEDIUM_EDITOR_TRANSPARENCY, 0.3f);
-            CreateAlphaSample(row.X + (boxSize + gap) * 2f, row.Y, boxSize, IMG_HIGH_EDITOR_TRANSPARENCY, 0.4f);
+            CreateAlphaButton(row.X, row.Y, btnW, row.H, "20%", 0.2f);
+            CreateAlphaButton(row.X + btnW + gap, row.Y, btnW, row.H, "30%", 0.3f);
+            CreateAlphaButton(row.X + (btnW + gap) * 2f, row.Y, btnW, row.H, "40%", 0.4f);
         }
 
-        private void CreateAlphaSample(float x, float y, float size, string imgKey, float alpha)
+        private void CreateAlphaButton(float x, float y, float w, float h, string label, float alpha)
         {
-            Texture2D tex = ContentData.FileToTexture(game.cd.Get<ImageData>(imgKey).image);
-            Sprite sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.zero, 1);
-
-            UIElement ui = new UIElement(Game.DIALOG);
-            ui.SetLocation(x, y, size, size);
-            ui.SetButton(delegate { UpdateEditorTransparency(alpha); });
-            ui.SetImage(sprite);
-
             bool selected = Mathf.Approximately(game.editorTransparency, alpha);
-            new UIElementBorder(ui, selected ? UITheme.Current.BorderActive : UITheme.Current.BorderDefault);
+            UIWidgets.Button(
+                x,
+                y,
+                w,
+                h,
+                label,
+                delegate { UpdateEditorTransparency(alpha); },
+                selected ? UIWidgetButtonStyle.ActiveTab : UIWidgetButtonStyle.Secondary);
         }
 
         private void CreateTableMatElements(UIWidgetGrid grid)
@@ -163,7 +157,7 @@ namespace Assets.Scripts.UI.Screens
 
             UIWidgetCell viewLockRow = grid.NextCell(1, 1.9f, customGap: 0.75f);
             bool isViewLock = game.config.data.Get("UserConfig", "viewLock") == "1";
-            UIWidgets.Toggle(viewLockRow.X, viewLockRow.Y, viewLockRow.W, VIEW_LOCK.Translate(), isViewLock, next =>
+            UIWidgets.Toggle(viewLockRow.X, viewLockRow.Y, viewLockRow.W, "Lock Scenario Camera", isViewLock, next =>
             {
                 game.config.data.Add("UserConfig", "viewLock", next ? "1" : "0");
                 game.config.Save();
@@ -179,18 +173,44 @@ namespace Assets.Scripts.UI.Screens
                 new AdvancedOptionsScreen();
             });
 
-            UIWidgetCell scaleRow = grid.NextCell(1, 2.1f, customGap: 0f);
+            UIWidgetCell scaleRow = grid.NextCell(1, 3.25f, customGap: 0f);
             string scalePreset = game.config.data.Get("UserConfig", "uiscale");
             if (string.IsNullOrEmpty(scalePreset)) scalePreset = "default";
+            int scaleIdx = ScalePresetToIndex(scalePreset);
 
-            UIWidgets.Button(scaleRow.X, scaleRow.Y, scaleRow.W, scaleRow.H, "Text Scale: " + scalePreset.ToUpperInvariant(), delegate
-            {
-                string next = UIScaler.NextScalePreset(scalePreset);
-                game.config.data.Add("UserConfig", "uiscale", next);
-                game.config.Save();
-                UIScaler.textScale = UIScaler.GetScalePresetValue(next);
-                new AdvancedOptionsScreen();
-            }, UIWidgetButtonStyle.Secondary);
+            UIWidgetSlider scaleSlider = UIWidgets.Slider(
+                scaleRow.X,
+                scaleRow.Y,
+                scaleRow.W,
+                "Text Scale: " + scalePreset.ToUpperInvariant(),
+                0f,
+                2f,
+                scaleIdx,
+                val =>
+                {
+                    int idx = Mathf.RoundToInt(val);
+                    string next = IndexToScalePreset(idx);
+                    if (next == scalePreset) return;
+                    game.config.data.Add("UserConfig", "uiscale", next);
+                    game.config.Save();
+                    UIScaler.textScale = UIScaler.GetScalePresetValue(next);
+                    new AdvancedOptionsScreen();
+                });
+            scaleSlider.Slider.wholeNumbers = true;
+        }
+
+        private static int ScalePresetToIndex(string preset)
+        {
+            if (preset == "compact") return 0;
+            if (preset == "large") return 2;
+            return 1;
+        }
+
+        private static string IndexToScalePreset(int index)
+        {
+            if (index <= 0) return "compact";
+            if (index >= 2) return "large";
+            return "default";
         }
 
         private void UpdateEditorTransparency(float alpha)

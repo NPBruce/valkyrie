@@ -379,7 +379,7 @@ namespace Assets.Scripts.UI.Widgets
                 Text txt = el.GetRectTransform().GetComponentInChildren<Text>();
                 if (txt != null)
                 {
-                    float yNudge = isLargeBanner ? -7.5f : -4.5f;
+                    float yNudge = isLargeBanner ? -3.5f : -2.5f;
                     txt.rectTransform.anchoredPosition += new Vector2(0f, yNudge);
                 }
             }
