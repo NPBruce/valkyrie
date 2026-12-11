@@ -38,18 +38,13 @@ namespace Assets.Scripts.UI.Screens
 
             UIWidgets.Panel(panelX, panelY, panelW, panelH, ADVANCED_OPTIONS.Translate());
 
-            float colGap = 2.0f;
-            float innerPad = 2.6f;
-            float colW = (panelW - innerPad * 2f - colGap) * 0.5f;
-            float leftX = panelX + innerPad;
-            float rightX = leftX + colW + colGap;
-            float topY = panelY + 2.2f;
+            var grid = new UIWidgetGrid(panelX, panelY, panelW, panelH, columns: 2, rowGap: 0.65f);
+            float footerY = grid.CenterContentAndFooter(contentHeight: 14.8f, footerHeight: 2.2f, footerGap: 1.5f);
 
-            CreateEditorTransparencyElements(leftX, topY, colW);
-            CreateTableMatElements(leftX, topY + 10.6f, colW);
-            CreateSystemAndAccessibilityElements(rightX, topY, colW);
+            CreateEditorTransparencyElements(grid);
+            CreateTableMatElements(grid);
+            CreateSystemAndAccessibilityElements(grid);
 
-            float footerY = panelY + panelH - 3.95f;
             float center = panelX + panelW * 0.5f;
             UIWidgets.Button(
                 center - 10.4f,
@@ -69,17 +64,18 @@ namespace Assets.Scripts.UI.Screens
                 UIWidgetButtonStyle.Secondary);
         }
 
-        private void CreateEditorTransparencyElements(float x, float topY, float w)
+        private void CreateEditorTransparencyElements(UIWidgetGrid grid)
         {
-            UIWidgets.SectionHeader(x, topY, w, 1.85f, SET_EDITOR_ALPHA.Translate());
+            UIWidgetCell hdr = grid.NextCell(0, 1.85f, customGap: 0.95f);
+            UIWidgets.SectionHeader(hdr.X, hdr.Y, hdr.W, hdr.H, SET_EDITOR_ALPHA.Translate());
 
+            UIWidgetCell row = grid.NextCell(0, 4.6f, customGap: 2.2f);
             float boxSize = 4.6f;
-            float gap = (w - boxSize * 3f) * 0.5f;
-            float rowY = topY + 2.8f;
+            float gap = (row.W - boxSize * 3f) * 0.5f;
 
-            CreateAlphaSample(x, rowY, boxSize, IMG_LOW_EDITOR_TRANSPARENCY, 0.2f);
-            CreateAlphaSample(x + boxSize + gap, rowY, boxSize, IMG_MEDIUM_EDITOR_TRANSPARENCY, 0.3f);
-            CreateAlphaSample(x + (boxSize + gap) * 2f, rowY, boxSize, IMG_HIGH_EDITOR_TRANSPARENCY, 0.4f);
+            CreateAlphaSample(row.X, row.Y, boxSize, IMG_LOW_EDITOR_TRANSPARENCY, 0.2f);
+            CreateAlphaSample(row.X + boxSize + gap, row.Y, boxSize, IMG_MEDIUM_EDITOR_TRANSPARENCY, 0.3f);
+            CreateAlphaSample(row.X + (boxSize + gap) * 2f, row.Y, boxSize, IMG_HIGH_EDITOR_TRANSPARENCY, 0.4f);
         }
 
         private void CreateAlphaSample(float x, float y, float size, string imgKey, float alpha)
@@ -96,11 +92,12 @@ namespace Assets.Scripts.UI.Screens
             new UIElementBorder(ui, selected ? UITheme.Current.BorderActive : UITheme.Current.BorderDefault);
         }
 
-        private void CreateTableMatElements(float x, float y, float w)
+        private void CreateTableMatElements(UIWidgetGrid grid)
         {
+            UIWidgetCell row = grid.NextCell(0, 4.0f, customGap: 0f);
             string currentMat = TableMatManager.NormalizePreset(game.config.data.Get("UserConfig", "tablemat"));
             UIElement matLabel = new UIElement();
-            matLabel.SetLocation(x, y, w, 1.3f);
+            matLabel.SetLocation(row.X, row.Y, row.W, 1.3f);
             matLabel.SetText(("Table Mat: " + TableMatManager.GetPresetDisplayName(currentMat)).ToUpperInvariant(), UITheme.Current.MutedInk);
             matLabel.SetFont(game.gameType.GetHeaderFont());
             matLabel.SetFontSize(UIScaler.GetSmallFont());
@@ -108,10 +105,10 @@ namespace Assets.Scripts.UI.Screens
 
             int count = TableMatManager.Presets.Length;
             float swatchGap = 0.5f;
-            float swatchSize = Mathf.Min(2.4f, (w - swatchGap * (count - 1)) / count);
+            float swatchSize = Mathf.Min(2.4f, (row.W - swatchGap * (count - 1)) / count);
             float totalW = count * swatchSize + (count - 1) * swatchGap;
-            float startX = x + (w - totalW) * 0.5f;
-            float rowY = y + 1.55f;
+            float startX = row.X + (row.W - totalW) * 0.5f;
+            float rowY = row.Y + 1.55f;
 
             for (int i = 0; i < count; i++)
             {
@@ -142,10 +139,10 @@ namespace Assets.Scripts.UI.Screens
             }
         }
 
-        private void CreateSystemAndAccessibilityElements(float x, float topY, float w)
+        private void CreateSystemAndAccessibilityElements(UIWidgetGrid grid)
         {
-            UIWidgets.SectionHeader(x, topY, w, 1.85f, "System / Accessibility");
-            float curY = topY + 2.45f;
+            UIWidgetCell hdr = grid.NextCell(1, 1.85f, customGap: 0.75f);
+            UIWidgets.SectionHeader(hdr.X, hdr.Y, hdr.W, hdr.H, "System / Accessibility");
 
             var p = Application.platform;
             bool isSupportedPlatform =
@@ -154,38 +151,39 @@ namespace Assets.Scripts.UI.Screens
 
             if (isSupportedPlatform)
             {
+                UIWidgetCell bgAudioRow = grid.NextCell(1, 1.9f, customGap: 0.75f);
                 bool isBgAudio = game.config.data.Get("UserConfig", "playAudioInBackground") == "1";
-                UIWidgets.Toggle(x, curY, w, PLAY_AUDIO_IN_BACKGROUND.Translate(), isBgAudio, next =>
+                UIWidgets.Toggle(bgAudioRow.X, bgAudioRow.Y, bgAudioRow.W, PLAY_AUDIO_IN_BACKGROUND.Translate(), isBgAudio, next =>
                 {
                     Application.runInBackground = next;
                     game.config.data.Add("UserConfig", "playAudioInBackground", next ? "1" : "0");
                     game.config.Save();
                 });
-                curY += 2.4f;
             }
 
+            UIWidgetCell viewLockRow = grid.NextCell(1, 1.9f, customGap: 0.75f);
             bool isViewLock = game.config.data.Get("UserConfig", "viewLock") == "1";
-            UIWidgets.Toggle(x, curY, w, VIEW_LOCK.Translate(), isViewLock, next =>
+            UIWidgets.Toggle(viewLockRow.X, viewLockRow.Y, viewLockRow.W, VIEW_LOCK.Translate(), isViewLock, next =>
             {
                 game.config.data.Add("UserConfig", "viewLock", next ? "1" : "0");
                 game.config.Save();
             });
-            curY += 2.4f;
 
+            UIWidgetCell hcRow = grid.NextCell(1, 1.9f, customGap: 0.85f);
             bool hc = game.config.data.Get("UserConfig", "highcontrast") == "1";
-            UIWidgets.Toggle(x, curY, w, "High Contrast", hc, next =>
+            UIWidgets.Toggle(hcRow.X, hcRow.Y, hcRow.W, "High Contrast", hc, next =>
             {
                 game.config.data.Add("UserConfig", "highcontrast", next ? "1" : "0");
                 game.config.Save();
                 UIScaler.highContrast = next;
                 new AdvancedOptionsScreen();
             });
-            curY += 2.6f;
 
+            UIWidgetCell scaleRow = grid.NextCell(1, 2.1f, customGap: 0f);
             string scalePreset = game.config.data.Get("UserConfig", "uiscale");
             if (string.IsNullOrEmpty(scalePreset)) scalePreset = "default";
 
-            UIWidgets.Button(x, curY, w, 2.1f, "Text Scale: " + scalePreset.ToUpperInvariant(), delegate
+            UIWidgets.Button(scaleRow.X, scaleRow.Y, scaleRow.W, scaleRow.H, "Text Scale: " + scalePreset.ToUpperInvariant(), delegate
             {
                 string next = UIScaler.NextScalePreset(scalePreset);
                 game.config.data.Add("UserConfig", "uiscale", next);
