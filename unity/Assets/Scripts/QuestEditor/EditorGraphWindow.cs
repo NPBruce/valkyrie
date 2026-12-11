@@ -8,13 +8,16 @@ using UnityEngine;
 /// </summary>
 public class EditorGraphWindow
 {
-    public EditorGraphWindow()
+    private string selectedNodeId;
+
+    public EditorGraphWindow(string initialSelected = null)
     {
         Destroyer.Dialog();
 
         Game game = Game.Get();
         if (game == null || game.CurrentQuest == null || game.CurrentQuest.qd == null) return;
 
+        selectedNodeId = initialSelected;
         ScenarioGraphModel model = ScenarioGraphModel.Build(game.CurrentQuest.qd);
 
         UIThemePalette theme = UITheme.Current;
@@ -38,11 +41,45 @@ public class EditorGraphWindow
 
         // Legend Strip
         UIElement legend = new UIElement();
-        legend.SetLocation(2.8f, 3.6f, UIScaler.GetWidthUnits() - 13f, 1.0f);
-        legend.SetText("Green: Connected   |   Amber: Leaf / End   |   Orange: Warning   |   Red: Unreachable   (Click any card to inspect)", theme.MutedInk);
+        legend.SetLocation(2.8f, 3.6f, UIScaler.GetWidthUnits() - 28f, 1.0f);
+        legend.SetText("Green: Connected   |   Blue: Leaf / End   |   Amber: Warning   |   Red: Unreachable   (Click node to select, click again to inspect)", theme.MutedInk);
         legend.SetTextAlignment(TextAnchor.MiddleLeft);
         legend.SetFontSize(UIScaler.GetSmallerFont());
         legend.SetBGColor(Color.clear);
+
+        // Interactive Graph Action Buttons
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetRight(-24.8f),
+            2.4f,
+            6.8f,
+            1.9f,
+            "+ New Event",
+            delegate
+            {
+                string baseName = "EventGraphNew";
+                int n = 1;
+                while (game.CurrentQuest.qd.components.ContainsKey(baseName + n)) n++;
+                string newId = baseName + n;
+                game.CurrentQuest.qd.components[newId] = new QuestData.Event(newId);
+                new EditorGraphWindow(newId);
+            },
+            Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetRight(-17.6f),
+            2.4f,
+            6.8f,
+            1.9f,
+            "Inspect",
+            delegate
+            {
+                if (!string.IsNullOrEmpty(selectedNodeId))
+                {
+                    Destroyer.Dialog();
+                    QuestEditorData.SelectComponent(selectedNodeId);
+                }
+            },
+            Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary);
 
         // Close button
         Assets.Scripts.UI.Widgets.UIWidgets.Button(
@@ -117,10 +154,11 @@ public class EditorGraphWindow
             float x = rect.x;
             float y = rect.y;
 
-            Color borderColor = Color.green;
-            if (node.health == ScenarioGraphModel.NodeHealth.DeadEnd) borderColor = new Color(0.95f, 0.72f, 0.2f);
-            else if (node.health == ScenarioGraphModel.NodeHealth.Warning) borderColor = new Color(1f, 0.45f, 0.15f);
-            else if (node.health == ScenarioGraphModel.NodeHealth.Unreachable) borderColor = Color.red;
+            Color borderColor = theme.PositiveInk;
+            if (node.health == ScenarioGraphModel.NodeHealth.DeadEnd) borderColor = new Color(0.45f, 0.72f, 0.98f);
+            else if (node.health == ScenarioGraphModel.NodeHealth.Warning) borderColor = new Color(0.98f, 0.68f, 0.18f);
+            else if (node.health == ScenarioGraphModel.NodeHealth.Unreachable) borderColor = theme.DestructiveInk;
+            if (node.id == selectedNodeId) borderColor = theme.Accent;
 
             string targetsPreview = node.targets.Count > 0 ? string.Join(", ", node.targets.ToArray()) : "(end)";
             if (targetsPreview.Length > 28) targetsPreview = targetsPreview.Substring(0, 25) + "...";
@@ -130,11 +168,18 @@ public class EditorGraphWindow
             card.SetLocation(x, y, nodeW, nodeH);
             card.SetText(node.id + "\n-> " + targetsPreview, theme.PrimaryInk);
             card.SetFontSize(UIScaler.GetSmallerFont());
-            card.SetBGColor(theme.Elevated);
+            card.SetBGColor(node.id == selectedNodeId ? theme.Surface : theme.Elevated);
             card.SetButton(delegate
             {
-                Destroyer.Dialog();
-                QuestEditorData.SelectComponent(capturedId);
+                if (selectedNodeId == capturedId)
+                {
+                    Destroyer.Dialog();
+                    QuestEditorData.SelectComponent(capturedId);
+                }
+                else
+                {
+                    new EditorGraphWindow(capturedId);
+                }
             });
             var cardTxt = card.GetRectTransform().GetComponentInChildren<UnityEngine.UI.Text>();
             if (cardTxt != null)

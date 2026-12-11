@@ -33,10 +33,15 @@ public class HeroSelection {
         scrollArea.SetBGColor(theme.Surface);
         new UIElementBorder(scrollArea, theme.BorderDefault);
 
-        float offset = 0.4f;
-        bool left = true;
+        float availW = UIScaler.GetWidthUnits() - 7.5f;
+        float colGap = 1.0f;
+        float cardW = (availW - colGap) * 0.5f;
+        float cardH = 3.6f;
+        float rowGap = 0.6f;
+        float startX = 0.8f;
+        float offset = 0.6f;
+        int col = 0;
         buttons = new Dictionary<string, List<UIElement>>();
-        float rowW = UIScaler.GetWidthUnits() - 12.2f;
         foreach (string hero in heroList)
         {
             buttons.Add(hero, new List<UIElement>());
@@ -44,17 +49,22 @@ public class HeroSelection {
             // Should be game type specific
             Texture2D newTex = ContentData.FileToTexture(game.cd.Get<HeroData>(hero).image);
 
-            // Unified clickable themed button card
+            float cardX = startX + col * (cardW + colGap);
+            float cardY = offset;
+
+            // Compact themed button card with portrait integrated inside left side
             UIElement card = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
-            float cardX = left ? 4.6f : 1.0f;
-            card.SetLocation(cardX, offset + 0.55f, rowW - 4.4f, 2.5f);
-            card.SetText("   " + game.cd.Get<HeroData>(hero).name.Translate(), theme.PrimaryInk);
-            card.SetTextAlignment(left ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+            card.SetLocation(cardX, cardY, cardW, cardH);
+            card.SetText(game.cd.Get<HeroData>(hero).name.Translate(), theme.PrimaryInk);
+            card.SetTextAlignment(TextAnchor.MiddleLeft);
             card.SetFontSize(card.GetText().Length > LARGE_FONT_LIMIT ? UIScaler.GetSmallFont() : UIScaler.GetMediumFont());
             var cardTxt = card.GetRectTransform().GetComponentInChildren<UnityEngine.UI.Text>();
             if (cardTxt != null)
             {
                 cardTxt.verticalOverflow = VerticalWrapMode.Truncate;
+                float ppu = UIScaler.GetPixelsPerUnit();
+                cardTxt.rectTransform.offsetMin = new Vector2(3.75f * ppu, 0f);
+                cardTxt.rectTransform.offsetMax = new Vector2(-0.4f * ppu, 0f);
             }
             card.SetButton(delegate { Select(hero); });
             var cardImg = card.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
@@ -67,18 +77,22 @@ public class HeroSelection {
             }
             buttons[hero].Add(card);
 
-            // Portrait beside card
+            // Portrait inside the card's left frame
             UIElement portrait = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
-            float portraitX = left ? 0.8f : (rowW - 3.2f);
-            portrait.SetLocation(portraitX, offset, 3.6f, 3.6f);
+            portrait.SetLocation(cardX + 0.4f, cardY + 0.35f, 2.9f, 2.9f);
             portrait.SetImage(newTex);
             portrait.SetButton(delegate { Select(hero); });
             buttons[hero].Add(portrait);
 
-            left = !left;
-            offset += 3.2f;
+            col++;
+            if (col >= 2)
+            {
+                col = 0;
+                offset += cardH + rowGap;
+            }
         }
-        scrollArea.SetScrollSize(offset + 0.6f);
+        if (col > 0) offset += cardH + rowGap;
+        scrollArea.SetScrollSize(offset + 0.4f);
     }
 
     public void Select(string name)

@@ -68,8 +68,15 @@ public class EditorComponentEvent : EditorComponent
         ui.SetText(new StringKey("val", "X_COLON", AUDIO));
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 10, 1);
-        ui.SetText(eventComponent.audio);
+        ui.SetLocation(4, offset, 14, 1);
+        if (string.IsNullOrEmpty(eventComponent.audio))
+        {
+            ui.SetText("None (Click to Set)", theme.MutedInk);
+        }
+        else
+        {
+            ui.SetText(eventComponent.audio);
+        }
         ui.SetButton(delegate { SetAudio(); });
         new UIElementBorder(ui);
         offset += 1.4f;
@@ -115,13 +122,13 @@ public class EditorComponentEvent : EditorComponent
         }
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0f, offset, 18, 1);
+        ui.SetLocation(0f, offset, 13.0f, 1);
         ui.SetText(ADD_COMPONENTS);
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(18.5f, offset, 1, 1);
-        ui.SetText(CommonStringKeys.PLUS, theme.Accent);
+        ui.SetLocation(13.5f, offset, 4.5f, 1);
+        ui.SetText("+ Add", theme.Accent);
         ui.SetButton(delegate { AddVisibility(true); });
         new UIElementBorder(ui, theme.BorderDefault);
         offset += 1.35f;
@@ -159,13 +166,13 @@ public class EditorComponentEvent : EditorComponent
         offset += 0.3f;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0f, offset, 18, 1);
+        ui.SetLocation(0f, offset, 13.0f, 1);
         ui.SetText(REMOVE_COMPONENTS);
         ui.SetTextAlignment(TextAnchor.MiddleLeft);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(18.5f, offset, 1, 1);
-        ui.SetText(CommonStringKeys.PLUS, theme.Accent);
+        ui.SetLocation(13.5f, offset, 4.5f, 1);
+        ui.SetText("+ Add", theme.Accent);
         ui.SetButton(delegate { AddVisibility(false); });
         new UIElementBorder(ui, theme.BorderDefault);
         offset += 1.35f;
@@ -210,23 +217,26 @@ public class EditorComponentEvent : EditorComponent
         return offset;
     }
 
+    private static bool snapPlacement = true;
+
     virtual public float AddPosition(float offset)
     {
+        UIThemePalette theme = UITheme.Current;
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0, offset, 4, 1);
         ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.POSITION));
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 4, 1);
-        ui.SetText(CommonStringKeys.POSITION_SNAP);
-        ui.SetButton(delegate { GetPosition(); });
+        ui.SetLocation(4, offset, 8.5f, 1);
+        ui.SetText("Set Position");
+        ui.SetButton(delegate { GetPosition(snapPlacement); });
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(9, offset, 4, 1);
-        ui.SetText(CommonStringKeys.POSITION_FREE);
-        ui.SetButton(delegate { GetPosition(false); });
-        new UIElementBorder(ui);
+        ui.SetLocation(13.0f, offset, 5.0f, 1);
+        ui.SetText(snapPlacement ? "Grid: Snap" : "Grid: Free", theme.Accent);
+        ui.SetButton(delegate { snapPlacement = !snapPlacement; Update(); });
+        new UIElementBorder(ui, theme.BorderDefault);
 
         AddLocationType(offset);
 

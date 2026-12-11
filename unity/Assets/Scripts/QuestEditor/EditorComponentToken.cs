@@ -26,13 +26,15 @@ public class EditorComponentToken : EditorComponentEvent
     {
         tokenComponent = component as QuestData.Token;
 
+        UIThemePalette theme = UITheme.Current;
+
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0, offset, 4, 1);
         ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "ROTATION")));
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 3, 1);
-        ui.SetText(tokenComponent.rotation.ToString());
+        ui.SetLocation(4, offset, 14, 1);
+        ui.SetText(tokenComponent.rotation + "°");
         ui.SetButton(delegate { Rotate(); });
         new UIElementBorder(ui);
         offset += 2;
@@ -55,7 +57,7 @@ public class EditorComponentToken : EditorComponentEvent
         }
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 5, 1);
+        ui.SetLocation(4, offset, 14, 1);
         ui.SetText(sizeKey);
         ui.SetButton(delegate { ClickSize(); });
         new UIElementBorder(ui);
@@ -67,12 +69,12 @@ public class EditorComponentToken : EditorComponentEvent
         ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.TYPE));
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 12, 1);
+        ui.SetLocation(4, offset, 14, 1);
         if (tokenComponent.customImage.Length > 0)
         {
-             ui.SetText(CommonStringKeys.NONE);
+             ui.SetText(CommonStringKeys.NONE, theme.MutedInk);
              ui.SetButton(delegate { }); // No action
-             ui.SetBGColor(Color.grey);
+             ui.SetBGColor(theme.Surface);
         }
         else
         {
@@ -104,8 +106,8 @@ public class EditorComponentToken : EditorComponentEvent
         else
         {
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(15.0f, offset, 3.0f, 1);
-            ui.SetText(CommonStringKeys.SET);
+            ui.SetLocation(4, offset, 14, 1);
+            ui.SetText("None (Click to Set)", theme.MutedInk);
             ui.SetButton(delegate { SetCustomImage(); });
             new UIElementBorder(ui);
         }

@@ -29,26 +29,30 @@ public class ToolsButton
         UIThemePalette theme = UITheme.Current;
         Color barBg = theme.Surface;
         float leftEdge = EditorComponent.IsCollapsed ? 2.35f : 21.2f;
-        float availRight = Mathf.Max(18f, UIScaler.GetWidthUnits() - leftEdge - 0.3f);
+        float availWidth = Mathf.Max(20f, UIScaler.GetWidthUnits() - leftEdge - 0.2f);
 
-        // Unified dark-glass top dock backdrop behind toolbar & quick-jump pills
+        // Single-row unified top dock backdrop
         UIElement topDock = new UIElement(Game.QUESTUI);
-        topDock.SetLocation(leftEdge, 0, UIScaler.GetWidthUnits() - leftEdge, 2.65f);
+        topDock.SetLocation(leftEdge, 0, UIScaler.GetWidthUnits() - leftEdge, 1.45f);
         topDock.ApplyThemePanel();
 
-        float baseBarWidth = 31.2f;
-        float barScale = Mathf.Min(1f, availRight / baseBarWidth);
-        float gap = 0.2f * barScale;
+        // Scale both category tabs + action buttons onto one clean row
+        float baseTotalWidth = 31.6f;
+        float barScale = Mathf.Min(1.25f, availWidth / baseTotalWidth);
+        float gap = 0.14f * barScale;
+        float rowY = 0.14f;
+        float rowH = 1.15f;
 
-        float wComp = 5.4f * barScale;
-        float wTools = 3.8f * barScale;
-        float wGraph = 4.0f * barScale;
-        float wQuick = 5.2f * barScale;
-        float wSaveTest = 5.8f * barScale;
-        float wSave = 3.8f * barScale;
-        float wHelp = 2.0f * barScale;
+        // Right-aligned action buttons
+        float wComp = 3.2f * barScale;
+        float wTools = 2.2f * barScale;
+        float wGraph = 2.3f * barScale;
+        float wQuick = 3.0f * barScale;
+        float wSaveTest = 3.2f * barScale;
+        float wSave = 2.2f * barScale;
+        float wHelp = 1.2f * barScale;
 
-        float xComp = UIScaler.GetRight(-wComp);
+        float xComp = UIScaler.GetRight(-wComp - 0.15f);
         float xTools = xComp - gap - wTools;
         float xGraph = xTools - gap - wGraph;
         float xQuick = xGraph - gap - wQuick;
@@ -57,7 +61,7 @@ public class ToolsButton
         float xHelp = xSave - gap - wHelp;
 
         UIElement ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xComp, 0.06f, wComp, 1.12f);
+        ui.SetLocation(xComp, rowY, wComp, rowH);
         ui.SetText(new StringKey("val", "COMPONENTS"));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -65,7 +69,7 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xTools, 0.06f, wTools, 1.12f);
+        ui.SetLocation(xTools, rowY, wTools, rowH);
         ui.SetText(TOOLS);
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -73,7 +77,7 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xGraph, 0.06f, wGraph, 1.12f);
+        ui.SetLocation(xGraph, rowY, wGraph, rowH);
         ui.SetText("Graph");
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -81,7 +85,7 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xQuick, 0.06f, wQuick, 1.12f);
+        ui.SetLocation(xQuick, rowY, wQuick, rowH);
         ui.SetText("Quick Test");
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -89,7 +93,7 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xSaveTest, 0.06f, wSaveTest, 1.12f);
+        ui.SetLocation(xSaveTest, rowY, wSaveTest, rowH);
         ui.SetText(new StringKey("val", "SAVE_TEST"));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -97,14 +101,14 @@ public class ToolsButton
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xSave, 0.06f, wSave, 1.12f);
-        ui.SetText(new StringKey("val", "SAVE"), UITheme.Current.Accent);
+        ui.SetLocation(xSave, rowY, wSave, rowH);
+        ui.SetText(new StringKey("val", "SAVE"), theme.Accent);
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetButton(QuickSave);
-        new UIElementBorder(ui, UITheme.Current.Accent);
+        new UIElementBorder(ui, theme.Accent);
 
         ui = new UIElement(Game.QUESTUI);
-        ui.SetLocation(xHelp, 0.06f, wHelp, 1.12f);
+        ui.SetLocation(xHelp, rowY, wHelp, rowH);
         ui.SetText("?", new Color(0.75f, 0.88f, 1f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(barBg);
@@ -118,19 +122,19 @@ public class ToolsButton
         handler.onSave = QuickSave;
         handler.onQuickTest = QuickTest;
 
-        // 1-click Component Category Quick-Jump strip with active tab underline
+        // Left-aligned Component Category Quick-Jump tabs on the same single row
         string[] quickCats = game.gameType is MoMGameType
             ? new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Puzzle", "QItem" }
             : new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Door", "QItem" };
-        float qx = leftEdge + 0.3f;
-        float qw = 3.2f;
+        float qx = leftEdge + 0.25f;
+        float qw = 1.85f * barScale;
         string activeCat = GetActiveCategoryName(game);
         foreach (string cat in quickCats)
         {
             string captured = cat;
             bool isActive = captured == activeCat;
             UIElement qbtn = new UIElement(Game.QUESTUI);
-            qbtn.SetLocation(qx, 1.42f, qw, 1.05f);
+            qbtn.SetLocation(qx, rowY, qw, rowH);
             qbtn.SetText(captured == "QItem" ? "Item" : captured, isActive ? theme.Accent : theme.MutedInk);
             qbtn.SetFontSize(UIScaler.GetSmallerFont());
             qbtn.SetButton(delegate
@@ -141,10 +145,10 @@ public class ToolsButton
             if (isActive)
             {
                 UIElement underline = new UIElement(Game.QUESTUI);
-                underline.SetLocation(qx + 0.15f, 2.50f, qw - 0.3f, 0.12f);
+                underline.SetLocation(qx + 0.1f, rowY + rowH + 0.04f, qw - 0.2f, 0.1f);
                 underline.SetBGColor(theme.Accent);
             }
-            qx += qw + 0.25f;
+            qx += qw + gap;
         }
 
         // Live cursor coordinate HUD (positioned cleanly to the left of the Menu button)
