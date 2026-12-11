@@ -224,11 +224,16 @@ namespace Assets.Scripts.UI.Screens
                 1.9f,
                 CommonStringKeys.BACK.Translate(),
                 delegate { Cancel(); },
-                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+            UIElement toolbarStrip = new UIElement(Game.QUESTUI);
+            toolbarStrip.SetLocation(1.0f, 3.05f, totalW - 2.0f, 1.85f);
+            toolbarStrip.SetBGColor(theme.Surface);
+            new UIElementBorder(toolbarStrip, theme.BorderDefault);
 
             // Filtered scenario count
             text_number_of_filtered_scenario = new UIElement(Game.QUESTUI);
-            text_number_of_filtered_scenario.SetLocation(1.0f, 3.25f, totalW - 18.0f, 1.45f);
+            text_number_of_filtered_scenario.SetLocation(1.5f, 3.25f, totalW - 18.5f, 1.45f);
             text_number_of_filtered_scenario.SetText(" ", theme.MutedInk);
             text_number_of_filtered_scenario.SetTextAlignment(TextAnchor.MiddleLeft);
             text_number_of_filtered_scenario.SetFont(Game.Get().gameType.GetHeaderFont());

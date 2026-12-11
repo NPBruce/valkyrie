@@ -223,25 +223,36 @@ public class EditorComponent {
 
     virtual public float DrawComponentSelection(float offset)
     {
+        UIThemePalette theme = UITheme.Current;
         offset += 0.65f;
         float halfW = (GridWidth - 0.6f) * 0.5f;
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(GridPadX, offset, halfW, RowH);
-        ui.SetText(CommonStringKeys.RENAME, new Color(0.86f, 0.91f, 0.98f));
+        ui.SetText(CommonStringKeys.RENAME, theme.PrimaryInk);
         ui.SetFontSize(UIScaler.GetSmallerFont());
-        ui.SetBGColor(new Color(0.07f, 0.09f, 0.13f, 0.95f));
         ui.SetButton(delegate { Rename(); });
-        new UIElementBorder(ui);
+        ApplyThemeBtnSprite(ui, Color.white);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(GridPadX + halfW + 0.6f, offset, halfW, RowH);
-        ui.SetText(CommonStringKeys.DELETE, new Color(1f, 0.65f, 0.65f));
+        ui.SetText(CommonStringKeys.DELETE, theme.DestructiveInk);
         ui.SetFontSize(UIScaler.GetSmallerFont());
-        ui.SetBGColor(new Color(0.22f, 0.08f, 0.10f, 0.95f));
         ui.SetButton(delegate { Delete(); });
-        new UIElementBorder(ui, new Color(0.9f, 0.4f, 0.45f, 0.85f));
+        ApplyThemeBtnSprite(ui, new Color(0.95f, 0.56f, 0.56f, 1f));
 
         return offset + RowStep;
+    }
+
+    private static void ApplyThemeBtnSprite(UIElement el, Color tint)
+    {
+        var img = el.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+        if (img == null) return;
+        img.sprite = UIThemeSprites.GetButtonSprite();
+        img.type = UnityEngine.UI.Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = 1.6f;
+        img.color = tint;
+        var hover = el.GetRectTransform().GetComponent<UIElementHover>();
+        if (hover != null) hover.SetBaseColor(tint);
     }
 
     virtual public float AddSubComponents(float offset)

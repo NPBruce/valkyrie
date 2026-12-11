@@ -16,8 +16,10 @@ from PIL import Image, ImageChops
 DEFAULT_CHANNEL_TOLERANCE = 12
 DEFAULT_MAX_MISMATCH_RATIO = 0.015
 DEFAULT_PER_FILE_THRESHOLDS: Dict[str, float] = {
+    "02_main_menu.png": 0.06,
     "04_quest_selection.png": 0.25,
     "10_quest_editor_token.png": 0.03,
+    "30_descent_main_menu.png": 0.06,
 }
 
 

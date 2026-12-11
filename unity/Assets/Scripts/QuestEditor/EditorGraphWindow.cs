@@ -160,15 +160,17 @@ public class EditorGraphWindow
             else if (node.health == ScenarioGraphModel.NodeHealth.Unreachable) borderColor = theme.DestructiveInk;
             if (node.id == selectedNodeId) borderColor = theme.Accent;
 
+            string labelId = node.id.Length > 20 ? node.id.Substring(0, 17) + "..." : node.id;
             string targetsPreview = node.targets.Count > 0 ? string.Join(", ", node.targets.ToArray()) : "(end)";
-            if (targetsPreview.Length > 28) targetsPreview = targetsPreview.Substring(0, 25) + "...";
+            if (targetsPreview.Length > 22) targetsPreview = targetsPreview.Substring(0, 19) + "...";
 
             string capturedId = node.id;
             UIElement card = new UIElement(scroll.GetScrollTransform());
             card.SetLocation(x, y, nodeW, nodeH);
-            card.SetText(node.id + "\n-> " + targetsPreview, theme.PrimaryInk);
+            card.SetText(labelId + "\n-> " + targetsPreview, theme.PrimaryInk);
             card.SetFontSize(UIScaler.GetSmallerFont());
             card.SetBGColor(node.id == selectedNodeId ? theme.Surface : theme.Elevated);
+            card.GetTransform().gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
             card.SetButton(delegate
             {
                 if (selectedNodeId == capturedId)
@@ -184,6 +186,7 @@ public class EditorGraphWindow
             var cardTxt = card.GetRectTransform().GetComponentInChildren<UnityEngine.UI.Text>();
             if (cardTxt != null)
             {
+                cardTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
                 cardTxt.verticalOverflow = VerticalWrapMode.Truncate;
                 cardTxt.resizeTextForBestFit = true;
                 cardTxt.resizeTextMinSize = 8;
@@ -194,6 +197,9 @@ public class EditorGraphWindow
 
         scroll.SetScrollSize(maxY + 1f);
         scroll.SetHorizontalScroll(maxX + 1f);
+        Canvas.ForceUpdateCanvases();
+        var mask = scroll.GetScrollTransform().GetComponentInParent<UnityEngine.UI.RectMask2D>();
+        if (mask != null) mask.PerformClipping();
     }
 
     private static void DrawLineSegment(Transform parent, float x1, float y1, float x2, float y2, Color color)

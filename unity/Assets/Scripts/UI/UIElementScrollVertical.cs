@@ -64,7 +64,7 @@ namespace Assets.Scripts.UI
             base.SetLocationPixels(x, y, width, height);
 
             float ppu = UIScaler.GetPixelsPerUnit();
-            float inset = 0.16f * ppu;
+            float inset = 0.28f * ppu;
             float barWidth = 0.24f * ppu;
             float barMargin = 0.12f * ppu;
             float viewW = Mathf.Max(4f, width - (barWidth + barMargin * 2f + inset));
