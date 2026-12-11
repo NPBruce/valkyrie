@@ -48,9 +48,9 @@ namespace Assets.Scripts.UI.Screens
 
             float totalW = UIScaler.GetWidthUnits();
             float panelW = Mathf.Min(41.0f, totalW - 4.0f);
-            float panelH = 23.2f;
+            float panelH = 23.8f;
             float panelX = (totalW - panelW) * 0.5f;
-            float panelY = 2.1f;
+            float panelY = 1.8f;
 
             UIWidgets.Panel(panelX, panelY, panelW, panelH, OPTIONS.Translate());
 
@@ -66,7 +66,7 @@ namespace Assets.Scripts.UI.Screens
             CreateResolutionAndFullScreenOptions(leftX, topY + 9.2f, colW);
             CreateAudioElements(rightX, topY, colW);
 
-            float footerY = panelY + panelH - 3.35f;
+            float footerY = panelY + panelH - 3.95f;
             float center = panelX + panelW * 0.5f;
             UIWidgets.Button(
                 center - 11.4f,
@@ -158,7 +158,7 @@ namespace Assets.Scripts.UI.Screens
             UIWidgets.SectionHeader(x, topY, w, 1.85f, MUSIC.Translate() + " / " + EFFECTS.Translate());
 
             float mVolume = ReadFloatConfig("music", 1f);
-            UIWidgetSlider musicWidget = UIWidgets.Slider(x, topY + 2.4f, w, MUSIC.Translate(), 0f, 1f, mVolume, val =>
+            UIWidgetSlider musicWidget = UIWidgets.Slider(x, topY + 2.15f, w, MUSIC.Translate(), 0f, 1f, mVolume, val =>
             {
                 game.config.data.Add("UserConfig", "music", val.ToString());
                 game.config.Save();
@@ -168,7 +168,7 @@ namespace Assets.Scripts.UI.Screens
             musicSlide = musicWidget.Slider;
 
             float eVolume = ReadFloatConfig("effects", 1f);
-            UIWidgetSlider effectWidget = UIWidgets.Slider(x, topY + 5.7f, w, EFFECTS.Translate(), 0f, 1f, eVolume, val =>
+            UIWidgetSlider effectWidget = UIWidgets.Slider(x, topY + 5.65f, w, EFFECTS.Translate(), 0f, 1f, eVolume, val =>
             {
                 game.config.data.Add("UserConfig", "effects", val.ToString());
                 game.config.Save();
@@ -180,7 +180,7 @@ namespace Assets.Scripts.UI.Screens
             effectWidget.Root.AddComponent<EventTrigger>().triggers.Add(entry);
 
             float vVolume = Audio.ResolveVoiceVolume(game.config.data.Get("UserConfig", "voice"), eVolume);
-            UIWidgetSlider voiceWidget = UIWidgets.Slider(x, topY + 9.0f, w, "Voice", 0f, 1f, vVolume, val =>
+            UIWidgetSlider voiceWidget = UIWidgets.Slider(x, topY + 9.15f, w, "Voice", 0f, 1f, vVolume, val =>
             {
                 game.config.data.Add("UserConfig", "voice", val.ToString());
                 game.config.Save();
@@ -189,7 +189,7 @@ namespace Assets.Scripts.UI.Screens
             voiceSlide = voiceWidget.Slider;
 
             bool ttsOn = game.config.data.Get("UserConfig", "tts") == "1";
-            UIWidgets.Toggle(x, topY + 13.0f, w, "Auto-TTS", ttsOn, next =>
+            UIWidgets.Toggle(x, topY + 13.9f, w, "Auto-TTS", ttsOn, next =>
             {
                 game.config.data.Add("UserConfig", "tts", next ? "1" : "0");
                 game.config.Save();

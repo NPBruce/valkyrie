@@ -32,9 +32,9 @@ namespace Assets.Scripts.UI.Screens
 
             float totalW = UIScaler.GetWidthUnits();
             float panelW = Mathf.Min(41.0f, totalW - 4.0f);
-            float panelH = 23.2f;
+            float panelH = 23.8f;
             float panelX = (totalW - panelW) * 0.5f;
-            float panelY = 2.1f;
+            float panelY = 1.8f;
 
             UIWidgets.Panel(panelX, panelY, panelW, panelH, ADVANCED_OPTIONS.Translate());
 
@@ -49,7 +49,7 @@ namespace Assets.Scripts.UI.Screens
             CreateTableMatElements(leftX, topY + 10.6f, colW);
             CreateSystemAndAccessibilityElements(rightX, topY, colW);
 
-            float footerY = panelY + panelH - 3.35f;
+            float footerY = panelY + panelH - 3.95f;
             float center = panelX + panelW * 0.5f;
             UIWidgets.Button(
                 center - 10.4f,

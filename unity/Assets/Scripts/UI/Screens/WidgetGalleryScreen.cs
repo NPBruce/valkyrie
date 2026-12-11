@@ -52,7 +52,7 @@ namespace Assets.Scripts.UI.Screens
             UIWidgets.Button(rightX, topY + 14.9f, colW, 2.1f, "Primary Action", null, UIWidgetButtonStyle.Primary);
 
             // Footer action buttons inside bottom frame
-            float footerY = panelY + panelH - 3.35f;
+            float footerY = panelY + panelH - 3.95f;
             float center = panelX + panelW * 0.5f;
             UIWidgets.Button(center - 9.4f, footerY, 8.6f, 2.2f, "BACK", GameStateManager.MainMenu, UIWidgetButtonStyle.Destructive);
             UIWidgets.Button(center + 0.8f, footerY, 8.6f, 2.2f, "CONFIRM", GameStateManager.MainMenu, UIWidgetButtonStyle.Primary);

@@ -99,15 +99,7 @@ namespace Assets.Scripts.UI.Widgets
                 header.SetText(formatted, isMainBanner ? theme.PrimaryInk : theme.Accent);
             }
 
-            ApplyHeaderFont(header, isMainBanner ? UIScaler.GetMediumFont() : UIScaler.GetSmallFont());
-            if (isMainBanner && theme.Name == "Descent")
-            {
-                Text txt = header.GetRectTransform().GetComponentInChildren<Text>();
-                if (txt != null)
-                {
-                    txt.rectTransform.anchoredPosition += new Vector2(0f, 3f);
-                }
-            }
+            ApplyHeaderFont(header, isMainBanner ? UIScaler.GetMediumFont() : UIScaler.GetSmallFont(), isMainBanner);
             return header;
         }
 
@@ -374,7 +366,7 @@ namespace Assets.Scripts.UI.Widgets
             if (hover != null) hover.SetBaseColor(color);
         }
 
-        private static void ApplyHeaderFont(UIElement el, int size)
+        private static void ApplyHeaderFont(UIElement el, int size, bool isLargeBanner = false)
         {
             Game game = Game.Get();
             if (game != null && game.gameType != null)
@@ -382,6 +374,15 @@ namespace Assets.Scripts.UI.Widgets
                 el.SetFont(game.gameType.GetHeaderFont());
             }
             el.SetFontSize(size);
+            if (UITheme.Current.Name == "Descent")
+            {
+                Text txt = el.GetRectTransform().GetComponentInChildren<Text>();
+                if (txt != null)
+                {
+                    float yNudge = isLargeBanner ? -7.5f : -4.5f;
+                    txt.rectTransform.anchoredPosition += new Vector2(0f, yNudge);
+                }
+            }
         }
     }
 }
