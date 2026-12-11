@@ -36,10 +36,10 @@ public class HeroSelection {
         float availW = UIScaler.GetWidthUnits() - 7.5f;
         float colGap = 1.0f;
         float cardW = (availW - colGap) * 0.5f;
-        float cardH = 3.6f;
-        float rowGap = 0.6f;
+        float cardH = 3.55f;
+        float rowGap = 0.65f;
         float startX = 0.8f;
-        float offset = 0.6f;
+        float offset = 0.7f;
         int col = 0;
         buttons = new Dictionary<string, List<UIElement>>();
         foreach (string hero in heroList)
