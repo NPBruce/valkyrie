@@ -186,11 +186,44 @@ public class EditorComponent {
         return offset + 0.98f;
     }
 
+    protected const float GridPadX = 0.6f;
+    protected const float GridWidth = 18.0f;
+    protected const float LabelX = 0.6f;
+    protected const float LabelW = 4.4f;
+    protected const float FieldX = 5.2f;
+    protected const float FieldW = 13.4f;
+    protected const float RowH = 1.15f;
+    protected const float RowStep = 1.6f;
+
+    protected UIElement AddGridLabel(float offset, StringKey text)
+    {
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(LabelX, offset, LabelW, RowH);
+        ui.SetTextPadding(0);
+        ui.SetText(text);
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
+        return ui;
+    }
+
+    protected UIElement AddGridButton(float x, float offset, float w, string text, UnityEngine.Events.UnityAction onClick, Color? textColor = null, Color? borderColor = null)
+    {
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(x, offset, w, RowH);
+        if (textColor.HasValue) ui.SetText(text, textColor.Value);
+        else ui.SetText(text);
+        ui.SetButton(onClick);
+        if (borderColor.HasValue) new UIElementBorder(ui, borderColor.Value);
+        else new UIElementBorder(ui);
+        return ui;
+    }
+
     virtual public float DrawComponentSelection(float offset)
     {
-        offset += 0.5f;
+        offset += 0.65f;
+        float halfW = (GridWidth - 0.6f) * 0.5f;
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.6f, offset, 9.0f, 1.15f);
+        ui.SetLocation(GridPadX, offset, halfW, RowH);
         ui.SetText(CommonStringKeys.RENAME, new Color(0.86f, 0.91f, 0.98f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(new Color(0.07f, 0.09f, 0.13f, 0.95f));
@@ -198,14 +231,14 @@ public class EditorComponent {
         new UIElementBorder(ui);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(10.2f, offset, 9.2f, 1.15f);
+        ui.SetLocation(GridPadX + halfW + 0.6f, offset, halfW, RowH);
         ui.SetText(CommonStringKeys.DELETE, new Color(1f, 0.65f, 0.65f));
         ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetBGColor(new Color(0.22f, 0.08f, 0.10f, 0.95f));
         ui.SetButton(delegate { Delete(); });
         new UIElementBorder(ui, new Color(0.9f, 0.4f, 0.45f, 0.85f));
 
-        return offset + 1.6f;
+        return offset + RowStep;
     }
 
     virtual public float AddSubComponents(float offset)

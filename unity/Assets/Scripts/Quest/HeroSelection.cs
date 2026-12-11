@@ -34,8 +34,10 @@ public class HeroSelection {
         new UIElementBorder(scrollArea, theme.BorderDefault);
 
         float availW = UIScaler.GetWidthUnits() - 7.5f;
-        float colGap = 1.0f;
-        float cardW = (availW - colGap) * 0.5f;
+        float colGap = 0.75f;
+        float minCardW = 13.5f;
+        int cols = Mathf.Max(1, Mathf.FloorToInt((availW + colGap) / (minCardW + colGap)));
+        float cardW = (availW - colGap * (cols - 1)) / cols;
         float cardH = 3.55f;
         float rowGap = 0.65f;
         float startX = 0.8f;
@@ -57,14 +59,17 @@ public class HeroSelection {
             card.SetLocation(cardX, cardY, cardW, cardH);
             card.SetText(game.cd.Get<HeroData>(hero).name.Translate(), theme.PrimaryInk);
             card.SetTextAlignment(TextAnchor.MiddleLeft);
-            card.SetFontSize(card.GetText().Length > LARGE_FONT_LIMIT ? UIScaler.GetSmallFont() : UIScaler.GetMediumFont());
+            card.SetFontSize(UIScaler.GetSmallFont());
             var cardTxt = card.GetRectTransform().GetComponentInChildren<UnityEngine.UI.Text>();
             if (cardTxt != null)
             {
                 cardTxt.verticalOverflow = VerticalWrapMode.Truncate;
+                cardTxt.resizeTextForBestFit = true;
+                cardTxt.resizeTextMinSize = 10;
+                cardTxt.resizeTextMaxSize = UIScaler.GetSmallFont();
                 float ppu = UIScaler.GetPixelsPerUnit();
-                cardTxt.rectTransform.offsetMin = new Vector2(3.75f * ppu, 0f);
-                cardTxt.rectTransform.offsetMax = new Vector2(-0.4f * ppu, 0f);
+                cardTxt.rectTransform.offsetMin = new Vector2(3.6f * ppu, 0f);
+                cardTxt.rectTransform.offsetMax = new Vector2(-0.35f * ppu, 0f);
             }
             card.SetButton(delegate { Select(hero); });
             var cardImg = card.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
@@ -79,13 +84,13 @@ public class HeroSelection {
 
             // Portrait inside the card's left frame
             UIElement portrait = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
-            portrait.SetLocation(cardX + 0.4f, cardY + 0.35f, 2.9f, 2.9f);
+            portrait.SetLocation(cardX + 0.35f, cardY + 0.32f, 2.9f, 2.9f);
             portrait.SetImage(newTex);
             portrait.SetButton(delegate { Select(hero); });
             buttons[hero].Add(portrait);
 
             col++;
-            if (col >= 2)
+            if (col >= cols)
             {
                 col = 0;
                 offset += cardH + rowGap;

@@ -1,6 +1,4 @@
 Base path: 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data', plugins path 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/PlaybackEngines', jobs: y
 Cmd: initializeCompiler
 
-Unhandled exception: Protocol error - failed to read magic number. Error code 0x80000004 (Not connected). (transferred 0/4)
-
-Quitting shader compiler process
+Cmd: shutdown

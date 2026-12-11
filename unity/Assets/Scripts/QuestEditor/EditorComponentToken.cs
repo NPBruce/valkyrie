@@ -28,21 +28,11 @@ public class EditorComponentToken : EditorComponentEvent
 
         UIThemePalette theme = UITheme.Current;
 
-        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "ROTATION")));
+        AddGridLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "ROTATION")));
+        AddGridButton(FieldX, offset, FieldW, tokenComponent.rotation + "°", delegate { Rotate(); });
+        offset += RowStep;
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 14, 1);
-        ui.SetText(tokenComponent.rotation + "°");
-        ui.SetButton(delegate { Rotate(); });
-        new UIElementBorder(ui);
-        offset += 2;
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "SIZE")));
-        
+        AddGridLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "SIZE")));
         StringKey sizeKey = new StringKey("val", "ORIGINAL");
         if (!tokenComponent.tokenSize.Equals(""))
         {
@@ -55,21 +45,13 @@ public class EditorComponentToken : EditorComponentEvent
                 sizeKey = new StringKey("val", tokenComponent.tokenSize.ToUpper());
             }
         }
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 14, 1);
-        ui.SetText(sizeKey);
-        ui.SetButton(delegate { ClickSize(); });
-        new UIElementBorder(ui);
-        offset += 2;
+        AddGridButton(FieldX, offset, FieldW, sizeKey.Translate(), delegate { ClickSize(); });
+        offset += RowStep;
 
         // Type Label (disable if custom image set?)
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.TYPE));
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 14, 1);
+        AddGridLabel(offset, new StringKey("val", "X_COLON", CommonStringKeys.TYPE));
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(FieldX, offset, FieldW, RowH);
         if (tokenComponent.customImage.Length > 0)
         {
              ui.SetText(CommonStringKeys.NONE, theme.MutedInk);
@@ -82,57 +64,35 @@ public class EditorComponentToken : EditorComponentEvent
              ui.SetButton(delegate { Type(); });
         }
         new UIElementBorder(ui);
-        offset += 2;
+        offset += RowStep;
 
         // Custom Image
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "CUSTOM_IMAGE")));
-
+        AddGridLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "CUSTOM_IMAGE")));
         if (tokenComponent.customImage.Length > 0)
         {
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(4, offset, 10.7f, 1);
+            ui.SetLocation(FieldX, offset, FieldW - 3.3f, RowH);
             ui.SetTextFileName(tokenComponent.customImage);
             ui.SetButton(delegate { SetCustomImage(); });
             new UIElementBorder(ui);
 
-            ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(15.0f, offset, 3.0f, 1);
-            ui.SetText(CommonStringKeys.RESET);
-            ui.SetButton(delegate { ClearCustomImage(); });
-            new UIElementBorder(ui);
+            AddGridButton(FieldX + FieldW - 3.0f, offset, 3.0f, CommonStringKeys.RESET.Translate(), delegate { ClearCustomImage(); });
         }
         else
         {
-            ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(4, offset, 14, 1);
-            ui.SetText("None (Click to Set)", theme.MutedInk);
-            ui.SetButton(delegate { SetCustomImage(); });
-            new UIElementBorder(ui);
+            AddGridButton(FieldX, offset, FieldW, "None (Click to Set)", delegate { SetCustomImage(); }, theme.MutedInk);
         }
-        offset += 2;
+        offset += RowStep;
 
-
-        // Click Behavior Label
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "CLICK_BEHAVIOR")));
-
-        // Click Behavior Button
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset, 14, 1);
-        if (tokenComponent.enableClick)
-        {
-            ui.SetText(new StringKey("val", "CLICK_BLINK"));
-        }
-        else
-        {
-            ui.SetText(new StringKey("val", "CLICK_STATIC"));
-        }
-        ui.SetButton(delegate { ToggleClickEffect(); });
-        new UIElementBorder(ui);
-        offset += 2;
+        // Click Behavior
+        AddGridLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "CLICK_BEHAVIOR")));
+        AddGridButton(
+            FieldX,
+            offset,
+            FieldW,
+            new StringKey("val", tokenComponent.enableClick ? "CLICK_BLINK" : "CLICK_STATIC").Translate(),
+            delegate { ToggleClickEffect(); });
+        offset += RowStep;
 
         game.CurrentQuest.ChangeAlpha(tokenComponent.sectionName, 1f);
 
