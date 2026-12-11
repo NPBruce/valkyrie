@@ -68,114 +68,103 @@ namespace Assets.Scripts.UI.Screens
             float menuButtonsX = UIScaler.GetWidthUnits() * 0.05f;
 
             // Bespoke themed sidebar frame behind menu buttons
-            UIElement sidebar = new UIElement();
-            sidebar.SetLocation(menuButtonsX - 1f, 4.2f, ButtonWidth + 2f, 24.6f);
-            sidebar.ApplyThemePanel();
+            Assets.Scripts.UI.Widgets.UIWidgets.Panel(menuButtonsX - 1.6f, 3.8f, ButtonWidth + 3.2f, 23.4f);
 
             if (!string.IsNullOrEmpty(game.version))
             {
                 UIElement ver = new UIElement();
                 ver.SetLocation(UIScaler.GetRight(-8f), 0.8f, 6.5f, 1.4f);
-                ver.SetText("v" + game.version, new Color(0.8f, 0.84f, 0.9f, 0.85f));
+                ver.SetText("v" + game.version, UITheme.Current.MutedInk);
                 ver.SetFontSize(UIScaler.GetSmallerFont());
                 ver.SetTextAlignment(TextAnchor.MiddleRight);
                 ver.SetBGColor(Color.clear);
             }
-            
-            // Button for start quest/scenario
-            ui = new UIElement();
-            ui.SetLocation(menuButtonsX, 5, ButtonWidth, 2);
-            ui.SetText(START_QUEST);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(Start);
-            ui.SetBGColor(BUTTON_BG_COLOR);
-            new UIElementBorder(ui, BUTTON_BORDER_COLOR_ACTIVE);
 
-            ui = new UIElement();
-            ui.SetLocation(menuButtonsX, 8, ButtonWidth, 2);
-            ui.SetBGColor(BUTTON_BG_COLOR);
+            // Button for start quest/scenario
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                menuButtonsX,
+                4.9f,
+                ButtonWidth,
+                2.0f,
+                START_QUEST.Translate(),
+                Start,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary);
+
             if (SaveManager.SaveExists())
             {
-                ui.SetText(LOAD_QUEST);
-                ui.SetButton(delegate { new SaveSelectScreen(); });
-                new UIElementBorder(ui, BUTTON_BORDER_COLOR_ACTIVE);
+                Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                    menuButtonsX,
+                    7.6f,
+                    ButtonWidth,
+                    2.0f,
+                    LOAD_QUEST.Translate(),
+                    delegate { new SaveSelectScreen(); },
+                    Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
             }
             else
             {
-                
+                ui = new UIElement();
+                ui.SetLocation(menuButtonsX, 7.6f, ButtonWidth, 2.0f);
                 ui.SetText(LOAD_QUEST, Color.grey);
-                new UIElementBorder(ui, BUTTON_BORDER_COLOR_INACTIVE);
-            }
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-
-            // Content selection page
-            ui = new UIElement();
-            ui.SetLocation(menuButtonsX, 11, ButtonWidth, 2);
-            ui.SetText(SELECT_CONTENT);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(Content);
-            ui.SetBGColor(BUTTON_BG_COLOR);
-            new UIElementBorder(ui, BUTTON_BORDER_COLOR_ACTIVE);
-
-            // Quest/Scenario editor
-            ui = new UIElement();
-            ui.SetLocation(menuButtonsX, 14, ButtonWidth, 2);
-            ui.SetText(new StringKey("val","QUEST_NAME_EDITOR",game.gameType.QuestName()));
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(Editor);
-            ui.SetBGColor(BUTTON_BG_COLOR);
-            new UIElementBorder(ui, BUTTON_BORDER_COLOR_ACTIVE);
-
-            // About page (managed in this class)
-            ui = new UIElement();
-            ui.SetLocation(menuButtonsX, 17, ButtonWidth, 2);
-            ui.SetText(ABOUT);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(About);
-            ui.SetBGColor(BUTTON_BG_COLOR);
-            new UIElementBorder(ui, BUTTON_BORDER_COLOR_ACTIVE);
-            
-            // Configuration menu
-            ui = new UIElement();
-            ui.SetLocation(menuButtonsX, 20, ButtonWidth, 2);
-            ui.SetText(OPTIONS);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(Config);
-            ui.SetBGColor(BUTTON_BG_COLOR);
-            new UIElementBorder(ui, BUTTON_BORDER_COLOR_ACTIVE);
-
-            // Select Game Type
-            ui = new UIElement();
-            ui.SetLocation(menuButtonsX, 23, ButtonWidth, 2);
-            ui.SetText(SELECT_GAME_TYPE);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            if (SELECT_GAME_TYPE.Translate().Length > 20)
-            {
+                ui.SetFont(game.gameType.GetHeaderFont());
                 ui.SetFontSize(UIScaler.GetSmallFont());
+                ui.SetBGColor(UITheme.Current.Surface);
+                new UIElementBorder(ui, UITheme.Current.BorderDefault);
             }
-            else
-            {
-                ui.SetFontSize(UIScaler.GetMediumFont());
-            }
-            ui.SetButton(GameSelection);
-            ui.SetBGColor(BUTTON_BG_COLOR);
-            new UIElementBorder(ui, BUTTON_BORDER_COLOR_ACTIVE);
 
-            // Exit Valkyrie
-            ui = new UIElement();
-            ui.SetLocation(menuButtonsX, 26, ButtonWidth, 2);
-            ui.SetText(CommonStringKeys.EXIT);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(Exit);
-            ui.SetBGColor(BUTTON_BG_COLOR);
-            new UIElementBorder(ui, BUTTON_BORDER_COLOR_ACTIVE);
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                menuButtonsX,
+                10.3f,
+                ButtonWidth,
+                2.0f,
+                SELECT_CONTENT.Translate(),
+                Content,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                menuButtonsX,
+                13.0f,
+                ButtonWidth,
+                2.0f,
+                new StringKey("val", "QUEST_NAME_EDITOR", game.gameType.QuestName()).Translate(),
+                Editor,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                menuButtonsX,
+                15.7f,
+                ButtonWidth,
+                2.0f,
+                ABOUT.Translate(),
+                About,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                menuButtonsX,
+                18.4f,
+                ButtonWidth,
+                2.0f,
+                OPTIONS.Translate(),
+                Config,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                menuButtonsX,
+                21.1f,
+                ButtonWidth,
+                2.0f,
+                SELECT_GAME_TYPE.Translate(),
+                GameSelection,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                menuButtonsX,
+                23.8f,
+                ButtonWidth,
+                2.0f,
+                CommonStringKeys.EXIT.Translate(),
+                Exit,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
         }
 
         // Start quest

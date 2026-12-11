@@ -69,7 +69,7 @@ namespace Assets.Scripts.UI.Widgets
             {
                 float titleW = Mathf.Min(w - 3.6f, Mathf.Max(12f, title.Length * 0.56f + 3.2f));
                 float titleX = x + (w - titleW) * 0.5f;
-                SectionHeader(titleX, y - 0.95f, titleW, 2.0f, title, isMainBanner: true);
+                SectionHeader(titleX, y - 0.55f, titleW, 2.0f, title, isMainBanner: true);
             }
 
             return panel;
@@ -100,6 +100,14 @@ namespace Assets.Scripts.UI.Widgets
             }
 
             ApplyHeaderFont(header, isMainBanner ? UIScaler.GetMediumFont() : UIScaler.GetSmallFont());
+            if (isMainBanner && theme.Name == "Descent")
+            {
+                Text txt = header.GetRectTransform().GetComponentInChildren<Text>();
+                if (txt != null)
+                {
+                    txt.rectTransform.anchoredPosition += new Vector2(0f, 3f);
+                }
+            }
             return header;
         }
 
@@ -154,18 +162,26 @@ namespace Assets.Scripts.UI.Widgets
         {
             UIThemePalette theme = UITheme.Current;
             UIElement labelEl = new UIElement();
-            labelEl.SetLocation(x, y, w, 1.35f);
-            labelEl.SetText(label.ToUpperInvariant(), theme.PrimaryInk);
+            labelEl.SetLocation(x, y, w, 1.25f);
+            labelEl.SetText(label.ToUpperInvariant(), theme.MutedInk);
             labelEl.SetBGColor(Color.clear);
             ApplyHeaderFont(labelEl, UIScaler.GetSmallFont());
+
+            UIElement frameBox = new UIElement();
+            frameBox.SetLocation(x, y + 1.25f, w, 2.0f);
+            ApplyFrame(frameBox, UIThemeSprites.GetButtonSprite(), 1.6f, Color.white);
+
+            float trackPadX = 0.65f;
+            float trackH = 1.35f;
+            float trackY = y + 1.25f + (2.0f - trackH) * 0.5f;
 
             GameObject root = new GameObject("UIWidgetSlider_" + label);
             root.tag = Game.DIALOG;
             root.transform.SetParent(Game.Get().uICanvas.transform, false);
 
             RectTransform rt = root.AddComponent<RectTransform>();
-            rt.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, (y + 1.30f) * UIScaler.GetPixelsPerUnit(), 1.65f * UIScaler.GetPixelsPerUnit());
-            rt.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, x * UIScaler.GetPixelsPerUnit(), w * UIScaler.GetPixelsPerUnit());
+            rt.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, trackY * UIScaler.GetPixelsPerUnit(), trackH * UIScaler.GetPixelsPerUnit());
+            rt.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, (x + trackPadX) * UIScaler.GetPixelsPerUnit(), (w - trackPadX * 2f) * UIScaler.GetPixelsPerUnit());
 
             Image trackImg = root.AddComponent<Image>();
             trackImg.sprite = UIWidgetSprites.GetSliderTrack(theme);
@@ -240,6 +256,14 @@ namespace Assets.Scripts.UI.Widgets
             row.SetText("  " + label.ToUpperInvariant(), theme.PrimaryInk);
             row.SetTextAlignment(TextAnchor.MiddleLeft);
             ApplyHeaderFont(row, UIScaler.GetSmallFont());
+            Text rowText = row.GetRectTransform().GetComponentInChildren<Text>();
+            if (rowText != null)
+            {
+                rowText.rectTransform.offsetMax = new Vector2(-44f, 0f);
+                rowText.resizeTextForBestFit = true;
+                rowText.resizeTextMinSize = 10;
+                rowText.resizeTextMaxSize = UIScaler.GetSmallFont();
+            }
 
             GameObject indObj = new GameObject("ToggleIndicator");
             indObj.tag = Game.DIALOG;

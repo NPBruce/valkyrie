@@ -1,11 +1,6 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
-using ValkyrieTools;
 using Assets.Scripts.Content;
+using Assets.Scripts.UI.Widgets;
 
 namespace Assets.Scripts.UI.Screens
 {
@@ -20,211 +15,110 @@ namespace Assets.Scripts.UI.Screens
         private readonly StringKey SET_EDITOR_ALPHA = new StringKey("val", "SET_EDITOR_ALPHA");
         private readonly StringKey PLAY_AUDIO_IN_BACKGROUND = new StringKey("val", "PLAY_AUDIO_IN_BACKGROUND");
         private readonly StringKey VIEW_LOCK = new StringKey("val", "VIEW_LOCK");
-        private readonly StringKey OptionON = new StringKey("val", "ON");
-        private readonly StringKey OptionOff = new StringKey("val", "OFF");
         private readonly StringKey EXPORT_LOG = new StringKey("val", "EXPORT_LOG");
 
         Game game = Game.Get();
 
-        // Create a menu which will take up the whole screen and have options.  All items are dialog for destruction.
         public AdvancedOptionsScreen()
         {
-            // This will destroy all, because we shouldn't have anything left at the main menu
             Destroyer.Destroy();
-
             game = Game.Get();
-
-            // Create elements for the screen
             CreateElements();
         }
 
         private void CreateElements()
         {
             UIThemeSprites.AddScreenBackdrop();
-            UIElement panel = new UIElement();
-            panel.SetLocation(UIScaler.GetHCenter() - 19f, 4.4f, 38f, 23.6f);
-            panel.ApplyThemePanel();
 
-            // Options screen text
-            UIElement ui = new UIElement();
-            ui.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 3);
-            ui.SetText(ADVANCED_OPTIONS);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetLargeFont());
+            float totalW = UIScaler.GetWidthUnits();
+            float panelW = Mathf.Min(41.0f, totalW - 4.0f);
+            float panelH = 23.2f;
+            float panelX = (totalW - panelW) * 0.5f;
+            float panelY = 2.1f;
 
-            CreateEditorTransparencyElements();
-            CreateAudioElements();
-            CreateViewLockElements();
-            CreateAccessibilityElements();
-            CreateLogElement();
+            UIWidgets.Panel(panelX, panelY, panelW, panelH, ADVANCED_OPTIONS.Translate());
 
-            // Button for back to main menu
-            ui = new UIElement();
-            ui.SetLocation(1, UIScaler.GetBottom(-3), 8, 2);
-            ui.SetText(CommonStringKeys.BACK, Color.red);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(delegate { Destroyer.Dialog(); new OptionsScreen(); });
-            new UIElementBorder(ui, Color.red);
+            float colGap = 2.0f;
+            float innerPad = 2.6f;
+            float colW = (panelW - innerPad * 2f - colGap) * 0.5f;
+            float leftX = panelX + innerPad;
+            float rightX = leftX + colW + colGap;
+            float topY = panelY + 2.2f;
+
+            CreateEditorTransparencyElements(leftX, topY, colW);
+            CreateTableMatElements(leftX, topY + 10.6f, colW);
+            CreateSystemAndAccessibilityElements(rightX, topY, colW);
+
+            float footerY = panelY + panelH - 3.35f;
+            float center = panelX + panelW * 0.5f;
+            UIWidgets.Button(
+                center - 10.4f,
+                footerY,
+                9.2f,
+                2.2f,
+                CommonStringKeys.BACK.Translate(),
+                delegate { Destroyer.Dialog(); new OptionsScreen(); },
+                UIWidgetButtonStyle.Destructive);
+            UIWidgets.Button(
+                center + 1.2f,
+                footerY,
+                9.2f,
+                2.2f,
+                EXPORT_LOG.Translate(),
+                ExportLog,
+                UIWidgetButtonStyle.Secondary);
         }
 
-        private void CreateEditorTransparencyElements()
+        private void CreateEditorTransparencyElements(float x, float topY, float w)
         {
-            // Select language text
+            UIWidgets.SectionHeader(x, topY, w, 1.85f, SET_EDITOR_ALPHA.Translate());
+
+            float boxSize = 4.6f;
+            float gap = (w - boxSize * 3f) * 0.5f;
+            float rowY = topY + 2.8f;
+
+            CreateAlphaSample(x, rowY, boxSize, IMG_LOW_EDITOR_TRANSPARENCY, 0.2f);
+            CreateAlphaSample(x + boxSize + gap, rowY, boxSize, IMG_MEDIUM_EDITOR_TRANSPARENCY, 0.3f);
+            CreateAlphaSample(x + (boxSize + gap) * 2f, rowY, boxSize, IMG_HIGH_EDITOR_TRANSPARENCY, 0.4f);
+        }
+
+        private void CreateAlphaSample(float x, float y, float size, string imgKey, float alpha)
+        {
+            Texture2D tex = ContentData.FileToTexture(game.cd.Get<ImageData>(imgKey).image);
+            Sprite sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.zero, 1);
+
             UIElement ui = new UIElement(Game.DIALOG);
-            ui.SetLocation(UIScaler.GetHCenter() - 10, 5, 20, 2);
-            ui.SetText(SET_EDITOR_ALPHA);
-            ui.SetTextAlignment(TextAnchor.MiddleCenter);
-            ui.SetFont(game.gameType.GetHeaderFont());
+            ui.SetLocation(x, y, size, size);
+            ui.SetButton(delegate { UpdateEditorTransparency(alpha); });
+            ui.SetImage(sprite);
 
-            float titleWidth = ui.GetStringWidth(SET_EDITOR_ALPHA, UIScaler.GetMediumFont(), game.gameType.GetHeaderFont());
-            ui.SetFontSize(Mathf.RoundToInt(UIScaler.GetMediumFont() * Mathf.Min(1f, 38f / titleWidth)));
-
-            Texture2D SampleTex = ContentData.FileToTexture(game.cd.Get<ImageData>(IMG_LOW_EDITOR_TRANSPARENCY).image);
-            Sprite SampleSprite = Sprite.Create(SampleTex, new Rect(0, 0, SampleTex.width, SampleTex.height), Vector2.zero, 1);
-            ui = new UIElement(Game.DIALOG);
-            ui.SetLocation(UIScaler.GetHCenter() - 10, 8, 5, 5);
-            ui.SetButton(delegate { UpdateEditorTransparency(0.2f); });
-            ui.SetImage(SampleSprite);
-            if (game.editorTransparency == 0.2f)
-                new UIElementBorder(ui, Color.white);
-
-            SampleTex = ContentData.FileToTexture(game.cd.Get<ImageData>(IMG_MEDIUM_EDITOR_TRANSPARENCY).image);
-            SampleSprite = Sprite.Create(SampleTex, new Rect(0, 0, SampleTex.width, SampleTex.height), Vector2.zero, 1);
-            ui = new UIElement(Game.DIALOG);
-            ui.SetLocation(UIScaler.GetHCenter() - 2.5f, 8, 5, 5);
-            ui.SetButton(delegate { UpdateEditorTransparency(0.3f); });
-            ui.SetImage(SampleSprite);
-            if (game.editorTransparency == 0.3f)
-                new UIElementBorder(ui, Color.white);
-
-            SampleTex = ContentData.FileToTexture(game.cd.Get<ImageData>(IMG_HIGH_EDITOR_TRANSPARENCY).image);
-            SampleSprite = Sprite.Create(SampleTex, new Rect(0, 0, SampleTex.width, SampleTex.height), Vector2.zero, 1);
-            ui = new UIElement(Game.DIALOG);
-            ui.SetLocation(UIScaler.GetHCenter() + 5, 8, 5, 5);
-            ui.SetButton(delegate { UpdateEditorTransparency(0.4f); });
-            ui.SetImage(SampleSprite);
-            if (game.editorTransparency == 0.4f)
-                new UIElementBorder(ui, Color.white);
+            bool selected = Mathf.Approximately(game.editorTransparency, alpha);
+            new UIElementBorder(ui, selected ? UITheme.Current.BorderActive : UITheme.Current.BorderDefault);
         }
 
-        private void CreateAudioElements()
+        private void CreateTableMatElements(float x, float y, float w)
         {
-            // Background Audio Toggle
-            // Only render on Windows, Mac or Linux (player or editor)
-            var p = Application.platform;
-            bool isSupportedPlatform =
-                p == RuntimePlatform.WindowsPlayer || p == RuntimePlatform.OSXPlayer || p == RuntimePlatform.LinuxPlayer
-                || p == RuntimePlatform.WindowsEditor || p == RuntimePlatform.OSXEditor || p == RuntimePlatform.LinuxEditor;
-
-            if (isSupportedPlatform)
-            {
-                // Check config
-                string configBgAudio = game.config.data.Get("UserConfig", "playAudioInBackground");
-                bool isBgAudio = configBgAudio == "1";
-
-                UIElement ui = new UIElement();
-                ui.SetLocation(UIScaler.GetHCenter() - 10, 14, 20, 2);
-                ui.SetText(PLAY_AUDIO_IN_BACKGROUND);
-                ui.SetFont(game.gameType.GetHeaderFont());
-
-                float titleWidth = ui.GetStringWidth(PLAY_AUDIO_IN_BACKGROUND, UIScaler.GetMediumFont(), game.gameType.GetHeaderFont());
-                ui.SetFontSize(Mathf.RoundToInt(UIScaler.GetMediumFont() * Mathf.Min(1f, 38f / titleWidth)));
-
-                ui = new UIElement();
-                ui.SetLocation(UIScaler.GetHCenter() - 3, 16.5f, 6, 2);
-                ui.SetText(isBgAudio ? OptionON : OptionOff);
-                ui.SetButton(delegate
-                {
-                    bool newState = !isBgAudio;
-                    Application.runInBackground = newState;
-                    game.config.data.Add("UserConfig", "playAudioInBackground", newState ? "1" : "0");
-                    game.config.Save();
-                    new AdvancedOptionsScreen();
-                });
-                if (isBgAudio)
-                    new UIElementBorder(ui, Color.white);
-                else
-                    new UIElementBorder(ui, Color.grey);
-            }
-        }
-
-        private void CreateViewLockElements()
-        {
-            string configViewLock = game.config.data.Get("UserConfig", "viewLock");
-            bool isViewLock = configViewLock == "1";
-
-            UIElement ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter() - 10, 19.5f, 20, 2);
-            ui.SetText(VIEW_LOCK);
-            ui.SetFont(game.gameType.GetHeaderFont());
-
-            float titleWidth = ui.GetStringWidth(VIEW_LOCK, UIScaler.GetMediumFont(), game.gameType.GetHeaderFont());
-            ui.SetFontSize(Mathf.RoundToInt(UIScaler.GetMediumFont() * Mathf.Min(1f, 38f / titleWidth)));
-
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter() - 3, 22f, 6, 2);
-            ui.SetText(isViewLock ? OptionON : OptionOff);
-            ui.SetButton(delegate
-            {
-                bool newState = !isViewLock;
-                game.config.data.Add("UserConfig", "viewLock", newState ? "1" : "0");
-                game.config.Save();
-                new AdvancedOptionsScreen();
-            });
-            if (isViewLock)
-                new UIElementBorder(ui, Color.white);
-            else
-                new UIElementBorder(ui, Color.grey);
-        }
-
-        private void UpdateEditorTransparency(float alpha)
-        {
-            game.config.data.Add("UserConfig", "editorTransparency", alpha.ToString());
-            game.config.Save();
-            game.editorTransparency = alpha;
-
-            new AdvancedOptionsScreen();
-        }
-
-        private void CreateAccessibilityElements()
-        {
-            string scalePreset = game.config.data.Get("UserConfig", "uiscale");
-            if (string.IsNullOrEmpty(scalePreset)) scalePreset = "default";
-
-            UIElement scaleBtn = new UIElement();
-            scaleBtn.SetLocation(UIScaler.GetHCenter() - 16.5f, 25.5f, 9.8f, 2f);
-            scaleBtn.SetText("Text Scale: " + scalePreset.ToUpperInvariant());
-            scaleBtn.SetFont(game.gameType.GetHeaderFont());
-            scaleBtn.SetFontSize(UIScaler.GetSmallFont());
-            scaleBtn.SetButton(delegate
-            {
-                string next = UIScaler.NextScalePreset(scalePreset);
-                game.config.data.Add("UserConfig", "uiscale", next);
-                game.config.Save();
-                UIScaler.textScale = UIScaler.GetScalePresetValue(next);
-                new AdvancedOptionsScreen();
-            });
-            new UIElementBorder(scaleBtn, Color.white);
-
             string currentMat = TableMatManager.NormalizePreset(game.config.data.Get("UserConfig", "tablemat"));
             UIElement matLabel = new UIElement();
-            matLabel.SetLocation(UIScaler.GetHCenter() - 6f, 24.3f, 12f, 1.1f);
-            matLabel.SetText("Table Mat: " + TableMatManager.GetPresetDisplayName(currentMat));
+            matLabel.SetLocation(x, y, w, 1.3f);
+            matLabel.SetText(("Table Mat: " + TableMatManager.GetPresetDisplayName(currentMat)).ToUpperInvariant(), UITheme.Current.MutedInk);
             matLabel.SetFont(game.gameType.GetHeaderFont());
-            matLabel.SetFontSize(UIScaler.GetSmallerFont());
+            matLabel.SetFontSize(UIScaler.GetSmallFont());
             matLabel.SetBGColor(Color.clear);
 
-            float swatchSize = 2.0f;
-            float swatchGap = 0.35f;
-            float totalSwatchesW = TableMatManager.Presets.Length * swatchSize + (TableMatManager.Presets.Length - 1) * swatchGap;
-            float swatchStartX = UIScaler.GetHCenter(-totalSwatchesW * 0.5f);
-            for (int i = 0; i < TableMatManager.Presets.Length; i++)
+            int count = TableMatManager.Presets.Length;
+            float swatchGap = 0.5f;
+            float swatchSize = Mathf.Min(2.4f, (w - swatchGap * (count - 1)) / count);
+            float totalW = count * swatchSize + (count - 1) * swatchGap;
+            float startX = x + (w - totalW) * 0.5f;
+            float rowY = y + 1.55f;
+
+            for (int i = 0; i < count; i++)
             {
                 string preset = TableMatManager.Presets[i];
                 bool selected = preset == currentMat;
                 UIElement swatch = new UIElement();
-                swatch.SetLocation(swatchStartX + i * (swatchSize + swatchGap), 25.5f, swatchSize, swatchSize);
+                swatch.SetLocation(startX + i * (swatchSize + swatchGap), rowY, swatchSize, swatchSize);
                 Texture2D previewTex = TableMatManager.GetOrBuildPresetTexture(preset, 64);
                 if (previewTex != null)
                 {
@@ -233,9 +127,10 @@ namespace Assets.Scripts.UI.Screens
                 else
                 {
                     swatch.SetBGColor(new Color(0.02f, 0.02f, 0.03f, 1f));
-                    swatch.SetText("None", Color.grey);
+                    swatch.SetText("None", UITheme.Current.MutedInk);
                     swatch.SetFontSize(UIScaler.GetSmallerFont());
                 }
+
                 swatch.SetButton(delegate
                 {
                     game.config.data.Add("UserConfig", "tablemat", preset);
@@ -243,46 +138,82 @@ namespace Assets.Scripts.UI.Screens
                     if (game.CurrentQuest != null) TableMatManager.Apply(game.CurrentQuest);
                     new AdvancedOptionsScreen();
                 });
-                new UIElementBorder(swatch, selected ? new Color(0.92f, 0.76f, 0.32f, 1f) : new Color(0.45f, 0.45f, 0.48f, 0.8f));
+                new UIElementBorder(swatch, selected ? UITheme.Current.BorderActive : UITheme.Current.BorderDefault);
+            }
+        }
+
+        private void CreateSystemAndAccessibilityElements(float x, float topY, float w)
+        {
+            UIWidgets.SectionHeader(x, topY, w, 1.85f, "System / Accessibility");
+            float curY = topY + 2.45f;
+
+            var p = Application.platform;
+            bool isSupportedPlatform =
+                p == RuntimePlatform.WindowsPlayer || p == RuntimePlatform.OSXPlayer || p == RuntimePlatform.LinuxPlayer
+                || p == RuntimePlatform.WindowsEditor || p == RuntimePlatform.OSXEditor || p == RuntimePlatform.LinuxEditor;
+
+            if (isSupportedPlatform)
+            {
+                bool isBgAudio = game.config.data.Get("UserConfig", "playAudioInBackground") == "1";
+                UIWidgets.Toggle(x, curY, w, PLAY_AUDIO_IN_BACKGROUND.Translate(), isBgAudio, next =>
+                {
+                    Application.runInBackground = next;
+                    game.config.data.Add("UserConfig", "playAudioInBackground", next ? "1" : "0");
+                    game.config.Save();
+                });
+                curY += 2.4f;
             }
 
-            bool hc = game.config.data.Get("UserConfig", "highcontrast") == "1";
-            UIElement hcBtn = new UIElement();
-            hcBtn.SetLocation(UIScaler.GetHCenter() + 6.7f, 25.5f, 9.8f, 2f);
-            hcBtn.SetText("High Contrast: " + (hc ? "ON" : "OFF"));
-            hcBtn.SetFont(game.gameType.GetHeaderFont());
-            hcBtn.SetFontSize(UIScaler.GetSmallFont());
-            hcBtn.SetButton(delegate
+            bool isViewLock = game.config.data.Get("UserConfig", "viewLock") == "1";
+            UIWidgets.Toggle(x, curY, w, VIEW_LOCK.Translate(), isViewLock, next =>
             {
-                bool next = !hc;
+                game.config.data.Add("UserConfig", "viewLock", next ? "1" : "0");
+                game.config.Save();
+            });
+            curY += 2.4f;
+
+            bool hc = game.config.data.Get("UserConfig", "highcontrast") == "1";
+            UIWidgets.Toggle(x, curY, w, "High Contrast", hc, next =>
+            {
                 game.config.data.Add("UserConfig", "highcontrast", next ? "1" : "0");
                 game.config.Save();
                 UIScaler.highContrast = next;
                 new AdvancedOptionsScreen();
             });
-            new UIElementBorder(hcBtn, hc ? Color.yellow : Color.grey);
+            curY += 2.6f;
+
+            string scalePreset = game.config.data.Get("UserConfig", "uiscale");
+            if (string.IsNullOrEmpty(scalePreset)) scalePreset = "default";
+
+            UIWidgets.Button(x, curY, w, 2.1f, "Text Scale: " + scalePreset.ToUpperInvariant(), delegate
+            {
+                string next = UIScaler.NextScalePreset(scalePreset);
+                game.config.data.Add("UserConfig", "uiscale", next);
+                game.config.Save();
+                UIScaler.textScale = UIScaler.GetScalePresetValue(next);
+                new AdvancedOptionsScreen();
+            }, UIWidgetButtonStyle.Secondary);
         }
 
-        private void CreateLogElement()
+        private void UpdateEditorTransparency(float alpha)
         {
-            UIElement ui = new UIElement();
-            ui.SetLocation(UIScaler.GetRight(-9), UIScaler.GetBottom(-3), 8, 2);
-            ui.SetText(EXPORT_LOG);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetSmallFont());
-            ui.SetButton(delegate
+            game.config.data.Add("UserConfig", "editorTransparency", alpha.ToString());
+            game.config.Save();
+            game.editorTransparency = alpha;
+            new AdvancedOptionsScreen();
+        }
+
+        private static void ExportLog()
+        {
+            if (Application.platform == RuntimePlatform.Android)
             {
-                if (Application.platform == RuntimePlatform.Android)
-                {
-                    NativeFilePicker.ExportFile(FileLogger.GetLogPath());
-                }
-                else
-                {
-                    string path = System.IO.Path.GetDirectoryName(Application.consoleLogPath);
-                    Application.OpenURL(path);
-                }
-            });
-            new UIElementBorder(ui, Color.white);
+                NativeFilePicker.ExportFile(FileLogger.GetLogPath());
+            }
+            else
+            {
+                string path = System.IO.Path.GetDirectoryName(Application.consoleLogPath);
+                Application.OpenURL(path);
+            }
         }
     }
 }

@@ -16,9 +16,9 @@ namespace Assets.Scripts.UI.Screens
 
             float totalW = UIScaler.GetWidthUnits();
             float panelW = Mathf.Min(41.0f, totalW - 4.0f);
-            float panelH = 22.4f;
+            float panelH = 23.8f;
             float panelX = (totalW - panelW) * 0.5f;
-            float panelY = 2.4f;
+            float panelY = 1.9f;
 
             string title = UITheme.Current.Name == "Descent"
                 ? "WIDGET LIBRARY — QUEST TOME"
@@ -51,8 +51,8 @@ namespace Assets.Scripts.UI.Screens
             UIWidgets.Button(rightX + halfBtn + 0.8f, topY + 12.2f, halfBtn, 2.1f, "Secondary", null, UIWidgetButtonStyle.Secondary);
             UIWidgets.Button(rightX, topY + 14.9f, colW, 2.1f, "Primary Action", null, UIWidgetButtonStyle.Primary);
 
-            // Footer action buttons straddling bottom frame
-            float footerY = panelY + panelH - 1.15f;
+            // Footer action buttons inside bottom frame
+            float footerY = panelY + panelH - 3.35f;
             float center = panelX + panelW * 0.5f;
             UIWidgets.Button(center - 9.4f, footerY, 8.6f, 2.2f, "BACK", GameStateManager.MainMenu, UIWidgetButtonStyle.Destructive);
             UIWidgets.Button(center + 0.8f, footerY, 8.6f, 2.2f, "CONFIRM", GameStateManager.MainMenu, UIWidgetButtonStyle.Primary);

@@ -48,9 +48,9 @@ namespace Assets.Scripts.UI.Screens
 
             float totalW = UIScaler.GetWidthUnits();
             float panelW = Mathf.Min(41.0f, totalW - 4.0f);
-            float panelH = 22.4f;
+            float panelH = 23.2f;
             float panelX = (totalW - panelW) * 0.5f;
-            float panelY = 2.4f;
+            float panelY = 2.1f;
 
             UIWidgets.Panel(panelX, panelY, panelW, panelH, OPTIONS.Translate());
 
@@ -66,7 +66,7 @@ namespace Assets.Scripts.UI.Screens
             CreateResolutionAndFullScreenOptions(leftX, topY + 9.2f, colW);
             CreateAudioElements(rightX, topY, colW);
 
-            float footerY = panelY + panelH - 1.15f;
+            float footerY = panelY + panelH - 3.35f;
             float center = panelX + panelW * 0.5f;
             UIWidgets.Button(
                 center - 11.4f,
