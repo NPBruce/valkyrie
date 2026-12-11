@@ -206,9 +206,8 @@ public class EditorComponentEvent : EditorComponent
         UIThemePalette theme = UITheme.Current;
         AddGridLabel(offset, new StringKey("val", "X_COLON", CommonStringKeys.POSITION));
 
-        float halfW = (FieldW - 0.5f) * 0.5f;
-        AddGridButton(FieldX, offset, halfW, "Set Position", delegate { GetPosition(snapPlacement); });
-        AddGridButton(FieldX + halfW + 0.5f, offset, halfW, snapPlacement ? "Grid: Snap" : "Grid: Free", delegate { snapPlacement = !snapPlacement; Update(); }, theme.Accent, theme.BorderDefault);
+        AddGridButton(FieldX, offset, 4.2f, "Set Position", delegate { GetPosition(snapPlacement); });
+        AddGridButton(FieldX + 4.5f, offset, 4.2f, snapPlacement ? "Grid: Snap" : "Grid: Free", delegate { snapPlacement = !snapPlacement; Update(); }, theme.Accent, theme.BorderDefault);
 
         AddLocationType(offset);
 
@@ -218,7 +217,7 @@ public class EditorComponentEvent : EditorComponent
     virtual public void AddLocationType(float offset)
     {
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(14, offset, 4, 1);
+        ui.SetLocation(FieldX + 9.0f, offset, 4.4f, RowH);
         ui.SetButton(delegate { PositionTypeCycle(); });
         new UIElementBorder(ui);
         if (eventComponent.minCam)
@@ -435,12 +434,8 @@ public class EditorComponentEvent : EditorComponent
             }
 
             int tmp = index;
-            ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(0.5f, offset, 1, 1);
-            ui.SetText(CommonStringKeys.PLUS, theme.Accent);
-            ui.SetButton(delegate { AddEvent(tmp, buttonTmp); });
-            new UIElementBorder(ui, theme.BorderDefault);
-            offset += 1.4f;
+            AddGridButton(FieldX, offset, FieldW, "+ Add Next Event", delegate { AddEvent(tmp, buttonTmp); }, theme.Accent, theme.BorderDefault);
+            offset += RowStep;
             
             
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());

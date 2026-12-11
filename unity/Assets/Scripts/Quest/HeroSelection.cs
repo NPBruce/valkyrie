@@ -34,8 +34,8 @@ public class HeroSelection {
         new UIElementBorder(scrollArea, theme.BorderDefault);
 
         float availW = UIScaler.GetWidthUnits() - 7.5f;
-        float colGap = 0.75f;
-        float minCardW = 13.5f;
+        float colGap = 0.65f;
+        float minCardW = 10.2f;
         int cols = Mathf.Max(1, Mathf.FloorToInt((availW + colGap) / (minCardW + colGap)));
         float cardW = (availW - colGap * (cols - 1)) / cols;
         float cardH = 3.55f;

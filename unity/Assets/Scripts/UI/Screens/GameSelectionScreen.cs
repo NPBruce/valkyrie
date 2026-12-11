@@ -275,7 +275,7 @@ namespace Assets.Scripts.UI.Screens
 
             // Primary CTA button (Start or Import)
             float btnW = w - 3.6f;
-            float primaryY = h - 4.9f;
+            float primaryY = h - 5.65f;
             UIElement primaryBtn = new UIElement(card.GetTransform());
             primaryBtn.SetLocation(1.8f, primaryY, btnW, 2.15f);
             if (!needImport)
@@ -302,7 +302,7 @@ namespace Assets.Scripts.UI.Screens
             if (!needImport)
             {
                 UIElement importBtn = new UIElement(card.GetTransform());
-                importBtn.SetLocation(1.8f, h - 2.45f, btnW, 1.55f);
+                importBtn.SetLocation(1.8f, h - 3.20f, btnW, 1.55f);
                 importBtn.SetText(REIMPORT_GAME_DATA, skin.MutedInk);
                 importBtn.SetFontSize(UIScaler.GetSmallerFont());
                 importBtn.SetButton(delegate { new ContentImportScreen(gameTypeName, needImport); });
@@ -311,13 +311,12 @@ namespace Assets.Scripts.UI.Screens
             else
             {
                 UIElement badge = new UIElement(card.GetTransform());
-                badge.SetLocation(1.8f, h - 2.45f, btnW, 1.55f);
+                badge.SetLocation(1.8f, h - 3.20f, btnW, 1.55f);
                 Color badgeInk = importAvailable ? skin.Accent : skin.DestructiveInk;
                 badge.SetText(importAvailable ? IMPORT_GAME_DATA : notFoundKey, badgeInk);
                 badge.SetFontSize(UIScaler.GetSmallerFont());
-                badge.SetBGColor(importAvailable ? skin.Elevated : skin.DestructiveBg);
+                ApplyThemeButtonSprite(badge, skin.Name, importAvailable ? Color.white : new Color(0.88f, 0.36f, 0.36f, 0.95f));
                 DisableRaycast(badge);
-                new UIElementBorder(badge, badgeInk);
             }
         }
 
@@ -389,7 +388,7 @@ namespace Assets.Scripts.UI.Screens
                     game.config.data.Add("UserConfig", "rememberGame", next ? "1" : "0");
                     game.config.Save();
                 });
-            toggle.Row.SetBGColor(Color.clear);
+            ApplyThemeButtonSprite(toggle.Row, "MoM", Color.white);
         }
 
         private void DrawExitButton()
@@ -402,7 +401,7 @@ namespace Assets.Scripts.UI.Screens
                 CommonStringKeys.EXIT.Translate(),
                 Exit,
                 Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
-            new UIElementBorder(exitBtn, UITheme.Neutral.DestructiveInk);
+            ApplyThemeButtonSprite(exitBtn, "MoM", new Color(0.95f, 0.56f, 0.56f, 1f));
         }
 
         private class GameSelectionInputHandler : MonoBehaviour
