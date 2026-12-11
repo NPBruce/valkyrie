@@ -64,26 +64,32 @@ namespace Assets.Scripts.UI.Screens
             UIWidgetCell hdr = grid.NextCell(0, 1.85f, customGap: 0.85f);
             UIWidgets.SectionHeader(hdr.X, hdr.Y, hdr.W, hdr.H, SET_EDITOR_ALPHA.Translate());
 
-            UIWidgetCell row = grid.NextCell(0, 2.2f, customGap: 2.2f);
-            float gap = 0.6f;
-            float btnW = (row.W - gap * 2f) / 3f;
-
-            CreateAlphaButton(row.X, row.Y, btnW, row.H, "20%", 0.2f);
-            CreateAlphaButton(row.X + btnW + gap, row.Y, btnW, row.H, "30%", 0.3f);
-            CreateAlphaButton(row.X + (btnW + gap) * 2f, row.Y, btnW, row.H, "40%", 0.4f);
-        }
-
-        private void CreateAlphaButton(float x, float y, float w, float h, string label, float alpha)
-        {
-            bool selected = Mathf.Approximately(game.editorTransparency, alpha);
-            UIWidgets.Button(
-                x,
-                y,
-                w,
-                h,
-                label,
-                delegate { UpdateEditorTransparency(alpha); },
-                selected ? UIWidgetButtonStyle.ActiveTab : UIWidgetButtonStyle.Secondary);
+            UIWidgetCell row = grid.NextCell(0, 3.5f, customGap: 1.4f);
+            int pct = Mathf.RoundToInt(game.editorTransparency * 100f);
+            UIWidgetSlider slider = null;
+            slider = UIWidgets.Slider(
+                row.X,
+                row.Y,
+                row.W,
+                "Editor Transparency: " + pct + "%",
+                0.1f,
+                0.6f,
+                game.editorTransparency,
+                delegate (float val)
+                {
+                    float snapped = Mathf.Round(val * 20f) / 20f;
+                    int newPct = Mathf.RoundToInt(snapped * 100f);
+                    if (slider != null && slider.Label != null)
+                    {
+                        slider.Label.SetText("EDITOR TRANSPARENCY: " + newPct + "%", UITheme.Current.MutedInk);
+                    }
+                    if (!Mathf.Approximately(snapped, game.editorTransparency))
+                    {
+                        game.editorTransparency = snapped;
+                        game.config.data.Add("UserConfig", "editortransparency", snapped.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+                        game.config.Save();
+                    }
+                });
         }
 
         private void CreateTableMatElements(UIWidgetGrid grid)

@@ -23,19 +23,20 @@ public class HeroSelection {
         Destroyer.Dialog();
 
         Game game = Game.Get();
+        UIThemePalette theme = UITheme.Current;
         // Get all available heros
         List<string> heroList = new List<string>(game.cd.Keys<HeroData>());
         heroList.Sort();
 
         UIElementScrollVertical scrollArea = new UIElementScrollVertical(Game.HEROSELECT);
         scrollArea.SetLocation(4.5f, 4, UIScaler.GetWidthUnits() - 5.5f, 22f);
+        scrollArea.SetBGColor(theme.Surface);
+        new UIElementBorder(scrollArea, theme.BorderDefault);
 
-        new UIElementBorder(scrollArea);
-
-        float offset = 0;
+        float offset = 0.4f;
         bool left = true;
         buttons = new Dictionary<string, List<UIElement>>();
-        UIElement ui = null;
+        float rowW = UIScaler.GetWidthUnits() - 12.2f;
         foreach (string hero in heroList)
         {
             buttons.Add(hero, new List<UIElement>());
@@ -43,54 +44,35 @@ public class HeroSelection {
             // Should be game type specific
             Texture2D newTex = ContentData.FileToTexture(game.cd.Get<HeroData>(hero).image);
 
-            ui = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
-            if (left)
+            // Unified clickable card
+            UIElement card = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
+            float cardX = left ? 4.6f : 1.0f;
+            card.SetLocation(cardX, offset + 0.55f, rowW - 4.4f, 2.5f);
+            card.SetBGColor(theme.Elevated);
+            card.SetText("   " + game.cd.Get<HeroData>(hero).name.Translate(), theme.PrimaryInk);
+            card.SetTextAlignment(left ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+            card.SetFontSize(card.GetText().Length > LARGE_FONT_LIMIT ? UIScaler.GetSmallFont() : UIScaler.GetMediumFont());
+            var cardTxt = card.GetRectTransform().GetComponentInChildren<UnityEngine.UI.Text>();
+            if (cardTxt != null)
             {
-                ui.SetLocation(3.25f, offset + 1.5f, UIScaler.GetWidthUnits() - 19, 1.5f);
+                cardTxt.verticalOverflow = VerticalWrapMode.Truncate;
             }
-            else
-            {
-                ui.SetLocation(7.75f, offset + 1.5f, UIScaler.GetWidthUnits() - 18, 1.5f);
-            }
-            ui.SetBGColor(new Color(0.06f, 0.08f, 0.13f, 0.94f));
-            ui.SetButton(delegate { Select(hero); });
-            new UIElementBorder(ui, new Color(0.45f, 0.56f, 0.72f, 0.45f));
-            buttons[hero].Add(ui);
+            card.SetButton(delegate { Select(hero); });
+            new UIElementBorder(card, theme.BorderActive);
+            buttons[hero].Add(card);
 
-            ui = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
-            if (left)
-            {
-                ui.SetLocation(1, offset, 4.25f, 4.25f);
-            }
-            else
-            {
-                ui.SetLocation(UIScaler.GetWidthUnits() - 11.25f, offset, 4.25f, 4.25f);
-            }
-            ui.SetImage(newTex);
-            ui.SetButton(delegate { Select(hero); });
-            buttons[hero].Add(ui);
-
-            ui = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
-            if (left)
-            {
-                ui.SetLocation(6.25f, offset + 1.5f, UIScaler.GetWidthUnits() - 19, 1.5f);
-            }
-            else
-            {
-                ui.SetLocation(8.75f, offset + 1.5f, UIScaler.GetWidthUnits() - 20, 1.5f);
-            }
-            ui.SetBGColor(new Color(0.06f, 0.08f, 0.13f, 0.94f));
-            ui.SetText(game.cd.Get<HeroData>(hero).name, new Color(0.92f, 0.95f, 0.99f));
-            ui.SetTextAlignment(TextAnchor.MiddleLeft);
-            ui.SetFontSize(ui.GetText().Length > LARGE_FONT_LIMIT ? UIScaler.GetSmallFont() : UIScaler.GetMediumFont());
-            ui.SetButton(delegate { Select(hero); });
-            new UIElementBorder(ui, new Color(0.45f, 0.56f, 0.72f, 0.45f));
-            buttons[hero].Add(ui);
+            // Portrait beside card
+            UIElement portrait = new UIElement(Game.HEROSELECT, scrollArea.GetScrollTransform());
+            float portraitX = left ? 0.8f : (rowW - 3.2f);
+            portrait.SetLocation(portraitX, offset, 3.6f, 3.6f);
+            portrait.SetImage(newTex);
+            portrait.SetButton(delegate { Select(hero); });
+            buttons[hero].Add(portrait);
 
             left = !left;
-            offset += 2.25f;
+            offset += 3.2f;
         }
-        scrollArea.SetScrollSize(offset + 2);
+        scrollArea.SetScrollSize(offset + 0.6f);
     }
 
     public void Select(string name)
@@ -116,9 +98,10 @@ public class HeroSelection {
         {
             if (h.heroData == null)
             {
+                UIThemePalette theme = UITheme.Current;
                 for (int i = 0; i < buttons[name].Count; i++)
                 {
-                    buttons[name][i].SetBGColor(i == 1 ? new Color(0.45f, 0.45f, 0.45f) : new Color(0.03f, 0.04f, 0.06f, 0.72f));
+                    buttons[name][i].SetBGColor(i == 1 ? new Color(0.45f, 0.45f, 0.45f) : theme.Surface);
                 }
                 h.heroData = hData;
                 game.heroCanvas.UpdateImages();
@@ -129,6 +112,7 @@ public class HeroSelection {
 
     public void Update()
     {
+        UIThemePalette theme = UITheme.Current;
         foreach (KeyValuePair<string, List<UIElement>> kv in buttons)
         {
             bool selected = false;
@@ -148,7 +132,7 @@ public class HeroSelection {
                 }
                 else
                 {
-                    kv.Value[i].SetBGColor(selected ? new Color(0.03f, 0.04f, 0.06f, 0.72f) : new Color(0.06f, 0.08f, 0.13f, 0.94f));
+                    kv.Value[i].SetBGColor(selected ? theme.Surface : theme.Elevated);
                 }
             }
         }

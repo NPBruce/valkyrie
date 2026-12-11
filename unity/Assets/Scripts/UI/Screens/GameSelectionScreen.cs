@@ -251,32 +251,20 @@ namespace Assets.Scripts.UI.Screens
 
             UIElement card = new UIElement();
             card.SetLocation(x, y, w, h);
-            card.SetBGColor(skin.Surface);
+            var cardImg = card.GetRectTransform().GetComponent<Image>();
+            if (cardImg != null)
+            {
+                cardImg.sprite = UIThemeSprites.GetPanelSpriteFor(skin.Name);
+                cardImg.type = Image.Type.Sliced;
+                cardImg.pixelsPerUnitMultiplier = 0.90f;
+                cardImg.color = Color.white;
+            }
             card.GetTransform().gameObject.AddComponent<RectMask2D>();
             DisableRaycast(card);
 
-            // Top accent bar
-            UIElement topBar = new UIElement(card.GetTransform());
-            topBar.SetLocation(0f, 0f, w, 0.22f);
-            topBar.SetBGColor(skin.Accent);
-            DisableRaycast(topBar);
-
-            // Status pill when import is required
-            if (needImport)
-            {
-                UIElement badge = new UIElement(card.GetTransform());
-                badge.SetLocation(1.0f, 0.65f, w - 2.0f, 1.5f);
-                badge.SetText(importAvailable ? IMPORT_GAME_DATA : notFoundKey, skin.Accent);
-                badge.SetFontSize(UIScaler.GetSmallerFont());
-                badge.SetBGColor(skin.Elevated);
-                DisableRaycast(badge);
-                new UIElementBorder(badge, skin.BorderDefault);
-            }
-
-            // Game Title
-            float titleY = needImport ? 2.4f : 0.8f;
+            // Game Title (aligned identically on both cards)
             UIElement title = new UIElement(card.GetTransform());
-            title.SetLocation(1.0f, titleY, w - 2.0f, 2.6f);
+            title.SetLocation(1.4f, 1.35f, w - 2.8f, 2.5f);
             title.SetText(titleKey, needImport ? skin.MutedInk : skin.PrimaryInk);
             if (titleFont != null) title.SetFont(titleFont);
             title.SetFontSize(UIScaler.GetMediumFont());
@@ -286,50 +274,63 @@ namespace Assets.Scripts.UI.Screens
             DisableRaycast(title);
 
             // Primary CTA button (Start or Import)
-            float btnW = w - 3.2f;
-            float primaryY = h - 4.7f;
+            float btnW = w - 3.6f;
+            float primaryY = h - 4.9f;
             UIElement primaryBtn = new UIElement(card.GetTransform());
-            primaryBtn.SetLocation(1.6f, primaryY, btnW, 2.2f);
+            primaryBtn.SetLocation(1.8f, primaryY, btnW, 2.15f);
             if (!needImport)
             {
-                Color fill = skin.PositiveBg;
                 primaryBtn.SetText(new StringKey("val", "START"), skin.PrimaryInk);
                 primaryBtn.SetFontSize(UIScaler.GetMediumFont());
                 if (titleFont != null) primaryBtn.SetFont(titleFont);
                 primaryBtn.SetButton(playAction);
-                primaryBtn.SetBGColor(fill);
-                ApplyButtonHoverTint(primaryBtn, fill, skin.Elevated);
+                ApplyThemeButtonSprite(primaryBtn, skin.Name, Color.white);
                 new UIElementBorder(primaryBtn, skin.BorderActive);
             }
             else
             {
-                Color fill = skin.Elevated;
                 primaryBtn.SetText(IMPORT_GAME_DATA, importAvailable ? skin.PrimaryInk : skin.MutedInk);
                 primaryBtn.SetFontSize(UIScaler.GetMediumFont());
                 if (importAvailable)
                 {
                     primaryBtn.SetButton(primaryAction);
-                    ApplyButtonHoverTint(primaryBtn, fill, skin.BorderDefault);
                 }
-                primaryBtn.SetBGColor(fill);
-                new UIElementBorder(primaryBtn, borderColor);
+                ApplyThemeButtonSprite(primaryBtn, skin.Name, Color.white);
             }
 
-            // Secondary Reimport button
+            // Secondary row below primary button: Reimport button OR error/import status badge
             if (!needImport)
             {
-                Color reimportFill = skin.Elevated;
                 UIElement importBtn = new UIElement(card.GetTransform());
-                importBtn.SetLocation(1.6f, h - 2.15f, btnW, 1.55f);
+                importBtn.SetLocation(1.8f, h - 2.45f, btnW, 1.55f);
                 importBtn.SetText(REIMPORT_GAME_DATA, skin.MutedInk);
                 importBtn.SetFontSize(UIScaler.GetSmallerFont());
                 importBtn.SetButton(delegate { new ContentImportScreen(gameTypeName, needImport); });
-                importBtn.SetBGColor(reimportFill);
-                ApplyButtonHoverTint(importBtn, reimportFill, skin.Surface);
-                new UIElementBorder(importBtn, skin.BorderDefault);
+                ApplyThemeButtonSprite(importBtn, skin.Name, Color.white);
             }
+            else
+            {
+                UIElement badge = new UIElement(card.GetTransform());
+                badge.SetLocation(1.8f, h - 2.45f, btnW, 1.55f);
+                Color badgeInk = importAvailable ? skin.Accent : skin.DestructiveInk;
+                badge.SetText(importAvailable ? IMPORT_GAME_DATA : notFoundKey, badgeInk);
+                badge.SetFontSize(UIScaler.GetSmallerFont());
+                badge.SetBGColor(importAvailable ? skin.Elevated : skin.DestructiveBg);
+                DisableRaycast(badge);
+                new UIElementBorder(badge, badgeInk);
+            }
+        }
 
-            new UIElementBorder(card, borderColor);
+        private static void ApplyThemeButtonSprite(UIElement el, string themeName, Color tint)
+        {
+            var img = el.GetRectTransform().GetComponent<Image>();
+            if (img == null) return;
+            img.sprite = UIThemeSprites.GetButtonSpriteFor(themeName);
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1.6f;
+            img.color = tint;
+            var hover = el.GetRectTransform().GetComponent<UIElementHover>();
+            if (hover != null) hover.SetBaseColor(tint);
         }
 
         private static void ConfigureTitleFit(UIElement element)
@@ -376,7 +377,7 @@ namespace Assets.Scripts.UI.Screens
             bool remember = game != null && game.config != null && game.config.data != null &&
                             game.config.data.Get("UserConfig", "rememberGame") == "1";
 
-            Assets.Scripts.UI.Widgets.UIWidgets.Toggle(
+            var toggle = Assets.Scripts.UI.Widgets.UIWidgets.Toggle(
                 UIScaler.GetHCenter(-7.5f),
                 UIScaler.GetBottom(-3),
                 15f,
@@ -388,11 +389,12 @@ namespace Assets.Scripts.UI.Screens
                     game.config.data.Add("UserConfig", "rememberGame", next ? "1" : "0");
                     game.config.Save();
                 });
+            toggle.Row.SetBGColor(Color.clear);
         }
 
         private void DrawExitButton()
         {
-            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            var exitBtn = Assets.Scripts.UI.Widgets.UIWidgets.Button(
                 1,
                 UIScaler.GetBottom(-3),
                 8,
@@ -400,6 +402,7 @@ namespace Assets.Scripts.UI.Screens
                 CommonStringKeys.EXIT.Translate(),
                 Exit,
                 Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
+            new UIElementBorder(exitBtn, UITheme.Neutral.DestructiveInk);
         }
 
         private class GameSelectionInputHandler : MonoBehaviour

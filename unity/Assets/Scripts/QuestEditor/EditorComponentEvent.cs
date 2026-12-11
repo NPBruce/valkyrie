@@ -61,25 +61,29 @@ public class EditorComponentEvent : EditorComponent
 
         offset = AddEventTrigger(offset);
 
+        UIThemePalette theme = UITheme.Current;
+
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0, offset, 4, 1);
         ui.SetText(new StringKey("val", "X_COLON", AUDIO));
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset++, 10, 1);
+        ui.SetLocation(4, offset, 10, 1);
         ui.SetText(eventComponent.audio);
         ui.SetButton(delegate { SetAudio(); });
         new UIElementBorder(ui);
+        offset += 1.4f;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0, offset, 4, 1);
         ui.SetText(new StringKey("val", "X_COLON", MUSIC));
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(4, offset++, 1, 1);
-        ui.SetText(CommonStringKeys.PLUS, Color.green);
+        ui.SetLocation(4, offset, 1, 1);
+        ui.SetText(CommonStringKeys.PLUS, theme.Accent);
         ui.SetButton(delegate { AddMusic(0); });
-        new UIElementBorder(ui, Color.green);
+        new UIElementBorder(ui, theme.BorderDefault);
+        offset += 1.35f;
 
         int index;
         for (index = 0; index < eventComponent.music.Count; index++)
@@ -87,9 +91,9 @@ public class EditorComponentEvent : EditorComponent
             int i = index;
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
             ui.SetLocation(0.5f, offset, 1, 1);
-            ui.SetText(CommonStringKeys.MINUS, Color.red);
+            ui.SetText(CommonStringKeys.MINUS, theme.DestructiveInk);
             ui.SetButton(delegate { RemoveMusic(i); });
-            new UIElementBorder(ui, Color.red);
+            new UIElementBorder(ui, theme.DestructiveInk);
 
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
             ui.SetLocation(4, offset, 10, 1);
@@ -97,12 +101,13 @@ public class EditorComponentEvent : EditorComponent
             new UIElementBorder(ui);
 
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(14, offset++, 1, 1);
-            ui.SetText(CommonStringKeys.PLUS, Color.green);
+            ui.SetLocation(14, offset, 1, 1);
+            ui.SetText(CommonStringKeys.PLUS, theme.Accent);
             ui.SetButton(delegate { AddMusic(i + 1); });
-            new UIElementBorder(ui, Color.green);
+            new UIElementBorder(ui, theme.BorderDefault);
+            offset += 1.3f;
         }
-        offset++;
+        offset += 0.3f;
 
         if (game.gameType is D2EGameType)
         {
@@ -114,10 +119,11 @@ public class EditorComponentEvent : EditorComponent
         ui.SetText(ADD_COMPONENTS);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(18.5f, offset++, 1, 1);
-        ui.SetText(CommonStringKeys.PLUS, Color.green);
+        ui.SetLocation(18.5f, offset, 1, 1);
+        ui.SetText(CommonStringKeys.PLUS, theme.Accent);
         ui.SetButton(delegate { AddVisibility(true); });
-        new UIElementBorder(ui, Color.green);
+        new UIElementBorder(ui, theme.BorderDefault);
+        offset += 1.35f;
 
         for (index = 0; index < eventComponent.addComponents.Length; index++)
         {
@@ -131,10 +137,10 @@ public class EditorComponentEvent : EditorComponent
                 ui.SetLocation(0.5f, offset, 17, 1);
                 UIElement link = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
                 link.SetLocation(17.5f, offset, 1, 1);
-                link.SetText("<b>⇨</b>", Color.cyan);
+                link.SetText("<b>⇨</b>", theme.Accent);
                 link.SetTextAlignment(TextAnchor.LowerCenter);
                 link.SetButton(delegate { QuestEditorData.SelectComponent(eventComponent.addComponents[i]); });
-                new UIElementBorder(link, Color.cyan);
+                new UIElementBorder(link, theme.BorderActive);
             }
             else
             {
@@ -143,22 +149,24 @@ public class EditorComponentEvent : EditorComponent
             new UIElementBorder(ui);
 
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(18.5f, offset++, 1, 1);
-            ui.SetText(CommonStringKeys.MINUS, Color.red);
+            ui.SetLocation(18.5f, offset, 1, 1);
+            ui.SetText(CommonStringKeys.MINUS, theme.DestructiveInk);
             ui.SetButton(delegate { RemoveVisibility(i, true); });
-            new UIElementBorder(ui, Color.red);
+            new UIElementBorder(ui, theme.DestructiveInk);
+            offset += 1.3f;
         }
-        offset++;
+        offset += 0.3f;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(0.5f, offset, 18, 1);
         ui.SetText(REMOVE_COMPONENTS);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(18.5f, offset++, 1, 1);
-        ui.SetText(CommonStringKeys.PLUS, Color.green);
+        ui.SetLocation(18.5f, offset, 1, 1);
+        ui.SetText(CommonStringKeys.PLUS, theme.Accent);
         ui.SetButton(delegate { AddVisibility(false); });
-        new UIElementBorder(ui, Color.green);
+        new UIElementBorder(ui, theme.BorderDefault);
+        offset += 1.35f;
 
         for (index = 0; index < eventComponent.removeComponents.Length; index++)
         {

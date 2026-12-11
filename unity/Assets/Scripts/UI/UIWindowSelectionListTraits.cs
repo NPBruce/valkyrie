@@ -110,87 +110,77 @@ namespace Assets.Scripts.UI
             }
 
 
-            // Border
-            UIElement ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-18), 0, 36, 30);
-            ui.SetBGColor(new Color(0.035f, 0.045f, 0.07f, 0.97f));
-            new UIElementBorder(ui);
+            UIThemePalette theme = UITheme.Current;
+            float panelW = 37.0f;
+            float panelH = 25.8f;
+            float panelX = (UIScaler.GetWidthUnits() - panelW) * 0.5f;
+            float panelY = 1.1f;
 
-            // Title
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-10), 0, 20, 1);
-            ui.SetText(_title, new Color(0.95f, 0.88f, 0.68f));
-            ui.SetBGColor(Color.clear);
+            Assets.Scripts.UI.Widgets.UIWidgets.Panel(panelX, panelY, panelW, panelH, string.IsNullOrEmpty(_title) ? null : _title);
+
+            float innerX = panelX + 2.2f;
+            float innerW = panelW - 4.4f;
+            float topBarY = panelY + 1.85f;
 
             // Search Box
             searchUI = new UIElementSearchBox("", null);
-            searchUI.SetLocation(UIScaler.GetHCenter(6.5f), 1, 9, 1);
+            searchUI.SetLocation(innerX + innerW - 15.6f, topBarY, 10.0f, 1.45f);
             searchUI.SetText(searchString);
-            searchUI.SetPlaceholder(new StringKey("val","SEARCH_BY_ID"));
+            searchUI.SetPlaceholder(new StringKey("val", "SEARCH_BY_ID"));
             searchUI.SetSingleLine();
             searchUI.SetButton(delegate { searchString = searchUI.GetText(); Update(); });
-            new UIElementBorder(searchUI);
+            new UIElementBorder(searchUI, theme.BorderDefault);
 
-            // Sort Buttons
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(15.5f), 1, 1, 1);
+            // Sort Buttons (clear labeled pills instead of cryptic single characters)
+            UIElement ui = new UIElement();
+            ui.SetLocation(innerX + innerW - 5.2f, topBarY, 2.45f, 1.45f);
             ui.SetTextPadding(0);
             if (alphaSort)
             {
-                ui.SetText("1", new Color(0.65f, 0.72f, 0.82f));
-                ui.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.95f));
+                ui.SetText("ID", theme.MutedInk);
+                ui.SetBGColor(theme.Surface);
             }
             else
             {
-                if (reverseSort)
-                {
-                    ui.SetText("9", new Color(0.92f, 0.96f, 1f));
-                }
-                else
-                {
-                    ui.SetText("1", new Color(0.92f, 0.96f, 1f));
-                }
-                ui.SetBGColor(new Color(0.14f, 0.24f, 0.38f, 0.95f));
+                ui.SetText(reverseSort ? "ID ↓" : "ID ↑", theme.Accent);
+                ui.SetBGColor(theme.Elevated);
             }
+            ui.SetFontSize(UIScaler.GetSmallerFont());
             ui.SetButton(SortNumerical);
-            new UIElementBorder(ui);
+            new UIElementBorder(ui, alphaSort ? theme.BorderDefault : theme.BorderActive);
 
             ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(16.5f), 1, 1, 1);
+            ui.SetLocation(innerX + innerW - 2.45f, topBarY, 2.45f, 1.45f);
             ui.SetTextPadding(0);
             if (alphaSort)
             {
-                if (reverseSort)
-                {
-                    ui.SetText("Z", new Color(0.92f, 0.96f, 1f));
-                }
-                else
-                {
-                    ui.SetText("A", new Color(0.92f, 0.96f, 1f));
-                }
-                ui.SetBGColor(new Color(0.14f, 0.24f, 0.38f, 0.95f));
+                ui.SetText(reverseSort ? "Z-A" : "A-Z", theme.Accent);
+                ui.SetBGColor(theme.Elevated);
             }
             else
             {
-                ui.SetText("A", new Color(0.65f, 0.72f, 0.82f));
-                ui.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.95f));
+                ui.SetText("A-Z", theme.MutedInk);
+                ui.SetBGColor(theme.Surface);
             }
+            ui.SetFontSize(UIScaler.GetSmallerFont());
             ui.SetButton(SortAlpha);
-            new UIElementBorder(ui);
+            new UIElementBorder(ui, alphaSort ? theme.BorderActive : theme.BorderDefault);
 
+            float listTop = topBarY + 1.85f;
+            float listH = 18.0f;
             traitScrollArea = new UIElementScrollVertical();
-            traitScrollArea.SetLocation(UIScaler.GetHCenter(-17.5f), 2, 13, 25);
-            traitScrollArea.SetBGColor(new Color(0.025f, 0.035f, 0.055f, 0.92f));
-            new UIElementBorder(traitScrollArea);
+            traitScrollArea.SetLocation(innerX, listTop, 12.6f, listH);
+            traitScrollArea.SetBGColor(theme.Surface);
+            new UIElementBorder(traitScrollArea, theme.BorderDefault);
 
             float offset = 0;
             foreach (TraitGroup tg in traitGroups)
             {
                 ui = new UIElement(traitScrollArea.GetScrollTransform());
                 ui.SetLocation(0, offset, 12, 1);
-                ui.SetText("<b>" + tg.GetName() + "</b>", new Color(0.95f, 0.85f, 0.58f));
+                ui.SetText("<b>" + tg.GetName() + "</b>", theme.Accent);
                 ui.SetTextAlignment(TextAnchor.MiddleLeft);
-                ui.SetBGColor(new Color(0.08f, 0.10f, 0.16f, 0.98f));
+                ui.SetBGColor(theme.Elevated);
                 offset += 1.05f;
 
                 foreach (string s in tg.traits.Keys)
@@ -270,28 +260,38 @@ namespace Assets.Scripts.UI
 
             DrawItemList();
 
-            // Cancel button
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-4.5f), 28, 9, 1);
-            ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
-            ui.SetText(CommonStringKeys.CANCEL);
-            ui.SetButton(delegate
-            {
-                Destroyer.Dialog();
-                if (callAfterCancel)
+            // Cancel button inside panel bottom frame
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                UIScaler.GetHCenter(-5f),
+                23.6f,
+                10f,
+                1.9f,
+                CommonStringKeys.CANCEL.Translate(),
+                delegate
                 {
-                    _call(null);
-                }
-            });
-            new UIElementBorder(ui);
+                    Destroyer.Dialog();
+                    if (callAfterCancel)
+                    {
+                        _call(null);
+                    }
+                },
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
         }
 
         protected virtual void DrawItemList()
         {
+            UIThemePalette theme = UITheme.Current;
+            float panelW = 37.0f;
+            float panelX = (UIScaler.GetWidthUnits() - panelW) * 0.5f;
+            float innerX = panelX + 2.2f;
+            float innerW = panelW - 4.4f;
+            float itemX = innerX + 13.4f;
+            float itemW = innerW - 13.4f;
+
             UIElementScrollVertical itemScrollArea = new UIElementScrollVertical();
-            itemScrollArea.SetLocation(UIScaler.GetHCenter(-3.5f), 2, 21, 25);
-            itemScrollArea.SetBGColor(new Color(0.025f, 0.035f, 0.055f, 0.92f));
-            new UIElementBorder(itemScrollArea);
+            itemScrollArea.SetLocation(itemX, 4.8f, itemW, 18.0f);
+            itemScrollArea.SetBGColor(theme.Surface);
+            new UIElementBorder(itemScrollArea, theme.BorderDefault);
 
             List<SelectionItemTraits> toDisplay = new List<SelectionItemTraits>(traitItems.Values);
             if (alphaSort)

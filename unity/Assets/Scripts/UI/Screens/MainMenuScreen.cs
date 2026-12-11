@@ -38,31 +38,38 @@ namespace Assets.Scripts.UI.Screens
             }
             game.audioControl.PlayDefaultQuestMusic(music);
 
-            // Background image. 
+            // Background image with subtle atmospheric breathing motion
             UIElement bg = new UIElement();
             bg.SetLocation(0, 0, UIScaler.GetWidthUnits(), UIScaler.GetHeightUnits());
             bg.SetImage(Resources.Load($"sprites/GameBackground{game.gameType.TypeName()}") as Texture2D, true, AspectRatioFitter.AspectMode.EnvelopeParent);
+            bg.GetRectTransform().gameObject.AddComponent<MainMenuBackdropAnimator>();
 
-            // Name.  Should this be the banner, or better to print Valkyrie with the game font?
-            UIElement ui = new UIElement();
-            ui.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 3);
-            ui.SetText("Valkyrie");
-            ui.SetBGColor(Color.clear);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetLargeFont());
-            ui.SetTextOutline(Color.black, 1);
-            
-            
-           // Version type : alpha / beta should be displayed
-            // Version type : beta should be displayed
-            if (VersionManager.IsBeta(Game.Get().version))
+            // Valkyrie winged logo (fallback to text if banner sprite missing)
+            Texture2D bannerTex = Resources.Load("sprites/banner") as Texture2D;
+            if (bannerTex != null)
             {
-                ui = new UIElement();
-                ui.SetLocation(UIScaler.GetRight(-6), 1, 6, 3);
-                ui.SetText("beta version");
-                ui.SetTextAlignment(TextAnchor.MiddleLeft);
-                ui.SetFontSize(UIScaler.GetMediumFont());
-                ui.SetButton(delegate { TestCrash(); });
+                float bannerW = 13.5f;
+                float bannerH = 4.0f;
+                GameObject bannerObj = new GameObject("MainMenuLogo");
+                bannerObj.tag = Game.DIALOG;
+                bannerObj.transform.SetParent(game.uICanvas.transform, false);
+                RectTransform bannerRt = bannerObj.AddComponent<RectTransform>();
+                bannerRt.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0.45f * UIScaler.GetPixelsPerUnit(), bannerH * UIScaler.GetPixelsPerUnit());
+                bannerRt.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, (UIScaler.GetWidthUnits() - bannerW) * 0.5f * UIScaler.GetPixelsPerUnit(), bannerW * UIScaler.GetPixelsPerUnit());
+                Image bannerImg = bannerObj.AddComponent<Image>();
+                bannerImg.sprite = Sprite.Create(bannerTex, new Rect(0, 0, bannerTex.width, bannerTex.height), Vector2.zero, 1);
+                bannerImg.preserveAspect = true;
+                bannerImg.raycastTarget = false;
+            }
+            else
+            {
+                UIElement titleFallback = new UIElement();
+                titleFallback.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 3);
+                titleFallback.SetText("Valkyrie");
+                titleFallback.SetBGColor(Color.clear);
+                titleFallback.SetFont(game.gameType.GetHeaderFont());
+                titleFallback.SetFontSize(UIScaler.GetLargeFont());
+                titleFallback.SetTextOutline(Color.black, 1);
             }
 
             float menuButtonsX = UIScaler.GetWidthUnits() * 0.05f;
@@ -70,14 +77,22 @@ namespace Assets.Scripts.UI.Screens
             // Bespoke themed sidebar frame behind menu buttons
             Assets.Scripts.UI.Widgets.UIWidgets.Panel(menuButtonsX - 1.6f, 3.8f, ButtonWidth + 3.2f, 23.4f);
 
-            if (!string.IsNullOrEmpty(game.version))
+            // Unified version / beta badge in one framed pill
+            bool isBeta = VersionManager.IsBeta(game.version);
+            string verLabel = !string.IsNullOrEmpty(game.version)
+                ? ("v" + game.version + (isBeta ? "  BETA" : ""))
+                : (isBeta ? "BETA" : "");
+            if (!string.IsNullOrEmpty(verLabel))
             {
-                UIElement ver = new UIElement();
-                ver.SetLocation(UIScaler.GetRight(-8f), 0.8f, 6.5f, 1.4f);
-                ver.SetText("v" + game.version, UITheme.Current.MutedInk);
-                ver.SetFontSize(UIScaler.GetSmallerFont());
-                ver.SetTextAlignment(TextAnchor.MiddleRight);
-                ver.SetBGColor(Color.clear);
+                var verBtn = Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                    UIScaler.GetRight(-11.5f),
+                    0.6f,
+                    10.5f,
+                    1.55f,
+                    verLabel,
+                    isBeta ? (UnityEngine.Events.UnityAction)delegate { TestCrash(); } : null,
+                    Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+                verBtn.SetFontSize(UIScaler.GetSmallerFont());
             }
 
             // Button for start quest/scenario
@@ -103,7 +118,7 @@ namespace Assets.Scripts.UI.Screens
             }
             else
             {
-                ui = new UIElement();
+                UIElement ui = new UIElement();
                 ui.SetLocation(menuButtonsX, 7.6f, ButtonWidth, 2.0f);
                 ui.SetText(LOAD_QUEST, Color.grey);
                 ui.SetFont(game.gameType.GetHeaderFont());
@@ -303,6 +318,24 @@ namespace Assets.Scripts.UI.Screens
         public void Exit()
         {
             Application.Quit();
+        }
+
+        private class MainMenuBackdropAnimator : MonoBehaviour
+        {
+            private RectTransform rt;
+
+            private void Awake()
+            {
+                rt = GetComponent<RectTransform>();
+            }
+
+            private void Update()
+            {
+                if (rt == null) return;
+                float t = Time.unscaledTime * 0.25f;
+                float scale = 1.02f + 0.02f * Mathf.Sin(t);
+                rt.localScale = new Vector3(scale, scale, 1f);
+            }
         }
     }
 }

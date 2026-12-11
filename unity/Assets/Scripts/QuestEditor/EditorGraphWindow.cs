@@ -24,7 +24,7 @@ public class EditorGraphWindow
 
         // Validation Summary
         UIElement header = new UIElement();
-        header.SetLocation(2.8f, 2.5f, UIScaler.GetWidthUnits() - 13f, 1.8f);
+        header.SetLocation(2.8f, 2.35f, UIScaler.GetWidthUnits() - 13f, 1.3f);
         string summary = string.Format(
             "{0} events   |   {1} unreachable   |   {2} broken links",
             model.orderedNodes.Count,
@@ -36,6 +36,14 @@ public class EditorGraphWindow
         header.SetFontSize(UIScaler.GetSmallFont());
         header.SetBGColor(Color.clear);
 
+        // Legend Strip
+        UIElement legend = new UIElement();
+        legend.SetLocation(2.8f, 3.6f, UIScaler.GetWidthUnits() - 13f, 1.0f);
+        legend.SetText("Green: Connected   |   Amber: Leaf / End   |   Orange: Warning   |   Red: Unreachable   (Click any card to inspect)", theme.MutedInk);
+        legend.SetTextAlignment(TextAnchor.MiddleLeft);
+        legend.SetFontSize(UIScaler.GetSmallerFont());
+        legend.SetBGColor(Color.clear);
+
         // Close button
         Assets.Scripts.UI.Widgets.UIWidgets.Button(
             UIScaler.GetRight(-10.4f),
@@ -46,9 +54,9 @@ public class EditorGraphWindow
             Destroyer.Dialog,
             Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
 
-        // Scrollable graph canvas
+        // Scrollable graph canvas (supports both vertical and horizontal scrolling)
         UIElementScrollVertical scroll = new UIElementScrollVertical();
-        scroll.SetLocation(2.4f, 4.7f, UIScaler.GetWidthUnits() - 4.8f, UIScaler.GetHeightUnits() - 6.9f);
+        scroll.SetLocation(2.4f, 4.9f, UIScaler.GetWidthUnits() - 4.8f, UIScaler.GetHeightUnits() - 7.1f);
         scroll.SetBGColor(theme.Surface);
         new UIElementBorder(scroll, theme.BorderDefault);
 
@@ -56,6 +64,7 @@ public class EditorGraphWindow
         float nodeW = 9.0f;
         float nodeH = 3.2f;
         float rowH = 3.8f;
+        float maxX = 10f;
         float maxY = 4f;
 
         foreach (ScenarioGraphModel.Node node in model.orderedNodes)
@@ -63,6 +72,7 @@ public class EditorGraphWindow
             int col = node.depth >= 0 ? node.depth : model.maxDepth + 1;
             float x = 0.6f + col * colW;
             float y = 0.6f + node.row * rowH;
+            if (x + nodeW + 1f > maxX) maxX = x + nodeW + 1f;
             if (y + rowH > maxY) maxY = y + rowH;
 
             Color borderColor = Color.green;
@@ -96,5 +106,6 @@ public class EditorGraphWindow
         }
 
         scroll.SetScrollSize(maxY + 1f);
+        scroll.SetHorizontalScroll(maxX + 1f);
     }
 }

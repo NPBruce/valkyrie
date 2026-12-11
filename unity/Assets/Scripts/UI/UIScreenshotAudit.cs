@@ -49,11 +49,16 @@ namespace Assets.Scripts.UI
             yield return new WaitForSeconds(0.4f);
             yield return Capture("09_advanced_options.png");
 
-            // Capture Descent (Terrinoth Iron & Ember) skin previews
+            // Capture Descent (Arcane Cobalt & Molten Rune) skin previews
             GameType savedType = game.gameType;
             game.gameType = new D2EGameType();
             Destroyer.Dialog();
             yield return null;
+            GameStateManager.MainMenu();
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture("30_descent_main_menu.png");
+
+            Destroyer.Dialog();
             new OptionsScreen();
             yield return new WaitForSeconds(0.4f);
             yield return Capture("26_descent_options.png");
@@ -65,7 +70,31 @@ namespace Assets.Scripts.UI
             new WidgetGalleryScreen();
             yield return new WaitForSeconds(0.4f);
             yield return Capture("29_descent_widget_gallery.png");
+
+            Destroyer.Dialog();
+            yield return null;
+            new ContentSelectScreen();
+            yield return new WaitForSeconds(0.4f);
+            yield return Capture("31_descent_content_select.png");
+
+            Destroyer.Dialog();
+            yield return null;
+            new SaveSelectScreen();
+            yield return new WaitForSeconds(0.4f);
+            yield return Capture("32_descent_save_select.png");
+
+            Destroyer.Dialog();
+            yield return null;
+            GameStateManager.MainMenu();
+            yield return new WaitForSeconds(0.3f);
+            game.SelectEditQuest();
+            yield return new WaitForSeconds(0.4f);
+            yield return Capture("33_descent_quest_edit_selection.png");
+
+            Destroyer.Dialog();
             game.gameType = savedType;
+            GameStateManager.MainMenu();
+            yield return new WaitForSeconds(0.3f);
 
             new WidgetGalleryScreen();
             yield return new WaitForSeconds(0.4f);

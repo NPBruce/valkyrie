@@ -32,6 +32,7 @@ public class EditorComponent {
     public UIElementScrollVertical scrollArea;
 
     public static bool IsCollapsed = false;
+    private static bool lastCollapsed = false;
 
     // Update redraws the selection UI
     virtual public void Update()
@@ -46,6 +47,12 @@ public class EditorComponent {
             scrollPos = scrollArea.GetScrollPosition();
         }
         Clean();
+
+        if (IsCollapsed != lastCollapsed)
+        {
+            lastCollapsed = IsCollapsed;
+            ToolsButton.Refresh();
+        }
 
         if (IsCollapsed)
         {
@@ -70,7 +77,8 @@ public class EditorComponent {
 
         offset = AddComment(offset);
 
-        scrollArea.SetScrollSize(offset);
+        ClearStaticLabelBackgrounds(scrollArea.GetScrollTransform());
+        scrollArea.SetScrollSize(offset + 1.0f);
         scrollArea.SetScrollPosition(scrollPos);
 
         UIElement ui = new UIElement(Game.EDITOR);
@@ -124,8 +132,14 @@ public class EditorComponent {
     public void AddScrollArea()
     {
         scrollArea = new UIElementScrollVertical(Game.EDITOR);
-        scrollArea.SetLocation(0, 1.3f, 21, 28.7f);
+        scrollArea.SetLocation(0, 1.3f, 21, UIScaler.GetHeightUnits() - 1.3f);
         scrollArea.ApplyThemePanel();
+        RectTransform scrollRt = scrollArea.GetScrollTransform().GetComponent<RectTransform>();
+        if (scrollRt != null && scrollRt.parent is RectTransform viewportRt)
+        {
+            float ppu = UIScaler.GetPixelsPerUnit();
+            viewportRt.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 0.75f * ppu, 19.6f * ppu);
+        }
     }
 
     protected float AddSectionHeader(float offset, string title)
@@ -143,6 +157,22 @@ public class EditorComponent {
         divider.SetBGColor(theme.BorderDefault);
 
         return offset + 1.3f;
+    }
+
+    private static void ClearStaticLabelBackgrounds(Transform container)
+    {
+        if (container == null) return;
+        Sprite defaultFill = UIThemeSprites.GetRoundedFillSprite();
+        for (int i = 0; i < container.childCount; i++)
+        {
+            Transform child = container.GetChild(i);
+            var img = child.GetComponent<UnityEngine.UI.Image>();
+            if (img == null || img.sprite != defaultFill) continue;
+            if (child.GetComponent<UnityEngine.UI.Button>() != null) continue;
+            if (child.GetComponent<UnityEngine.UI.InputField>() != null) continue;
+            if (child.GetComponentInChildren<UnityEngine.UI.Text>(true) == null) continue;
+            img.color = Color.clear;
+        }
     }
 
     protected float AddFieldLabel(float offset, StringKey label)

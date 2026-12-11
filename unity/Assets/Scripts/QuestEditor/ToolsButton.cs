@@ -10,18 +10,30 @@ public class ToolsButton
 {
     private StringKey TOOLS = new StringKey("val", "TOOLS");
 
+    public static void Refresh()
+    {
+        foreach (GameObject go in GameObject.FindGameObjectsWithTag(Game.QUESTUI))
+        {
+            Object.Destroy(go);
+        }
+        new MenuButton();
+        new ToolsButton();
+    }
+
     public ToolsButton()
     {
         Game game = Game.Get();
         if (!game.editMode)
             return;
 
-        Color barBg = new Color(0.055f, 0.07f, 0.10f, 0.94f);
-        float availRight = Mathf.Max(18f, UIScaler.GetWidthUnits() - 21.5f);
+        UIThemePalette theme = UITheme.Current;
+        Color barBg = theme.Surface;
+        float leftEdge = EditorComponent.IsCollapsed ? 2.35f : 21.2f;
+        float availRight = Mathf.Max(18f, UIScaler.GetWidthUnits() - leftEdge - 0.3f);
 
         // Unified dark-glass top dock backdrop behind toolbar & quick-jump pills
         UIElement topDock = new UIElement(Game.QUESTUI);
-        topDock.SetLocation(21.2f, 0, UIScaler.GetWidthUnits() - 21.2f, 2.65f);
+        topDock.SetLocation(leftEdge, 0, UIScaler.GetWidthUnits() - leftEdge, 2.65f);
         topDock.ApplyThemePanel();
 
         float baseBarWidth = 31.2f;
@@ -70,10 +82,11 @@ public class ToolsButton
 
         ui = new UIElement(Game.QUESTUI);
         ui.SetLocation(xQuick, 0, wQuick, 1.3f);
-        ui.SetText("Quick Test", UITheme.Current.PositiveInk);
+        ui.SetText("Quick Test");
         ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetBGColor(barBg);
         ui.SetButton(QuickTest);
-        new UIElementBorder(ui, UITheme.Current.PositiveInk);
+        new UIElementBorder(ui);
 
         ui = new UIElement(Game.QUESTUI);
         ui.SetLocation(xSaveTest, 0, wSaveTest, 1.3f);
@@ -109,9 +122,8 @@ public class ToolsButton
         string[] quickCats = game.gameType is MoMGameType
             ? new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Puzzle", "QItem" }
             : new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Door", "QItem" };
-        float qx = 21.5f;
+        float qx = leftEdge + 0.3f;
         float qw = 3.2f;
-        UIThemePalette theme = UITheme.Current;
         string activeCat = GetActiveCategoryName(game);
         foreach (string cat in quickCats)
         {
@@ -277,47 +289,67 @@ public class ToolsButton
             Destroyer.Dialog();
             return;
         }
-        UIElement panel = new UIElement();
-        panel.SetLocation(UIScaler.GetHCenter(-13f), 3.5f, 26f, 22f);
-        panel.ApplyThemePanel();
 
-        UIElement title = new UIElement();
-        title.SetLocation(UIScaler.GetHCenter(-12f), 4.0f, 24f, 1.4f);
-        title.SetText("<b>Editor Shortcuts & Controls</b>", new Color(0.95f, 0.85f, 0.58f));
-        title.SetBGColor(Color.clear);
+        UIThemePalette theme = UITheme.Current;
+        float panelW = 29.0f;
+        float panelH = 23.8f;
+        float panelX = UIScaler.GetHCenter(-panelW * 0.5f);
+        float panelY = 2.4f;
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(panelX, panelY, panelW, panelH, "Editor Shortcuts & Controls");
 
-        string[] rows =
+        string[,] rows =
         {
-            "<b>Click Board</b>   Select Tile / Token directly",
-            "<b>Right-Drag</b>    Move selected Tile / Token (0.25 grid)",
-            "<b>Shift+R-Drag</b>  Free-move selected Tile / Token",
-            "<b>R / Shift+R</b>   Rotate selected Tile / Token ±90°",
-            "<b>Tab</b>           Collapse / Expand left inspector",
-            "<b>Ctrl + F</b>      Open Component Browser",
-            "<b>Ctrl + S</b>      Quick Save scenario",
-            "<b>F5</b>            Quick Test scenario",
-            "<b>Delete</b>        Delete selected component",
-            "<b>H / ?</b>         Toggle this shortcuts overlay",
-            "<b>Esc</b>           Close dialog / Cancel placement",
+            { "Click Board", "Select Tile / Token directly" },
+            { "Right-Drag", "Move selected Tile / Token (0.25 grid)" },
+            { "Shift + R-Drag", "Free-move selected Tile / Token" },
+            { "R / Shift + R", "Rotate selected Tile / Token ±90°" },
+            { "Tab", "Collapse / Expand left inspector" },
+            { "Ctrl + F", "Open Component Browser" },
+            { "Ctrl + S", "Quick Save scenario" },
+            { "F5", "Quick Test scenario" },
+            { "Delete", "Delete selected component" },
+            { "H / ?", "Toggle this shortcuts overlay" },
+            { "Esc", "Close dialog / Cancel placement" },
         };
-        float y = 6.0f;
-        foreach (string row in rows)
+
+        float rowX = panelX + 2.2f;
+        float rowW = panelW - 4.4f;
+        float keyW = 8.4f;
+        float y = panelY + 2.2f;
+
+        for (int i = 0; i < rows.GetLength(0); i++)
         {
-            UIElement line = new UIElement();
-            line.SetLocation(UIScaler.GetHCenter(-11.5f), y, 23f, 1.15f);
-            line.SetText(row, new Color(0.88f, 0.92f, 0.98f));
-            line.SetFontSize(UIScaler.GetSmallerFont());
-            line.SetTextAlignment(TextAnchor.MiddleLeft);
-            line.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.85f));
-            y += 1.3f;
+            Color rowBg = (i % 2 == 0) ? theme.Elevated : theme.Surface;
+
+            UIElement rowBgEl = new UIElement();
+            rowBgEl.SetLocation(rowX, y, rowW, 1.45f);
+            rowBgEl.SetBGColor(rowBg);
+
+            UIElement keyEl = new UIElement();
+            keyEl.SetLocation(rowX + 0.4f, y, keyW, 1.45f);
+            keyEl.SetText(rows[i, 0], theme.Accent);
+            keyEl.SetFontSize(UIScaler.GetSmallerFont());
+            keyEl.SetTextAlignment(TextAnchor.MiddleLeft);
+            keyEl.SetBGColor(Color.clear);
+
+            UIElement descEl = new UIElement();
+            descEl.SetLocation(rowX + keyW + 0.6f, y, rowW - keyW - 1.0f, 1.45f);
+            descEl.SetText(rows[i, 1], theme.PrimaryInk);
+            descEl.SetFontSize(UIScaler.GetSmallerFont());
+            descEl.SetTextAlignment(TextAnchor.MiddleLeft);
+            descEl.SetBGColor(Color.clear);
+
+            y += 1.58f;
         }
 
-        UIElement close = new UIElement();
-        close.SetLocation(UIScaler.GetHCenter(-4f), 23.8f, 8f, 1.3f);
-        close.SetText(CommonStringKeys.CLOSE, new Color(0.92f, 0.96f, 1f));
-        close.SetBGColor(new Color(0.10f, 0.14f, 0.22f, 0.95f));
-        close.SetButton(delegate { Destroyer.Dialog(); });
-        new UIElementBorder(close);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(-5.0f),
+            panelY + panelH - 3.0f,
+            10.0f,
+            1.95f,
+            CommonStringKeys.CLOSE.Translate(),
+            delegate { Destroyer.Dialog(); },
+            Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
     }
 
     private class EditorToolbarInputHandler : MonoBehaviour

@@ -35,34 +35,42 @@ namespace Assets.Scripts.UI
 
         public static Sprite GetPanelSprite()
         {
-            UIThemePalette palette = UITheme.Current;
-            if (palette.Name == "MoM")
+            return GetPanelSpriteFor(UITheme.Current.Name);
+        }
+
+        public static Sprite GetPanelSpriteFor(string themeName)
+        {
+            if (themeName == "MoM")
             {
                 return Load9SliceResource("sprites/theme/panel_mom", new Vector4(46, 46, 46, 46), resourcePanelCache)
-                    ?? GetFillSprite(palette.CornerStyle);
+                    ?? GetFillSprite(UITheme.MoM.CornerStyle);
             }
-            if (palette.Name == "Descent")
+            if (themeName == "Descent")
             {
                 return Load9SliceResource("sprites/theme/panel_descent", new Vector4(56, 56, 56, 56), resourcePanelCache)
-                    ?? GetFillSprite(palette.CornerStyle);
+                    ?? GetFillSprite(UITheme.Descent.CornerStyle);
             }
-            return GetFillSprite(palette.CornerStyle);
+            return GetFillSprite(UITheme.Neutral.CornerStyle);
         }
 
         public static Sprite GetButtonSprite()
         {
-            UIThemePalette palette = UITheme.Current;
-            if (palette.Name == "MoM")
+            return GetButtonSpriteFor(UITheme.Current.Name);
+        }
+
+        public static Sprite GetButtonSpriteFor(string themeName)
+        {
+            if (themeName == "MoM")
             {
                 return Load9SliceResource("sprites/theme/btn_mom", new Vector4(48, 28, 48, 28), resourceButtonCache)
-                    ?? GetFillSprite(palette.CornerStyle);
+                    ?? GetFillSprite(UITheme.MoM.CornerStyle);
             }
-            if (palette.Name == "Descent")
+            if (themeName == "Descent")
             {
                 return Load9SliceResource("sprites/theme/btn_descent", new Vector4(52, 28, 52, 28), resourceButtonCache)
-                    ?? GetFillSprite(palette.CornerStyle);
+                    ?? GetFillSprite(UITheme.Descent.CornerStyle);
             }
-            return GetFillSprite(palette.CornerStyle);
+            return GetFillSprite(UITheme.Neutral.CornerStyle);
         }
 
         private static Sprite Load9SliceResource(

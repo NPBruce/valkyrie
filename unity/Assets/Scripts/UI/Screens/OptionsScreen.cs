@@ -86,7 +86,7 @@ namespace Assets.Scripts.UI.Screens
         private void CreateLanguageElements(UIWidgetGrid grid)
         {
             UIWidgetCell hdr = grid.NextCell(0, 1.85f, customGap: 0.45f);
-            UIWidgets.SectionHeader(hdr.X, hdr.Y, hdr.W, hdr.H, LANGUAGE.Translate());
+            UIWidgets.SectionHeader(hdr.X, hdr.Y, hdr.W, hdr.H, "General / Display");
 
             UIWidgetCell row = grid.NextCell(0, 3.25f);
             CreateFieldLabel(row.X, row.Y, row.W, LANGUAGE.Translate());
