@@ -56,9 +56,9 @@ namespace Assets.Scripts.UI
                 iconRect.anchorMax = new Vector2(1f, 0.5f);
                 iconRect.pivot = new Vector2(1f, 0.5f);
                 
-                float iconSize = buttonWidth * 0.8f;
+                float iconSize = buttonWidth * 0.55f;
                 iconRect.sizeDelta = new Vector2(iconSize, iconSize);
-                iconRect.anchoredPosition = new Vector2(-0.1f * buttonWidth, 0);
+                iconRect.anchoredPosition = new Vector2(-0.22f * buttonWidth, 0);
 
                 // Now adjust the text padding so it doesn't overlap the icon
                 if (text != null)

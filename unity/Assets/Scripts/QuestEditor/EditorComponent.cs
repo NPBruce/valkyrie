@@ -81,23 +81,26 @@ public class EditorComponent {
         scrollArea.SetScrollSize(offset + 1.0f);
         scrollArea.SetScrollPosition(scrollPos);
 
+        UIThemePalette theme = UITheme.Current;
         UIElement ui = new UIElement(Game.EDITOR);
         ui.SetLocation(0, 0, 1.8f, 1.2f);
-        ui.SetText("<b>⇦</b>", new Color(0.55f, 0.85f, 1f));
+        ui.SetText("←", theme.Accent);
+        ui.SetFontSize(UIScaler.GetSmallFont());
         ui.SetTextAlignment(TextAnchor.MiddleCenter);
         ui.SetButton(delegate { QuestEditorData.Back(); });
-        ui.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.96f));
-        new UIElementBorder(ui, new Color(0.45f, 0.72f, 0.95f, 0.8f));
+        ui.SetBGColor(theme.Surface);
+        new UIElementBorder(ui, theme.BorderDefault);
 
         AddTitle();
 
         UIElement minBtn = new UIElement(Game.EDITOR);
         minBtn.SetLocation(19.2f, 0, 1.8f, 1.2f);
-        minBtn.SetText("<b>«</b>", new Color(0.75f, 0.82f, 0.9f));
+        minBtn.SetText("«", theme.PrimaryInk);
+        minBtn.SetFontSize(UIScaler.GetSmallFont());
         minBtn.SetTextAlignment(TextAnchor.MiddleCenter);
         minBtn.SetButton(delegate { IsCollapsed = true; Update(); });
-        minBtn.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.96f));
-        new UIElementBorder(minBtn);
+        minBtn.SetBGColor(theme.Surface);
+        new UIElementBorder(minBtn, theme.BorderDefault);
     }
 
     protected virtual void RefreshReference()

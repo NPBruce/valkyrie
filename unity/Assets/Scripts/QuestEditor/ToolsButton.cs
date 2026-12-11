@@ -122,12 +122,13 @@ public class ToolsButton
         handler.onSave = QuickSave;
         handler.onQuickTest = QuickTest;
 
-        // Left-aligned Component Category Quick-Jump tabs on the same single row
+        // Left-aligned Component Category Quick-Jump tabs sized to fit cleanly before '?'
         string[] quickCats = game.gameType is MoMGameType
             ? new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Puzzle", "QItem" }
             : new[] { "Quest", "Tile", "Token", "Event", "Spawn", "Door", "QItem" };
         float qx = leftEdge + 0.25f;
-        float qw = 1.85f * barScale;
+        float availLeft = Mathf.Max(10f, xHelp - qx - 0.5f);
+        float qw = Mathf.Min(2.4f, (availLeft - gap * (quickCats.Length - 1)) / quickCats.Length);
         string activeCat = GetActiveCategoryName(game);
         foreach (string cat in quickCats)
         {
@@ -137,6 +138,13 @@ public class ToolsButton
             qbtn.SetLocation(qx, rowY, qw, rowH);
             qbtn.SetText(captured == "QItem" ? "Item" : captured, isActive ? theme.Accent : theme.MutedInk);
             qbtn.SetFontSize(UIScaler.GetSmallerFont());
+            var qtxt = qbtn.GetRectTransform().GetComponentInChildren<UnityEngine.UI.Text>();
+            if (qtxt != null)
+            {
+                qtxt.resizeTextForBestFit = true;
+                qtxt.resizeTextMinSize = 8;
+                qtxt.resizeTextMaxSize = UIScaler.GetSmallerFont();
+            }
             qbtn.SetButton(delegate
             {
                 if (captured == "Quest") QuestEditorData.SelectQuest();

@@ -97,8 +97,8 @@ public class EditorGraphWindow
         scroll.SetBGColor(theme.Surface);
         new UIElementBorder(scroll, theme.BorderDefault);
 
-        float colW = 10.8f;
-        float nodeW = 8.8f;
+        float colW = 9.2f;
+        float nodeW = 8.3f;
         float nodeH = 3.2f;
         float rowH = 3.9f;
         float maxX = 10f;
@@ -108,7 +108,7 @@ public class EditorGraphWindow
         foreach (ScenarioGraphModel.Node node in model.orderedNodes)
         {
             int col = node.depth >= 0 ? node.depth : model.maxDepth + 1;
-            float x = 0.6f + col * colW;
+            float x = 0.5f + col * colW;
             float y = 0.6f + node.row * rowH;
             nodeRects[node.id] = new Rect(x, y, nodeW, nodeH);
             if (x + nodeW + 1f > maxX) maxX = x + nodeW + 1f;

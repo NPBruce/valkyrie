@@ -111,7 +111,7 @@ public class QuestEditSelection
         float totalFooterW = btnW * 4f + btnGap * 3f;
         float startBtnX = panelX + (panelW - totalFooterW) * 0.5f;
 
-        Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX, footerY, btnW, 2.2f, CommonStringKeys.BACK.Translate(), Cancel, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX, footerY, btnW, 2.2f, CommonStringKeys.BACK.Translate(), Cancel, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
         Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX + (btnW + btnGap), footerY, btnW, 2.2f, CommonStringKeys.DELETE.Translate(), Delete, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
         Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX + (btnW + btnGap) * 2f, footerY, btnW, 2.2f, CommonStringKeys.COPY.Translate(), Copy, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
         Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX + (btnW + btnGap) * 3f, footerY, btnW, 2.2f, CommonStringKeys.NEW.Translate(), delegate { NewQuestDialog(); }, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary);

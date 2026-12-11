@@ -100,34 +100,38 @@ namespace Assets.Scripts.UI
             if (_showSortButtons)
             {
                 ui = new UIElement();
-                ui.SetLocation(panelX + panelW - 5.4f, panelY + 1.55f, 1.4f, 1.25f);
+                ui.SetLocation(panelX + panelW - 7.5f, panelY + 1.55f, 2.45f, 1.25f);
+                ui.SetTextPadding(0);
                 if (alphaSort)
                 {
-                    ui.SetText("1", theme.MutedInk);
+                    ui.SetText("ID", theme.MutedInk);
                     ui.SetBGColor(theme.Surface);
                 }
                 else
                 {
-                    ui.SetText(reverseSort ? "9" : "1", theme.PrimaryInk);
+                    ui.SetText(reverseSort ? "ID ↓" : "ID ↑", theme.Accent);
                     ui.SetBGColor(theme.Elevated);
                 }
+                ui.SetFontSize(UIScaler.GetSmallerFont());
                 ui.SetButton(SortNumerical);
-                new UIElementBorder(ui, theme.BorderDefault);
+                new UIElementBorder(ui, alphaSort ? theme.BorderDefault : theme.BorderActive);
 
                 ui = new UIElement();
-                ui.SetLocation(panelX + panelW - 3.75f, panelY + 1.55f, 1.4f, 1.25f);
+                ui.SetLocation(panelX + panelW - 4.75f, panelY + 1.55f, 2.45f, 1.25f);
+                ui.SetTextPadding(0);
                 if (alphaSort)
                 {
-                    ui.SetText(reverseSort ? "Z" : "A", theme.PrimaryInk);
+                    ui.SetText(reverseSort ? "Z-A" : "A-Z", theme.Accent);
                     ui.SetBGColor(theme.Elevated);
                 }
                 else
                 {
-                    ui.SetText("A", theme.MutedInk);
+                    ui.SetText("A-Z", theme.MutedInk);
                     ui.SetBGColor(theme.Surface);
                 }
+                ui.SetFontSize(UIScaler.GetSmallerFont());
                 ui.SetButton(SortAlpha);
-                new UIElementBorder(ui, theme.BorderDefault);
+                new UIElementBorder(ui, alphaSort ? theme.BorderActive : theme.BorderDefault);
             }
 
             float listTop = _showSortButtons ? 4.1f : 2.9f;
