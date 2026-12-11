@@ -19,9 +19,10 @@ namespace Assets.Scripts.UI
 
             scrollBG = new GameObject("scrollBG");
             scrollBG.tag = tag;
-            scrollBG.AddComponent<UnityEngine.UI.Image>().color = Color.clear;
-            scrollBG.transform.SetParent(bg.transform);
-            scrollBG.AddComponent<UnityEngine.UI.RectMask2D>();
+            scrollBG.AddComponent<UnityEngine.UI.Image>().color = Color.white;
+            scrollBG.transform.SetParent(bg.transform, false);
+            var mask = scrollBG.AddComponent<UnityEngine.UI.Mask>();
+            mask.showMaskGraphic = false;
             UnityEngine.UI.ScrollRect scrollRect = scrollBG.AddComponent<UnityEngine.UI.ScrollRect>();
 
             scrollArea = new GameObject("scroll");
