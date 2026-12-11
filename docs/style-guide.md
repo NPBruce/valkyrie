@@ -136,11 +136,10 @@ Defined in [UIWidgetGrid.cs](file:///C:/Users/plbog/.gemini/antigravity/scratch/
 
 - **Migrated to `UIWidgets` / `UIWidgetGrid`**:
   - `WidgetGalleryScreen` (living component catalog)
-  - `OptionsScreen`
-  - `AdvancedOptionsScreen`
-  - `MainMenuScreen`
-- **Next Screens to Migrate**:
-  - `GameSelectionScreen`, `QuestSelectionScreen`, `ContentSelectScreen`, `SaveSelectScreen`, `QuestEditor` panels & modals.
+  - `OptionsScreen` & `AdvancedOptionsScreen`
+  - `MainMenuScreen` & `GameSelectionScreen`
+  - `SaveSelectScreen`, `ContentSelectScreen`, & `QuestSelectionScreen`
+  - `QuestEditSelection`, `EditorTools`, `EditorGraphWindow`, & `UIWindowSelectionList` modals
 - **Verification Gate**:
   - EditMode unit tests: `unity/Assets/UnitTests/Editor/UIWidgetsTests.cs` (`939/939` passing).
   - Visual diff suite: `tools/visual_diff/visual_diff.py` (`27/27` baselines including `28_mom_widget_gallery.png` and `29_descent_widget_gallery.png`).

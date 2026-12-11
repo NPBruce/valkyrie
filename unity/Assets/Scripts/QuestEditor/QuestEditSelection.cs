@@ -45,28 +45,37 @@ public class QuestEditSelection
             Object.Destroy(go);
 
         Assets.Scripts.UI.UIThemeSprites.AddScreenBackdrop();
+        Assets.Scripts.UI.UIThemePalette theme = Assets.Scripts.UI.UITheme.Current;
 
-        // Heading
-        UIElement ui = new UIElement();
-        ui.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 3);
-        ui.SetText(new StringKey("val","SELECT",game.gameType.QuestName()));
-        ui.SetFont(Game.Get().gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetLargeFont());
+        float totalW = UIScaler.GetWidthUnits();
+        float panelW = Mathf.Min(42.0f, totalW - 4.0f);
+        float panelH = 24.4f;
+        float panelX = (totalW - panelW) * 0.5f;
+        float panelY = 1.8f;
 
+        string title = new StringKey("val", "SELECT", game.gameType.QuestName()).Translate();
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(panelX, panelY, panelW, panelH, title);
+
+        var grid = new Assets.Scripts.UI.Widgets.UIWidgetGrid(panelX, panelY, panelW, panelH, columns: 1, rowGap: 0.65f);
+        float footerY = grid.CenterContentAndFooter(contentHeight: 16.4f, footerHeight: 2.2f, footerGap: 1.1f);
+
+        var searchCell = grid.NextCell(0, 1.65f, customGap: 0.65f);
         editSearchInput = new UIElementSearchBox();
-        editSearchInput.SetLocation(UIScaler.GetHCenter(-9f), 4.2f, 18f, 1.5f);
+        editSearchInput.SetLocation(searchCell.X + (searchCell.W - 18f) * 0.5f, searchCell.Y, 18f, searchCell.H);
         editSearchInput.SetText(editSearchFilter);
         editSearchInput.SetSingleLine();
         editSearchInput.SetPlaceholder(SEARCH_BY_NAME);
         editSearchInput.SetButton(delegate { PerformEditSearch(); });
-        new UIElementBorder(editSearchInput, Color.grey);
+        new UIElementBorder(editSearchInput, theme.BorderDefault);
 
+        var scrollCell = grid.NextCell(0, 14.1f, customGap: 0f);
         UIElementScrollVertical scrollArea = new UIElementScrollVertical();
-        scrollArea.SetLocation(1, 6.5f, UIScaler.GetWidthUnits() - 2f, 19.5f);
-        new UIElementBorder(scrollArea);
+        scrollArea.SetLocation(scrollCell.X, scrollCell.Y, scrollCell.W, scrollCell.H);
+        scrollArea.SetBGColor(theme.Surface);
+        new UIElementBorder(scrollArea, theme.BorderDefault);
 
         // List of quests
-        int offset = 0;
+        float offset = 0.4f;
         foreach (KeyValuePair<string, QuestData.Quest> q in questList)
         {
             string key = q.Key;
@@ -77,48 +86,35 @@ public class QuestEditSelection
             if (!editSearchFilter.Equals("") && !translation.ToLower().Contains(editSearchFilter.ToLower()))
                 continue;
 
-            ui = new UIElement(scrollArea.GetScrollTransform());
-            ui.SetLocation(1, offset, UIScaler.GetWidthUnits() - 5, 1.4f);
-            ui.SetText(new StringKey("val", "INDENT", translation), new Color(0.90f, 0.93f, 0.98f));
+            UIElement ui = new UIElement(scrollArea.GetScrollTransform());
+            ui.SetLocation(0.6f, offset, scrollCell.W - 2.2f, 1.8f);
+            ui.SetText(new StringKey("val", "INDENT", translation), theme.PrimaryInk);
+            ui.SetFont(game.gameType.GetHeaderFont());
+            ui.SetFontSize(UIScaler.GetSmallFont());
             ui.SetButton(delegate { Selection(key); });
-            ui.SetBGColor(new Color(0.07f, 0.09f, 0.14f, 0.94f));
-            new UIElementBorder(ui, new Color(0.45f, 0.56f, 0.72f, 0.45f));
-            offset += 2;
+            var rowImg = ui.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+            if (rowImg != null)
+            {
+                rowImg.sprite = Assets.Scripts.UI.UIThemeSprites.GetButtonSprite();
+                rowImg.type = UnityEngine.UI.Image.Type.Sliced;
+                rowImg.pixelsPerUnitMultiplier = 1.6f;
+                rowImg.color = Color.white;
+                var hover = ui.GetRectTransform().GetComponent<UIElementHover>();
+                if (hover != null) hover.SetBaseColor(Color.white);
+            }
+            offset += 2.2f;
         }
-        scrollArea.SetScrollSize(offset);
+        scrollArea.SetScrollSize(offset + 0.4f);
 
-        // Main menu
-        ui = new UIElement();
-        ui.SetLocation(1, UIScaler.GetBottom(-3), 8, 2);
-        ui.SetText(CommonStringKeys.BACK, Color.red);
-        ui.SetFont(Game.Get().gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetButton(Cancel);
-        new UIElementBorder(ui, Color.red);
-        // Delete a user quest
-        ui = new UIElement();
-        ui.SetLocation((UIScaler.GetRight() * 3 / 8) - 4, UIScaler.GetBottom(-3), 8, 2);
-        ui.SetText(CommonStringKeys.DELETE, Color.red);
-        ui.SetFont(Game.Get().gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetButton(Delete);
-        new UIElementBorder(ui, Color.red);
-        // Copy a quest
-        ui = new UIElement();
-        ui.SetLocation((UIScaler.GetRight() * 5 / 8) - 4, UIScaler.GetBottom(-3), 8, 2);
-        ui.SetText(CommonStringKeys.COPY);
-        ui.SetFont(Game.Get().gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetButton(Copy);
-        new UIElementBorder(ui);
-        // Create a new quest
-        ui = new UIElement();
-        ui.SetLocation(UIScaler.GetRight(-9), UIScaler.GetBottom(-3), 8, 2);
-        ui.SetText(CommonStringKeys.NEW);
-        ui.SetFont(Game.Get().gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetButton(delegate { NewQuestDialog(); });
-        new UIElementBorder(ui);
+        float btnW = 8.0f;
+        float btnGap = 1.0f;
+        float totalFooterW = btnW * 4f + btnGap * 3f;
+        float startBtnX = panelX + (panelW - totalFooterW) * 0.5f;
+
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX, footerY, btnW, 2.2f, CommonStringKeys.BACK.Translate(), Cancel, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX + (btnW + btnGap), footerY, btnW, 2.2f, CommonStringKeys.DELETE.Translate(), Delete, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX + (btnW + btnGap) * 2f, footerY, btnW, 2.2f, CommonStringKeys.COPY.Translate(), Copy, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(startBtnX + (btnW + btnGap) * 3f, footerY, btnW, 2.2f, CommonStringKeys.NEW.Translate(), delegate { NewQuestDialog(); }, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary);
     }
 
     public void Cancel()

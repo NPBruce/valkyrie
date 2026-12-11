@@ -67,7 +67,7 @@ namespace Assets.Scripts.UI.Widgets
 
             if (!string.IsNullOrEmpty(title))
             {
-                float titleW = Mathf.Min(w - 3.6f, Mathf.Max(12f, title.Length * 0.56f + 3.2f));
+                float titleW = Mathf.Min(w - 3.6f, Mathf.Max(12f, title.Length * 0.62f + 4.4f));
                 float titleX = x + (w - titleW) * 0.5f;
                 SectionHeader(titleX, y - 0.55f, titleW, 2.0f, title, isMainBanner: true);
             }
@@ -99,7 +99,10 @@ namespace Assets.Scripts.UI.Widgets
                 header.SetText(formatted, isMainBanner ? theme.PrimaryInk : theme.Accent);
             }
 
-            ApplyHeaderFont(header, isMainBanner ? UIScaler.GetMediumFont() : UIScaler.GetSmallFont(), isMainBanner);
+            int fontSize = isMainBanner
+                ? Mathf.RoundToInt(UIScaler.GetSmallFont() * 1.15f)
+                : UIScaler.GetSmallFont();
+            ApplyHeaderFont(header, fontSize, isMainBanner);
             return header;
         }
 

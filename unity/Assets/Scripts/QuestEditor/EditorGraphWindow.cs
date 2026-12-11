@@ -17,37 +17,40 @@ public class EditorGraphWindow
 
         ScenarioGraphModel model = ScenarioGraphModel.Build(game.CurrentQuest.qd);
 
-        // Backdrop panel
-        UIElement bg = new UIElement();
-        bg.SetLocation(0.5f, 0.5f, UIScaler.GetWidthUnits() - 1f, UIScaler.GetHeightUnits() - 1f);
-        bg.ApplyThemePanel();
+        UIThemePalette theme = UITheme.Current;
 
-        // Header + Validation Summary
+        // Backdrop panel
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(0.8f, 1.0f, UIScaler.GetWidthUnits() - 1.6f, UIScaler.GetHeightUnits() - 2.0f, "Scenario Node Graph");
+
+        // Validation Summary
         UIElement header = new UIElement();
-        header.SetLocation(2f, 1.5f, UIScaler.GetWidthUnits() - 12f, 2f);
+        header.SetLocation(2.8f, 2.5f, UIScaler.GetWidthUnits() - 13f, 1.8f);
         string summary = string.Format(
-            "Scenario Node Graph  |  {0} events  |  {1} unreachable  |  {2} broken links",
+            "{0} events   |   {1} unreachable   |   {2} broken links",
             model.orderedNodes.Count,
             model.unreachableCount,
             model.brokenLinkCount);
-        header.SetText(summary, model.brokenLinkCount > 0 || model.unreachableCount > 0 ? Color.yellow : Color.green);
+        header.SetText(summary, model.brokenLinkCount > 0 || model.unreachableCount > 0 ? theme.Accent : theme.PositiveInk);
+        header.SetTextAlignment(TextAnchor.MiddleLeft);
         header.SetFont(game.gameType.GetHeaderFont());
-        header.SetFontSize(UIScaler.GetMediumFont());
+        header.SetFontSize(UIScaler.GetSmallFont());
         header.SetBGColor(Color.clear);
 
         // Close button
-        UIElement closeBtn = new UIElement();
-        closeBtn.SetLocation(UIScaler.GetRight(-9f), 1.5f, 7f, 2f);
-        closeBtn.SetText(CommonStringKeys.CLOSE, Color.red);
-        closeBtn.SetFontSize(UIScaler.GetSmallFont());
-        closeBtn.SetButton(Destroyer.Dialog);
-        new UIElementBorder(closeBtn, Color.red);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetRight(-10.4f),
+            2.4f,
+            7.6f,
+            1.9f,
+            CommonStringKeys.CLOSE.Translate(),
+            Destroyer.Dialog,
+            Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
 
         // Scrollable graph canvas
         UIElementScrollVertical scroll = new UIElementScrollVertical();
-        scroll.SetLocation(1.5f, 3.8f, UIScaler.GetWidthUnits() - 3f, UIScaler.GetHeightUnits() - 4.8f);
-        scroll.SetBGColor(new Color(0.02f, 0.025f, 0.04f, 0.95f));
-        new UIElementBorder(scroll, new Color(1f, 1f, 1f, 0.22f));
+        scroll.SetLocation(2.4f, 4.7f, UIScaler.GetWidthUnits() - 4.8f, UIScaler.GetHeightUnits() - 6.9f);
+        scroll.SetBGColor(theme.Surface);
+        new UIElementBorder(scroll, theme.BorderDefault);
 
         float colW = 9.8f;
         float nodeW = 9.0f;
@@ -73,14 +76,22 @@ public class EditorGraphWindow
             string capturedId = node.id;
             UIElement card = new UIElement(scroll.GetScrollTransform());
             card.SetLocation(x, y, nodeW, nodeH);
-            card.SetText(node.id + "\n-> " + targetsPreview);
+            card.SetText(node.id + "\n-> " + targetsPreview, theme.PrimaryInk);
             card.SetFontSize(UIScaler.GetSmallerFont());
-            card.SetBGColor(new Color(0.06f, 0.08f, 0.11f, 0.95f));
+            card.SetBGColor(theme.Elevated);
             card.SetButton(delegate
             {
                 Destroyer.Dialog();
                 QuestEditorData.SelectComponent(capturedId);
             });
+            var cardTxt = card.GetRectTransform().GetComponentInChildren<UnityEngine.UI.Text>();
+            if (cardTxt != null)
+            {
+                cardTxt.verticalOverflow = VerticalWrapMode.Truncate;
+                cardTxt.resizeTextForBestFit = true;
+                cardTxt.resizeTextMinSize = 8;
+                cardTxt.resizeTextMaxSize = UIScaler.GetSmallerFont();
+            }
             new UIElementBorder(card, borderColor);
         }
 

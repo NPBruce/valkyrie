@@ -87,68 +87,65 @@ namespace Assets.Scripts.UI
         {
             Destroyer.Dialog();
 
-            // Modern dark-glass container
-            UIElement ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-12), 0.5f, 24, 29);
-            ui.SetBGColor(new Color(0.03f, 0.04f, 0.06f, 0.96f));
-            new UIElementBorder(ui);
+            UIThemePalette theme = UITheme.Current;
+            float panelW = 25.6f;
+            float panelH = 25.8f;
+            float panelX = (UIScaler.GetWidthUnits() - panelW) * 0.5f;
+            float panelY = 1.1f;
 
-            // Title
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-11), 0.7f, 19, 1.4f);
-            ui.SetText(_title, new Color(0.95f, 0.88f, 0.68f));
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetBGColor(Color.clear);
+            Assets.Scripts.UI.Widgets.UIWidgets.Panel(panelX, panelY, panelW, panelH, string.IsNullOrEmpty(_title) ? null : _title);
 
             // Sort Buttons
+            UIElement ui = null;
             if (_showSortButtons)
             {
                 ui = new UIElement();
-                ui.SetLocation(UIScaler.GetHCenter(8.5f), 0.8f, 1.3f, 1.2f);
+                ui.SetLocation(panelX + panelW - 5.4f, panelY + 1.55f, 1.4f, 1.25f);
                 if (alphaSort)
                 {
-                    ui.SetText("1", Color.grey);
-                    ui.SetBGColor(new Color(0.06f, 0.08f, 0.11f, 0.9f));
+                    ui.SetText("1", theme.MutedInk);
+                    ui.SetBGColor(theme.Surface);
                 }
                 else
                 {
-                    ui.SetText(reverseSort ? "9" : "1", Color.white);
-                    ui.SetBGColor(new Color(0.18f, 0.24f, 0.34f, 0.95f));
+                    ui.SetText(reverseSort ? "9" : "1", theme.PrimaryInk);
+                    ui.SetBGColor(theme.Elevated);
                 }
                 ui.SetButton(SortNumerical);
-                new UIElementBorder(ui);
+                new UIElementBorder(ui, theme.BorderDefault);
 
                 ui = new UIElement();
-                ui.SetLocation(UIScaler.GetHCenter(10.0f), 0.8f, 1.3f, 1.2f);
+                ui.SetLocation(panelX + panelW - 3.75f, panelY + 1.55f, 1.4f, 1.25f);
                 if (alphaSort)
                 {
-                    ui.SetText(reverseSort ? "Z" : "A", Color.white);
-                    ui.SetBGColor(new Color(0.18f, 0.24f, 0.34f, 0.95f));
+                    ui.SetText(reverseSort ? "Z" : "A", theme.PrimaryInk);
+                    ui.SetBGColor(theme.Elevated);
                 }
                 else
                 {
-                    ui.SetText("A", Color.grey);
-                    ui.SetBGColor(new Color(0.06f, 0.08f, 0.11f, 0.9f));
+                    ui.SetText("A", theme.MutedInk);
+                    ui.SetBGColor(theme.Surface);
                 }
                 ui.SetButton(SortAlpha);
-                new UIElementBorder(ui);
+                new UIElementBorder(ui, theme.BorderDefault);
             }
 
-            float listTop = 2.3f;
+            float listTop = _showSortButtons ? 4.1f : 2.9f;
             if (items.Count > 6)
             {
                 var searchBox = new UIElementEditable();
-                searchBox.SetLocation(UIScaler.GetHCenter(-11), 2.3f, 22, 1.4f);
+                searchBox.SetLocation(UIScaler.GetHCenter(-10.5f), listTop, 21f, 1.45f);
                 searchBox.SetText(filterText);
                 searchBox.SetSingleLine();
                 searchBox.SetButton(delegate { filterText = searchBox.GetText(); Update(); });
-                new UIElementBorder(searchBox);
-                listTop = 4.0f;
+                new UIElementBorder(searchBox, theme.BorderDefault);
+                listTop += 1.75f;
             }
 
             UIElementScrollVertical scrollArea = new UIElementScrollVertical();
-            scrollArea.SetLocation(UIScaler.GetHCenter(-11), listTop, 22, 27.0f - listTop);
-            new UIElementBorder(scrollArea);
+            scrollArea.SetLocation(UIScaler.GetHCenter(-10.5f), listTop, 21f, 23.1f - listTop);
+            scrollArea.SetBGColor(theme.Surface);
+            new UIElementBorder(scrollArea, theme.BorderDefault);
 
             List<SelectionItem> toDisplay = new List<SelectionItem>(items.Values);
             if (alphaSort)
@@ -176,7 +173,7 @@ namespace Assets.Scripts.UI
             {
                 string key = item.GetKey();
                 ui = new UIElement(scrollArea.GetScrollTransform());
-                ui.SetLocation(0.15f, lineNum * rowStride, 20.5f, rowH);
+                ui.SetLocation(0.15f, lineNum * rowStride, 19.5f, rowH);
                 Color itemCol = item.GetColor();
                 bool isDefault = itemCol == Color.white;
                 Color rowBg = isDefault
@@ -194,20 +191,22 @@ namespace Assets.Scripts.UI
 
             scrollArea.SetScrollSize(toDisplay.Count * rowStride);
 
-            // Cancel button
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-5f), 27.4f, 10, 1.6f);
-            ui.SetBGColor(new Color(0.12f, 0.03f, 0.04f, 0.92f));
-            ui.SetText(CommonStringKeys.CANCEL, Color.red);
-            ui.SetButton(delegate
-            {
-                Destroyer.Dialog();
-                if (callAfterCancel)
+            // Cancel button inside panel bottom frame
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                UIScaler.GetHCenter(-5f),
+                23.6f,
+                10f,
+                1.9f,
+                CommonStringKeys.CANCEL.Translate(),
+                delegate
                 {
-                    _call(null);
-                }
-            });
-            new UIElementBorder(ui, new Color(0.85f, 0.25f, 0.25f, 0.85f));
+                    Destroyer.Dialog();
+                    if (callAfterCancel)
+                    {
+                        _call(null);
+                    }
+                },
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
         }
 
         protected void SortNumerical()
