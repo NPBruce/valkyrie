@@ -50,15 +50,14 @@ public class PuzzlePipeWindow
     public void CreateWindow()
     {
         Destroyer.Dialog();
-        UIElement ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-10f), 1f, 20, 22);
-        new UIElementBorder(ui);
+        UIThemePalette theme = UITheme.Current;
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(UIScaler.GetHCenter(-11.5f), 0.8f, 23f, 24.5f, "Runic Conduit");
 
         bool solved = puzzle.Solved();
         bool[] connected = puzzle.GetConnectedCells();
-        float cellSize = 3f;
+        float cellSize = 2.8f;
         float startX = UIScaler.GetHCenter(-(puzzle.size * cellSize) / 2f);
-        float startY = 3f;
+        float startY = 3.5f;
 
         for (int r = 0; r < puzzle.size; r++)
         {
@@ -67,36 +66,29 @@ public class PuzzlePipeWindow
                 int rr = r;
                 int cc = c;
                 int idx = r * puzzle.size + c;
-                Color col = solved ? Color.green : (connected[idx] ? Color.cyan : Color.white);
+                Color col = solved ? theme.PositiveInk : (connected[idx] ? theme.Accent : theme.MutedInk);
 
-                ui = new UIElement();
+                UIElement ui = new UIElement();
                 ui.SetLocation(startX + c * cellSize, startY + r * cellSize, cellSize, cellSize);
+                ui.SetBGColor(connected[idx] ? theme.Elevated : theme.Surface);
                 ui.SetText(MaskGlyph(puzzle.GetEffectiveMask(r, c)), col);
                 ui.SetFontSize(UIScaler.GetLargeFont());
                 if (!solved)
                 {
                     ui.SetButton(delegate { puzzle.Rotate(rr, cc); CreateWindow(); });
                 }
-                new UIElementBorder(ui, col);
+                new UIElementBorder(ui, connected[idx] ? col : theme.BorderDefault);
             }
         }
 
-        if (solved)
-        {
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-5f), 19f, 10, 2);
-            ui.SetText(CommonStringKeys.FINISHED, Color.green);
-            ui.SetButton(delegate { Finish(true); });
-            new UIElementBorder(ui, Color.green);
-        }
-        else
-        {
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-5f), 19f, 10, 2);
-            ui.SetText(CommonStringKeys.CLOSE);
-            ui.SetButton(delegate { Finish(false); });
-            new UIElementBorder(ui);
-        }
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(-5f),
+            21.2f,
+            10f,
+            2.0f,
+            solved ? CommonStringKeys.FINISHED.Translate() : CommonStringKeys.CLOSE.Translate(),
+            delegate { Finish(solved); },
+            solved ? Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary : Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
     }
 
     private void Finish(bool solved)

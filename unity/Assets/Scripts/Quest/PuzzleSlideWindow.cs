@@ -33,9 +33,9 @@ public class PuzzleSlideWindow
     public void CreateWindow()
     {
         Destroyer.Dialog();
-        UIElement ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-14f), 0.5f, 28, 22);
-        new UIElementBorder(ui);
+        UIThemePalette theme = UITheme.Current;
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(UIScaler.GetHCenter(-15.5f), 0.5f, 31f, 26.8f, "Sliding Block");
+        UIElement ui;
 
         // Puzzle goes here
         GameObject background = new GameObject("puzzleContent");
@@ -54,66 +54,60 @@ public class PuzzleSlideWindow
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(6.5f), 3, 7, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.SKILL));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.SKILL), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(8.5f), 5, 3, 2);
-        ui.SetText(EventManager.OutputSymbolReplace(questPuzzle.skill));
+        ui.SetText(EventManager.OutputSymbolReplace(questPuzzle.skill), theme.Accent);
+        ui.SetBGColor(theme.Surface);
         ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        new UIElementBorder(ui, theme.BorderDefault);
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(6.5f), 12.5f, 7, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.MOVES));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.MOVES), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(8.5f), 14.5f, 3, 2);
-        ui.SetText((puzzle.moves - lastMoves).ToString());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        ui.SetText((puzzle.moves - lastMoves).ToString(), theme.PrimaryInk);
+        ui.SetBGColor(theme.Surface);
+        ui.SetFontSize(UIScaler.GetSmallFont());
+        new UIElementBorder(ui, theme.BorderDefault);
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(6.5f), 17, 7, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.TOTAL_MOVES));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.TOTAL_MOVES), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(8.5f), 19, 3, 2);
-        ui.SetText(puzzle.moves.ToString());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        ui.SetText(puzzle.moves.ToString(), theme.PrimaryInk);
+        ui.SetBGColor(theme.Surface);
+        ui.SetFontSize(UIScaler.GetSmallFont());
+        new UIElementBorder(ui, theme.BorderDefault);
 
-        ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-13), 23.5f, 8, 2);
-        if (puzzle.Solved())
-        {
-            ui.SetText(CommonStringKeys.CLOSE, Color.grey);
-            new UIElementBorder(ui, Color.grey);
-        }
-        else
-        {
-            ui.SetText(CommonStringKeys.CLOSE);
-            new UIElementBorder(ui);
-            ui.SetButton(Close);
-        }
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(-13f),
+            23.5f,
+            8f,
+            2.0f,
+            CommonStringKeys.CLOSE.Translate(),
+            puzzle.Solved() ? null : (UnityEngine.Events.UnityAction)Close,
+            Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
 
-        ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(5), 23.5f, 8, 2);
-        if (!puzzle.Solved())
-        {
-            ui.SetText(eventData.GetButtons()[0].GetLabel(), Color.grey);
-            new UIElementBorder(ui, Color.grey);
-        }
-        else
-        {
-            ui.SetText(eventData.GetButtons()[0].GetLabel());
-            new UIElementBorder(ui);
-            ui.SetButton(Finished);
-        }
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(5f),
+            23.5f,
+            8f,
+            2.0f,
+            eventData.GetButtons()[0].GetLabel().Translate(),
+            puzzle.Solved() ? (UnityEngine.Events.UnityAction)Finished : null,
+            puzzle.Solved() ? Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary : Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
     }
 
     public void Close()
@@ -155,7 +149,7 @@ public class PuzzleSlideWindow
             bLine[i].AddComponent<CanvasRenderer>();
             bLine[i].transform.SetParent(trans);
             UnityEngine.UI.Image blImage = bLine[i].AddComponent<UnityEngine.UI.Image>();
-            blImage.color = Color.white;
+            blImage.color = UITheme.Current.BorderDefault;
         }
 
         // Set the thickness of the lines
@@ -188,15 +182,16 @@ public class PuzzleSlideWindow
 
     public void CreateBlock(PuzzleSlide.Block block, RectTransform pos, bool target = false)
     {
-        Color borderColour = Color.yellow;
-        Color bgColour = new Color(0.6f, 0.6f, 0f, 1f);
+        UIThemePalette theme = UITheme.Current;
+        Color borderColour = theme.BorderActive;
+        Color bgColour = theme.Elevated;
 
         // Create object
         GameObject blockGO = new GameObject("puzzleBlock");
         if (block.target)
         {
-            borderColour = Color.red;
-            bgColour = new Color(0.8f, 0.0f, 0f, 1f);
+            borderColour = theme.DestructiveInk;
+            bgColour = theme.DestructiveBg;
         }
         blockGO.tag = Game.DIALOG;
 

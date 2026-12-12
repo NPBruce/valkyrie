@@ -267,6 +267,54 @@ namespace Assets.Scripts.UI
                         game.StartQuest(firstQuest);
                         yield return new WaitForSeconds(1.5f);
                         yield return Capture("25_in_game_hud.png");
+
+                        // Capture all 7 re-themed puzzle windows
+                        string[] puzzleClasses = { "code", "slide", "tower", "lock", "pipe", "rotate", "image" };
+                        string[] puzzleFiles =
+                        {
+                            "34_puzzle_code.png",
+                            "35_puzzle_slide.png",
+                            "36_puzzle_tower.png",
+                            "37_puzzle_lock.png",
+                            "38_puzzle_pipe.png",
+                            "39_puzzle_rotate.png",
+                            "40_puzzle_image.png",
+                        };
+                        string firstPuzzleImg = "";
+                        if (game.cd != null)
+                        {
+                            foreach (string pk in game.cd.Keys<PuzzleData>())
+                            {
+                                firstPuzzleImg = pk;
+                                break;
+                            }
+                        }
+                        for (int pi = 0; pi < puzzleClasses.Length; pi++)
+                        {
+                            UnityEngine.Random.InitState(42 + pi);
+                            var qp = new QuestData.Puzzle("AuditPuzzle_" + puzzleClasses[pi]);
+                            qp.puzzleClass = puzzleClasses[pi];
+                            qp.puzzleLevel = 3;
+                            qp.puzzleAltLevel = 3;
+                            qp.skill = "{strength}";
+                            qp.imageType = firstPuzzleImg;
+                            game.CurrentQuest.qd.components[qp.sectionName] = qp;
+                            var ev = new EventManager.Event(qp.sectionName);
+
+                            if (qp.puzzleClass == "code") new PuzzleCodeWindow(ev);
+                            else if (qp.puzzleClass == "slide") new PuzzleSlideWindow(ev);
+                            else if (qp.puzzleClass == "tower") new PuzzleTowerWindow(ev);
+                            else if (qp.puzzleClass == "lock") new PuzzleLockWindow(ev);
+                            else if (qp.puzzleClass == "pipe") new PuzzlePipeWindow(ev);
+                            else if (qp.puzzleClass == "rotate") new PuzzleRotateWindow(ev);
+                            else if (qp.puzzleClass == "image" && !string.IsNullOrEmpty(firstPuzzleImg)) new PuzzleImageWindow(ev);
+                            else continue;
+
+                            yield return new WaitForSeconds(0.35f);
+                            yield return Capture(puzzleFiles[pi]);
+                            Destroyer.Dialog();
+                            yield return null;
+                        }
                     }
                 }
             }

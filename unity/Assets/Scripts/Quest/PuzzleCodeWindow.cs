@@ -44,9 +44,9 @@ public class PuzzleCodeWindow
     public void CreateWindow()
     {
         Destroyer.Dialog();
-        UIElement ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-14f), 0.5f, 28, 22);
-        new UIElementBorder(ui);
+        UIThemePalette theme = UITheme.Current;
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(UIScaler.GetHCenter(-15.5f), 0.5f, 31f, 26.5f, "Cipher Lock");
+        UIElement ui;
 
         // Puzzle goes here
         float hPos = UIScaler.GetHCenter(-13f);
@@ -56,12 +56,12 @@ public class PuzzleCodeWindow
             {
                 int tmp = i;
                 ui = new UIElement();
-                ui.SetLocation(hPos, 1.5f, 2, 2);
-                ui.SetText(buttons[i].label, Color.black);
+                ui.SetLocation(hPos, 3.0f, 2, 2);
+                ui.SetText(buttons[i].label, theme.PrimaryInk);
                 ui.SetFontSize(UIScaler.GetMediumFont());
                 ui.SetButton(delegate { GuessAdd(tmp); });
                 ui.SetImage(buttons[i].image);
-                ui.SetBGColor(new Color(1, 1, 1, 0.9f));
+                ui.SetBGColor(theme.Surface);
                 hPos += 2.5f;
             }
             hPos = UIScaler.GetHCenter(-13f);
@@ -71,45 +71,48 @@ public class PuzzleCodeWindow
                 {
                     int tmp = i - 1;
                     ui = new UIElement();
-                    ui.SetLocation(hPos, 4, 2, 2);
-                    ui.SetText(buttons[guess[tmp]].label, Color.black);
+                    ui.SetLocation(hPos, 5.3f, 2, 2);
+                    ui.SetText(buttons[guess[tmp]].label, theme.PrimaryInk);
                     ui.SetFontSize(UIScaler.GetMediumFont());
                     ui.SetButton(delegate { GuessRemove(tmp); });
                     ui.SetImage(buttons[guess[tmp]].image);
-                    ui.SetBGColor(new Color(1, 1, 1, 0.9f));
+                    ui.SetBGColor(theme.Surface);
                 }
                 else
                 {
                     ui = new UIElement();
-                    ui.SetLocation(hPos, 4, 2, 2);
-                    new UIElementBorder(ui);
+                    ui.SetLocation(hPos, 5.3f, 2, 2);
+                    new UIElementBorder(ui, theme.BorderDefault);
                 }
                 hPos += 2.5f;
             }
         }
 
         ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(), 2.75f, 5, 2);
-        ui.SetText(PUZZLE_GUESS);
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetLocation(UIScaler.GetHCenter(), 4.1f, 5, 2);
+        ui.SetText(PUZZLE_GUESS, theme.PrimaryInk);
+        ui.SetFontSize(UIScaler.GetSmallFont());
         ui.SetButton(Guess);
-        new UIElementBorder(ui);
+        new UIElementBorder(ui, theme.BorderActive);
 
         ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(6f), 1.5f, 7, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.SKILL));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetLocation(UIScaler.GetHCenter(6f), 3.0f, 7, 2);
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.SKILL), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(8), 4, 3, 2);
-        ui.SetText(EventManager.OutputSymbolReplace(questPuzzle.skill));
+        ui.SetLocation(UIScaler.GetHCenter(8), 5.3f, 3, 2);
+        ui.SetText(EventManager.OutputSymbolReplace(questPuzzle.skill), theme.Accent);
+        ui.SetBGColor(theme.Surface);
         ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        new UIElementBorder(ui, theme.BorderDefault);
 
         // Guesses window
         UIElementScrollVertical scrollArea = new UIElementScrollVertical();
-        scrollArea.SetLocation(UIScaler.GetHCenter(-13.5f), 6.5f, 27, 13f);
-        new UIElementBorder(scrollArea);
+        scrollArea.SetLocation(UIScaler.GetHCenter(-13.5f), 8.0f, 27, 11.2f);
+        scrollArea.SetBGColor(theme.Surface);
+        new UIElementBorder(scrollArea, theme.BorderDefault);
         scrollArea.SetScrollSize(1 + (puzzle.guess.Count * 2.5f));
 
         float vPos = 0.5f;
@@ -120,11 +123,11 @@ public class PuzzleCodeWindow
             {
                 ui = new UIElement(scrollArea.GetScrollTransform());
                 ui.SetLocation(hPos, vPos, 2, 2);
-                ui.SetText(buttons[i].label, Color.black);
-                ui.SetBGColor(new Color(1, 1, 1, 0.9f));
+                ui.SetText(buttons[i].label, theme.PrimaryInk);
+                ui.SetBGColor(theme.Surface);
                 ui.SetFontSize(UIScaler.GetMediumFont());
                 ui.SetImage(buttons[i].image);
-                new UIElementBorder(ui);
+                new UIElementBorder(ui, theme.BorderDefault);
                 hPos += 2.5f;
             }
 
@@ -155,55 +158,47 @@ public class PuzzleCodeWindow
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(-11f), 20f, 6, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.MOVES));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.MOVES), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(-5), 20, 3, 2);
-        ui.SetText((puzzle.guess.Count - previousMoves).ToString());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        ui.SetText((puzzle.guess.Count - previousMoves).ToString(), theme.PrimaryInk);
+        ui.SetBGColor(theme.Surface);
+        ui.SetFontSize(UIScaler.GetSmallFont());
+        new UIElementBorder(ui, theme.BorderDefault);
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(-2f), 20f, 10, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.TOTAL_MOVES));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.TOTAL_MOVES), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(8), 20, 3, 2);
-        ui.SetText(puzzle.guess.Count.ToString());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        ui.SetText(puzzle.guess.Count.ToString(), theme.PrimaryInk);
+        ui.SetBGColor(theme.Surface);
+        ui.SetFontSize(UIScaler.GetSmallFont());
+        new UIElementBorder(ui, theme.BorderDefault);
 
-        ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-13), 23.5f, 8, 2);
-        if (puzzle.Solved())
-        {
-            ui.SetText(CommonStringKeys.CLOSE, Color.grey);
-            new UIElementBorder(ui, Color.grey);
-        }
-        else
-        {
-            ui.SetText(CommonStringKeys.CLOSE);
-            new UIElementBorder(ui);
-            ui.SetButton(Close);
-        }
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(-13f),
+            23.2f,
+            8f,
+            2.0f,
+            CommonStringKeys.CLOSE.Translate(),
+            puzzle.Solved() ? null : (UnityEngine.Events.UnityAction)Close,
+            Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
 
-        ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(5), 23.5f, 8, 2);
-        if (!puzzle.Solved())
-        {
-            ui.SetText(eventData.GetButtons()[0].GetLabel(), Color.grey);
-            new UIElementBorder(ui, Color.grey);
-        }
-        else
-        {
-            ui.SetText(eventData.GetButtons()[0].GetLabel());
-            new UIElementBorder(ui);
-            ui.SetButton(Finished);
-        }
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(5f),
+            23.2f,
+            8f,
+            2.0f,
+            eventData.GetButtons()[0].GetLabel().Translate(),
+            puzzle.Solved() ? (UnityEngine.Events.UnityAction)Finished : null,
+            puzzle.Solved() ? Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary : Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
     }
 
     public void GuessAdd(int symbolType)

@@ -31,43 +31,33 @@ public class PuzzleRotateWindow
     public void CreateWindow()
     {
         Destroyer.Dialog();
-        UIElement ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-10f), 1f, 20, 22);
-        new UIElementBorder(ui);
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(UIScaler.GetHCenter(-11.5f), 0.8f, 23f, 24.5f, "Dial Lock");
 
         bool solved = puzzle.Solved();
-        float y = 3f;
+        float y = 3.8f;
         for (int i = 0; i < puzzle.dialCount; i++)
         {
             int idx = i;
-            Color col = puzzle.positions[i] == 0 ? Color.green : Color.white;
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-6f), y, 12, 2);
-            ui.SetText("Dial " + (i + 1) + ": " + puzzle.positions[i] + " / " + puzzle.segments, col);
-            if (!solved)
-            {
-                ui.SetButton(delegate { puzzle.RotateDial(idx); CreateWindow(); });
-            }
-            new UIElementBorder(ui, col);
-            y += 2.4f;
+            bool aligned = puzzle.positions[i] == 0;
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                UIScaler.GetHCenter(-7f),
+                y,
+                14f,
+                2.1f,
+                "Dial " + (i + 1) + ": " + puzzle.positions[i] + " / " + puzzle.segments,
+                solved ? null : (UnityEngine.Events.UnityAction)delegate { puzzle.RotateDial(idx); CreateWindow(); },
+                aligned ? Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.ActiveTab : Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+            y += 2.6f;
         }
 
-        if (solved)
-        {
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-5f), 19f, 10, 2);
-            ui.SetText(CommonStringKeys.FINISHED, Color.green);
-            ui.SetButton(delegate { Finish(true); });
-            new UIElementBorder(ui, Color.green);
-        }
-        else
-        {
-            ui = new UIElement();
-            ui.SetLocation(UIScaler.GetHCenter(-5f), 19f, 10, 2);
-            ui.SetText(CommonStringKeys.CLOSE);
-            ui.SetButton(delegate { Finish(false); });
-            new UIElementBorder(ui);
-        }
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(-5f),
+            21.2f,
+            10f,
+            2.0f,
+            solved ? CommonStringKeys.FINISHED.Translate() : CommonStringKeys.CLOSE.Translate(),
+            delegate { Finish(solved); },
+            solved ? Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary : Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
     }
 
     private void Finish(bool solved)

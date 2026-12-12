@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 56c2f65114ca4a7449a83d09480654fa
+guid: e97c668b5b13fc3469fb7aecaad43882
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -118,10 +118,10 @@ TextureImporter:
       name: lock_tumbler_h_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1344
-        height: 756
+        x: 74
+        y: 248
+        width: 1196
+        height: 260
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

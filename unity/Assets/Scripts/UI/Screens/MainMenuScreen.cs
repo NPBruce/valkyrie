@@ -38,11 +38,12 @@ namespace Assets.Scripts.UI.Screens
             }
             game.audioControl.PlayDefaultQuestMusic(music);
 
-            // Background image with subtle atmospheric breathing motion
+            // Background image with looping video (when available) and subtle breathing fallback
             UIElement bg = new UIElement();
             bg.SetLocation(0, 0, UIScaler.GetWidthUnits(), UIScaler.GetHeightUnits());
             bg.SetImage(Resources.Load($"sprites/GameBackground{game.gameType.TypeName()}") as Texture2D, true, AspectRatioFitter.AspectMode.EnvelopeParent);
             bg.GetRectTransform().gameObject.AddComponent<MainMenuBackdropAnimator>();
+            TryAttachBackdropVideo(bg, game.gameType);
 
             // Valkyrie winged logo (fallback to text if banner sprite missing)
             Texture2D bannerTex = Resources.Load("sprites/banner") as Texture2D;
@@ -318,6 +319,65 @@ namespace Assets.Scripts.UI.Screens
         public void Exit()
         {
             Application.Quit();
+        }
+
+        private static void TryAttachBackdropVideo(UIElement bg, GameType gameType)
+        {
+            if (bg == null || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+
+            string fileName = gameType is MoMGameType ? "bg_mom_loop.mp4" : "bg_descent_loop.mp4";
+            string videoPath = System.IO.Path.Combine(Application.streamingAssetsPath, "theme", fileName);
+            if (!System.IO.File.Exists(videoPath))
+                return;
+
+            var videoObj = new GameObject("MainMenuBackdropVideo");
+            videoObj.tag = Game.DIALOG;
+            videoObj.transform.SetParent(bg.GetTransform(), false);
+            var rt = videoObj.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var raw = videoObj.AddComponent<RawImage>();
+            raw.color = Color.clear;
+            raw.raycastTarget = false;
+
+            var renderTex = new RenderTexture(1920, 1080, 0);
+            raw.texture = renderTex;
+
+            var player = videoObj.AddComponent<UnityEngine.Video.VideoPlayer>();
+            player.playOnAwake = false;
+            player.source = UnityEngine.Video.VideoSource.Url;
+            player.url = videoPath;
+            player.isLooping = true;
+            player.audioOutputMode = UnityEngine.Video.VideoAudioOutputMode.None;
+            player.renderMode = UnityEngine.Video.VideoRenderMode.RenderTexture;
+            player.targetTexture = renderTex;
+            player.aspectRatio = UnityEngine.Video.VideoAspectRatio.FitOutside;
+            player.prepareCompleted += _ =>
+            {
+                if (raw != null) raw.color = Color.white;
+                player.Play();
+            };
+
+            var cleanup = videoObj.AddComponent<RenderTextureCleanup>();
+            cleanup.target = renderTex;
+            player.Prepare();
+        }
+
+        private class RenderTextureCleanup : MonoBehaviour
+        {
+            public RenderTexture target;
+            private void OnDestroy()
+            {
+                if (target != null)
+                {
+                    target.Release();
+                    Destroy(target);
+                }
+            }
         }
 
         private class MainMenuBackdropAnimator : MonoBehaviour

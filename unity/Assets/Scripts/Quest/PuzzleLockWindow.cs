@@ -31,18 +31,17 @@ public class PuzzleLockWindow
     public void CreateWindow()
     {
         Destroyer.Dialog();
-        UIElement ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-10f), 1f, 20, 22);
-        new UIElementBorder(ui);
+        UIThemePalette theme = UITheme.Current;
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(UIScaler.GetHCenter(-11.5f), 0.8f, 23f, 24.5f, "Lockbox Puzzle");
 
         bool solved = puzzle.Solved();
-        float cell = 2.4f;
+        float cell = 2.1f;
         float startX = UIScaler.GetHCenter(-(PuzzleLock.GridSize * cell) / 2f);
-        float startY = 2.5f;
+        float startY = 3.5f;
 
         // Draw 6x6 lockbox board texture & exit keyhole marker
         UIElement gridBg = new UIElement();
-        gridBg.SetLocation(startX, startY, PuzzleLock.GridSize * cell, PuzzleLock.GridSize * cell);
+        gridBg.SetLocation(startX - 0.6f, startY - 0.6f, PuzzleLock.GridSize * cell + 1.2f, PuzzleLock.GridSize * cell + 1.2f);
         Texture2D boardTex = Resources.Load<Texture2D>("Sprites/PuzzleLock/lock_board");
         if (boardTex != null)
         {
@@ -50,15 +49,15 @@ public class PuzzleLockWindow
         }
         else
         {
-            gridBg.SetBGColor(new Color(0.08f, 0.08f, 0.1f, 0.9f));
+            gridBg.SetBGColor(theme.Surface);
         }
-        new UIElementBorder(gridBg, new Color(0.75f, 0.6f, 0.28f, 0.9f));
+        new UIElementBorder(gridBg, theme.BorderDefault);
 
         UIElement exitMarker = new UIElement();
         exitMarker.SetLocation(startX + PuzzleLock.GridSize * cell, startY + PuzzleLock.ExitRow * cell, 0.8f, cell);
-        exitMarker.SetText("▶", solved ? Color.green : new Color(0.95f, 0.78f, 0.3f));
-        exitMarker.SetBGColor(new Color(0.06f, 0.05f, 0.04f, 0.9f));
-        new UIElementBorder(exitMarker, solved ? Color.green : new Color(0.95f, 0.78f, 0.3f, 0.8f));
+        exitMarker.SetText("▶", solved ? theme.PositiveInk : theme.Accent);
+        exitMarker.SetBGColor(theme.Elevated);
+        new UIElementBorder(exitMarker, solved ? theme.PositiveInk : theme.BorderActive);
 
         Texture2D keyTex = Resources.Load<Texture2D>("Sprites/PuzzleLock/lock_key");
         Texture2D hTex = Resources.Load<Texture2D>("Sprites/PuzzleLock/lock_tumbler_h");
@@ -75,7 +74,7 @@ public class PuzzleLockWindow
             float bh = (b.horizontal ? 1 : b.len) * cell - pad * 2f;
             Color col = (i == 0) ? (solved ? Color.green : new Color(0.95f, 0.78f, 0.3f)) : new Color(0.65f, 0.72f, 0.8f);
 
-            ui = new UIElement();
+            UIElement ui = new UIElement();
             ui.SetLocation(bx, by, bw, bh);
             Texture2D bTex = (i == 0) ? keyTex : (b.horizontal ? hTex : vTex);
             if (bTex != null)
@@ -119,31 +118,28 @@ public class PuzzleLockWindow
 
         if (!solved)
         {
-            UIElement resetBtn = new UIElement();
-            resetBtn.SetLocation(UIScaler.GetHCenter(-9f), 19f, 7f, 2f);
-            resetBtn.SetText(CommonStringKeys.RESET);
-            resetBtn.SetButton(delegate
-            {
-                Game.Get().CurrentQuest.puzzle[questPuzzle.sectionName] = new PuzzleLock(questPuzzle.puzzleLevel);
-                new PuzzleLockWindow(eventData);
-            });
-            new UIElementBorder(resetBtn);
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                UIScaler.GetHCenter(-9.0f),
+                21.2f,
+                8.0f,
+                2.0f,
+                CommonStringKeys.RESET.Translate(),
+                delegate
+                {
+                    Game.Get().CurrentQuest.puzzle[questPuzzle.sectionName] = new PuzzleLock(questPuzzle.puzzleLevel);
+                    new PuzzleLockWindow(eventData);
+                },
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
         }
 
-        ui = new UIElement();
-        ui.SetLocation(solved ? UIScaler.GetHCenter(-5f) : UIScaler.GetHCenter(0f), 19f, 9f, 2f);
-        if (solved)
-        {
-            ui.SetText(CommonStringKeys.FINISHED, Color.green);
-            ui.SetButton(delegate { Finish(true); });
-            new UIElementBorder(ui, Color.green);
-        }
-        else
-        {
-            ui.SetText(CommonStringKeys.CLOSE);
-            ui.SetButton(delegate { Finish(false); });
-            new UIElementBorder(ui);
-        }
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            solved ? UIScaler.GetHCenter(-4.5f) : UIScaler.GetHCenter(0.5f),
+            21.2f,
+            8.5f,
+            2.0f,
+            solved ? CommonStringKeys.FINISHED.Translate() : CommonStringKeys.CLOSE.Translate(),
+            delegate { Finish(solved); },
+            solved ? Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary : Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
     }
 
     private void Finish(bool solved)
