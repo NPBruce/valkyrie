@@ -58,7 +58,29 @@ public class DialogWindow {
             CreateWindow();
         }
 
+        if (eventData.qEvent.duration > 0f)
+        {
+            GameObject timerObj = new GameObject("CutsceneTimer");
+            timerObj.tag = Game.DIALOG;
+            CutsceneAutoAdvance timer = timerObj.AddComponent<CutsceneAutoAdvance>();
+            timer.Begin(eventData.qEvent.duration, delegate { onButton(1); });
+        }
+
         DrawItem();
+    }
+
+    private class CutsceneAutoAdvance : MonoBehaviour
+    {
+        public void Begin(float seconds, System.Action onElapsed)
+        {
+            StartCoroutine(Run(seconds, onElapsed));
+        }
+
+        private System.Collections.IEnumerator Run(float seconds, System.Action onElapsed)
+        {
+            yield return new WaitForSeconds(seconds);
+            if (onElapsed != null) onElapsed();
+        }
     }
 
     public void CreateWindow()
@@ -73,6 +95,16 @@ public class DialogWindow {
         ui.SetLocation(UIScaler.GetHCenter(-14f), 0.5f, 28, offset);
         ui.SetText(text);
         new UIElementBorder(ui);
+
+        if (!string.IsNullOrEmpty(eventData.qEvent.audio))
+        {
+            UIElement replayBtn = new UIElement();
+            replayBtn.SetLocation(UIScaler.GetHCenter(14.5f), 0.5f, 2f, 2f);
+            replayBtn.SetText("↻", Color.cyan);
+            replayBtn.SetFontSize(UIScaler.GetMediumFont());
+            replayBtn.SetButton(ReplayAudio);
+            new UIElementBorder(replayBtn, Color.cyan);
+        }
         offset += 1f;
 
         // Determine button size
@@ -203,6 +235,21 @@ public class DialogWindow {
             ui.SetFontSize(UIScaler.GetMediumFont());
             ui.SetButton(onCancel);
             new UIElementBorder(ui);
+        }
+    }
+
+    private void ReplayAudio()
+    {
+        Game game = Game.Get();
+        game.audioControl.StopAudioEffect();
+        if (game.cd.TryGet(eventData.qEvent.audio, out AudioData audioData))
+        {
+            game.audioControl.Play(audioData.file, true);
+        }
+        else if (!string.IsNullOrEmpty(eventData.qEvent.audio))
+        {
+            string path = Quest.FindLocalisedMultimediaFile(eventData.qEvent.audio, System.IO.Path.GetDirectoryName(game.CurrentQuest.qd.questPath));
+            game.audioControl.Play(path, true);
         }
     }
 

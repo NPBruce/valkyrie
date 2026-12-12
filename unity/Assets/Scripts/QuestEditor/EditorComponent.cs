@@ -31,6 +31,9 @@ public class EditorComponent {
     // The editor scroll area;
     public UIElementScrollVertical scrollArea;
 
+    public static bool IsCollapsed = false;
+    private static bool lastCollapsed = false;
+
     // Update redraws the selection UI
     virtual public void Update()
     {
@@ -45,6 +48,24 @@ public class EditorComponent {
         }
         Clean();
 
+        if (IsCollapsed != lastCollapsed)
+        {
+            lastCollapsed = IsCollapsed;
+            ToolsButton.Refresh();
+        }
+
+        if (IsCollapsed)
+        {
+            UIElement expandBtn = new UIElement(Game.EDITOR);
+            expandBtn.SetLocation(0, 0, 2.2f, 1.2f);
+            expandBtn.SetText("<b>»</b>", new Color(0.55f, 0.85f, 1f));
+            expandBtn.SetTextAlignment(TextAnchor.MiddleCenter);
+            expandBtn.SetButton(delegate { IsCollapsed = false; Update(); });
+            expandBtn.SetBGColor(new Color(0.06f, 0.08f, 0.12f, 0.96f));
+            new UIElementBorder(expandBtn, new Color(0.45f, 0.72f, 0.95f, 0.8f));
+            return;
+        }
+
         AddScrollArea();
 
         float offset = 0;
@@ -56,18 +77,30 @@ public class EditorComponent {
 
         offset = AddComment(offset);
 
-        scrollArea.SetScrollSize(offset);
+        ClearStaticLabelBackgrounds(scrollArea.GetScrollTransform());
+        scrollArea.SetScrollSize(offset + 1.0f);
         scrollArea.SetScrollPosition(scrollPos);
 
+        UIThemePalette theme = UITheme.Current;
         UIElement ui = new UIElement(Game.EDITOR);
-        ui.SetLocation(0, 0, 1, 1);
-        ui.SetText("<b>⇦</b>", Color.cyan);
-        ui.SetTextAlignment(TextAnchor.LowerCenter);
+        ui.SetLocation(0, 0, 1.8f, 1.2f);
+        ui.SetText("←", theme.Accent);
+        ui.SetFontSize(UIScaler.GetSmallFont());
+        ui.SetTextAlignment(TextAnchor.MiddleCenter);
         ui.SetButton(delegate { QuestEditorData.Back(); });
-        ui.SetBGColor(Color.black);
-        new UIElementBorder(ui, Color.cyan);
+        ui.SetBGColor(theme.Surface);
+        new UIElementBorder(ui, theme.BorderDefault);
 
         AddTitle();
+
+        UIElement minBtn = new UIElement(Game.EDITOR);
+        minBtn.SetLocation(19.2f, 0, 1.8f, 1.2f);
+        minBtn.SetText("«", theme.PrimaryInk);
+        minBtn.SetFontSize(UIScaler.GetSmallFont());
+        minBtn.SetTextAlignment(TextAnchor.MiddleCenter);
+        minBtn.SetButton(delegate { IsCollapsed = true; Update(); });
+        minBtn.SetBGColor(theme.Surface);
+        new UIElementBorder(minBtn, theme.BorderDefault);
     }
 
     protected virtual void RefreshReference()
@@ -78,11 +111,11 @@ public class EditorComponent {
     protected virtual void AddTitle()
     {
         UIElement ui = new UIElement(Game.EDITOR);
-        ui.SetLocation(1, 0, 20, 1);
-        ui.SetText(name);
+        ui.SetLocation(1.9f, 0, 17.2f, 1.2f);
+        ui.SetText(name, UITheme.Current.Accent);
+        ui.SetFont(Game.Get().gameType.GetHeaderFont());
         ui.SetButton(delegate { QuestEditorData.TypeSelect(component.typeDynamic); });
-        ui.SetBGColor(Color.black);
-        new UIElementBorder(ui);
+        ui.ApplyThemePanel();
     }
 
     public void Clean()
@@ -102,27 +135,124 @@ public class EditorComponent {
     public void AddScrollArea()
     {
         scrollArea = new UIElementScrollVertical(Game.EDITOR);
-        scrollArea.SetLocation(0, 1, 21, 29);
-        new UIElementBorder(scrollArea);
+        scrollArea.SetLocation(0, 1.3f, 21, UIScaler.GetHeightUnits() - 1.3f);
+        scrollArea.ApplyThemePanel();
+        RectTransform scrollRt = scrollArea.GetScrollTransform().GetComponent<RectTransform>();
+        if (scrollRt != null && scrollRt.parent is RectTransform viewportRt)
+        {
+            float ppu = UIScaler.GetPixelsPerUnit();
+            viewportRt.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 0.75f * ppu, 19.6f * ppu);
+        }
+    }
+
+    protected float AddSectionHeader(float offset, string title)
+    {
+        UIThemePalette theme = UITheme.Current;
+        UIElement header = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        header.SetLocation(0.6f, offset, 18.8f, 1.0f);
+        header.SetText("<b>" + theme.SectionGlyph + title + "</b>", theme.Accent);
+        header.SetFontSize(UIScaler.GetSmallerFont());
+        header.SetTextAlignment(TextAnchor.MiddleLeft);
+        header.SetBGColor(Color.clear);
+
+        UIElement divider = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        divider.SetLocation(0.6f, offset + 0.98f, 18.8f, 0.06f);
+        divider.SetBGColor(theme.BorderDefault);
+
+        return offset + 1.3f;
+    }
+
+    private static void ClearStaticLabelBackgrounds(Transform container)
+    {
+        if (container == null) return;
+        Sprite defaultFill = UIThemeSprites.GetRoundedFillSprite();
+        for (int i = 0; i < container.childCount; i++)
+        {
+            Transform child = container.GetChild(i);
+            var img = child.GetComponent<UnityEngine.UI.Image>();
+            if (img == null || img.sprite != defaultFill) continue;
+            if (child.GetComponent<UnityEngine.UI.Button>() != null) continue;
+            if (child.GetComponent<UnityEngine.UI.InputField>() != null) continue;
+            if (child.GetComponentInChildren<UnityEngine.UI.Text>(true) == null) continue;
+            img.color = Color.clear;
+        }
+    }
+
+    protected float AddFieldLabel(float offset, StringKey label)
+    {
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(0.6f, offset, 18.8f, 0.95f);
+        ui.SetText(label, UITheme.Current.MutedInk);
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
+        return offset + 0.98f;
+    }
+
+    protected const float GridPadX = 0.6f;
+    protected const float GridWidth = 18.0f;
+    protected const float LabelX = 0.6f;
+    protected const float LabelW = 4.4f;
+    protected const float FieldX = 5.2f;
+    protected const float FieldW = 13.4f;
+    protected const float RowH = 1.15f;
+    protected const float RowStep = 1.6f;
+
+    protected UIElement AddGridLabel(float offset, StringKey text)
+    {
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(LabelX, offset, LabelW, RowH);
+        ui.SetTextPadding(0);
+        ui.SetText(text);
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
+        return ui;
+    }
+
+    protected UIElement AddGridButton(float x, float offset, float w, string text, UnityEngine.Events.UnityAction onClick, Color? textColor = null, Color? borderColor = null)
+    {
+        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(x, offset, w, RowH);
+        if (textColor.HasValue) ui.SetText(text, textColor.Value);
+        else ui.SetText(text);
+        ui.SetButton(onClick);
+        if (borderColor.HasValue) new UIElementBorder(ui, borderColor.Value);
+        else new UIElementBorder(ui);
+        return ui;
     }
 
     virtual public float DrawComponentSelection(float offset)
     {
-        offset += 1;
+        UIThemePalette theme = UITheme.Current;
+        offset += 0.65f;
+        float halfW = (GridWidth - 0.6f) * 0.5f;
         UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(2, offset, 5, 1);
-        ui.SetText(CommonStringKeys.RENAME);
+        ui.SetLocation(GridPadX, offset, halfW, RowH);
+        ui.SetText(CommonStringKeys.RENAME, theme.PrimaryInk);
+        ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetButton(delegate { Rename(); });
-        new UIElementBorder(ui);
+        ApplyThemeBtnSprite(ui, Color.white);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(13, offset, 5, 1);
-        ui.SetText(CommonStringKeys.DELETE, Color.red);
+        ui.SetLocation(GridPadX + halfW + 0.6f, offset, halfW, RowH);
+        ui.SetText(CommonStringKeys.DELETE, theme.DestructiveInk);
+        ui.SetFontSize(UIScaler.GetSmallerFont());
         ui.SetButton(delegate { Delete(); });
-        new UIElementBorder(ui, Color.red);
+        ApplyThemeBtnSprite(ui, new Color(0.95f, 0.56f, 0.56f, 1f));
 
-        return offset + 2;
+        return offset + RowStep;
+    }
+
+    private static void ApplyThemeBtnSprite(UIElement el, Color tint)
+    {
+        var img = el.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+        if (img == null) return;
+        img.sprite = UIThemeSprites.GetButtonSprite();
+        img.type = UnityEngine.UI.Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = 1.6f;
+        img.color = tint;
+        var hover = el.GetRectTransform().GetComponent<UIElementHover>();
+        if (hover != null) hover.SetBaseColor(tint);
     }
 
     virtual public float AddSubComponents(float offset)
@@ -164,12 +294,11 @@ public class EditorComponent {
 
     virtual public float AddComment(float offset)
     {
-        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset++, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", (new StringKey("val", "COMMENT"))));
+        offset += 0.4f;
+        offset = AddSectionHeader(offset, "NOTES");
 
         commentUIE = new UIElementEditable(Game.EDITOR, scrollArea.GetScrollTransform());
-        commentUIE.SetLocation(0, offset, 19, 15);
+        commentUIE.SetLocation(0.6f, offset, 18.8f, 15);
         commentUIE.SetText(component.comment.Replace("\\n", "\n"));
         offset += commentUIE.HeightToTextPadding(1);
         commentUIE.SetButton(delegate { SetComment(); });

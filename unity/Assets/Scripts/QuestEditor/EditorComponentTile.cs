@@ -49,8 +49,11 @@ public class EditorComponentTile : EditorComponent
 
         // Custom Image
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "CUSTOM_IMAGE")));
+        ui.SetLocation(0.6f, offset, 5.8f, 1);
+        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "CUSTOM_IMAGE")), new Color(0.84f, 0.83f, 0.78f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         if (tileComponent.customImage.Length > 0)
         {
@@ -98,8 +101,11 @@ public class EditorComponentTile : EditorComponent
         offset += 2;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.POSITION));
+        ui.SetLocation(0.6f, offset, 3.4f, 1);
+        ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.POSITION), new Color(0.84f, 0.83f, 0.78f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(4, offset, 4, 1);
@@ -115,13 +121,30 @@ public class EditorComponentTile : EditorComponent
         offset += 2;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 4, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "ROTATION")));
+        ui.SetLocation(0.6f, offset, 3.4f, 1);
+        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "ROTATION")), new Color(0.84f, 0.83f, 0.78f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
         ui.SetLocation(4, offset, 3, 1);
         ui.SetText(tileComponent.rotation.ToString());
         ui.SetButton(delegate { TileRotate(); });
+        new UIElementBorder(ui);
+
+        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(7.4f, offset, 2.8f, 1);
+        ui.SetText("-90°", new Color(0.85f, 0.92f, 1f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetButton(delegate { ToolsButton.RotateSelected(-90); });
+        new UIElementBorder(ui);
+
+        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+        ui.SetLocation(10.5f, offset, 2.8f, 1);
+        ui.SetText("+90°", new Color(0.85f, 0.92f, 1f));
+        ui.SetFontSize(UIScaler.GetSmallerFont());
+        ui.SetButton(delegate { ToolsButton.RotateSelected(90); });
         new UIElementBorder(ui);
         offset += 2;
 
@@ -195,6 +218,9 @@ public class EditorComponentTile : EditorComponent
     {
         Game game = Game.Get();
         tileComponent.tileSideName = tile.Split(" ".ToCharArray())[0];
+        tileComponent.tileSideNames = string.IsNullOrEmpty(tileComponent.tileSideName)
+            ? new string[0]
+            : new string[] { tileComponent.tileSideName };
         tileComponent.customImage = "";
         tileComponent.top = 0;
         tileComponent.left = 0;

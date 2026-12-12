@@ -8,13 +8,17 @@ namespace Assets.Scripts.UI
     {
         protected GameObject[] bLine;
 
+        public static readonly Color DefaultBorderColor = new Color(0.72f, 0.62f, 0.42f, 0.45f);
+
         public UIElementBorder(UIElement element)
         {
-            CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), Color.white);
+            if (element != null && element.HasThemedFrame()) { bLine = new GameObject[0]; return; }
+            CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), UITheme.Current.BorderDefault);
         }
 
         public UIElementBorder(UIElement element, Color color, float thickness = 0.05f)
         {
+            if (element != null && element.HasThemedFrame() && color == DefaultBorderColor) { bLine = new GameObject[0]; return; }
             CreateBorder(element.GetTransform(), element.GetRectTransform(), element.GetTag(), color, thickness);
         }
 
@@ -25,34 +29,43 @@ namespace Assets.Scripts.UI
 
         private void CreateBorder(Transform transform, RectTransform rectTrans, string tag, Color color, float thickness = 0.05f)
         {
-            bLine = new GameObject[4];
-
-            // create 4 lines
-            for (int i = 0; i < 4; i++)
+            if (UIScaler.highContrast)
             {
-                bLine[i] = new GameObject("Border" + i);
-                bLine[i].tag = tag;
-                bLine[i].AddComponent<UnityEngine.UI.Image>().color = color;
-                bLine[i].transform.SetParent(transform);
+                if (color == Color.white || color == DefaultBorderColor) color = new Color(1f, 0.92f, 0.23f, 1f);
+                thickness = Mathf.Max(thickness, 0.07f);
+            }
+            else
+            {
+                UIThemePalette theme = UITheme.Current;
+                if (color == Color.red) color = theme.DestructiveInk;
+                else if (color == Color.green) color = theme.PositiveInk;
             }
 
-            // Set the thickness of the lines
-            float thick = thickness * UIScaler.GetPixelsPerUnit();
+            bLine = new GameObject[1];
+            bLine[0] = new GameObject("BorderFrame");
+            bLine[0].tag = tag;
+            var img = bLine[0].AddComponent<UnityEngine.UI.Image>();
+            img.sprite = UIThemeSprites.GetRoundedBorderSprite();
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 2.0f;
+            img.color = color;
+            img.raycastTarget = false;
+            bLine[0].transform.SetParent(transform, false);
 
-            // Bottom line
-            bLine[0].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Bottom, 0, thick);
-            bLine[0].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, -thick, rectTrans.rect.width);
-            // Top line
-            bLine[1].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, -thick, thick);
-            bLine[1].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, -thick, rectTrans.rect.width);
-            
-            // Left line
-            bLine[2].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, -thick, rectTrans.rect.height + thick);
-            bLine[2].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, -thick, thick);
-            // Right line
-            bLine[3].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, -thick, rectTrans.rect.height + thick);
-            bLine[3].GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Right, 0, thick);
+            RectTransform rt = bLine[0].GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            float inset = Mathf.Max(1f, thickness * UIScaler.GetPixelsPerUnit() * 0.5f);
+            rt.offsetMin = new Vector2(-inset, -inset);
+            rt.offsetMax = new Vector2(inset, inset);
 
+            var graphic = transform.GetComponent<UnityEngine.UI.Graphic>();
+            if (graphic != null && transform.GetComponent<UnityEngine.UI.Shadow>() == null)
+            {
+                var shadow = transform.gameObject.AddComponent<UnityEngine.UI.Shadow>();
+                shadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
+                shadow.effectDistance = new Vector2(0f, -2f);
+            }
         }
 
         /// <summary>

@@ -27,30 +27,24 @@ public class EditorComponentItem : EditorComponent
     {
         Game game = Game.Get();
 
+        UIThemePalette theme = UITheme.Current;
         UIElement ui = null;
         if (game.gameType is MoMGameType)
         {
-            ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(0, offset, 8, 1);
-            ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.STARTING_ITEM));
-
-            ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(8, offset, 4, 1);
-            ui.SetText(itemComponent.starting.ToString());
-            ui.SetButton(delegate { ToggleStarting(); });
-            new UIElementBorder(ui);
-            offset += 2;
+            AddGridLabel(offset, new StringKey("val", "X_COLON", CommonStringKeys.STARTING_ITEM));
+            AddGridButton(FieldX, offset, FieldW, itemComponent.starting.ToString(), delegate { ToggleStarting(); });
+            offset += RowStep;
         }
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0.5f, offset, 18, 1);
+        ui.SetLocation(LabelX, offset, GridWidth - 5.0f, RowH);
+        ui.SetTextPadding(0);
         ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.ITEM));
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(18.5f, offset++, 1, 1);
-        ui.SetText(CommonStringKeys.PLUS, Color.green);
-        ui.SetButton(delegate { AddItem(); });
-        new UIElementBorder(ui, Color.green);
+        AddGridButton(FieldX + FieldW - 4.5f, offset, 4.5f, "+ Select", delegate { AddItem(); }, theme.Accent, theme.BorderDefault);
+        offset += RowStep;
 
         for (int i = 0; i < itemComponent.itemName.Length; i++)
         {
@@ -87,65 +81,86 @@ public class EditorComponentItem : EditorComponent
 
         offset++;
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 9, 1);
-        ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.TRAITS));
+        float colW = (GridWidth - 0.8f) * 0.5f;
+        float col1X = GridPadX;
+        float col2X = GridPadX + colW + 0.8f;
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(9, offset, 1, 1);
-        ui.SetText(CommonStringKeys.PLUS, Color.green);
-        ui.SetButton(delegate { AddTrait(); });
-        new UIElementBorder(ui, Color.green);
+        ui.SetLocation(col1X, offset, colW - 1.3f, RowH);
+        ui.SetTextPadding(0);
+        ui.SetText(new StringKey("val", "X_COLON", CommonStringKeys.TRAITS));
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
+
+        AddGridButton(col1X + colW - 1.15f, offset, 1.15f, CommonStringKeys.PLUS.Translate(), delegate { AddTrait(); }, theme.Accent, theme.BorderDefault);
 
         float traitOffset = offset;
-        offset++;
+        offset += 1.3f;
 
         for (int i = 0; i < itemComponent.traits.Length; i++)
         {
             int tmp = i;
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(0, offset, 9, 1);
+            ui.SetLocation(col1X + 0.2f, offset, colW - 1.5f, RowH);
+            ui.SetTextPadding(0);
             ui.SetText(new StringKey("val", itemComponent.traits[i]));
+            ui.SetTextAlignment(TextAnchor.MiddleLeft);
+            ui.SetBGColor(Color.clear);
 
             if (itemComponent.traits.Length > 1 || itemComponent.itemName.Length > 0 || itemComponent.traitpool.Length > 0)
             {
-                ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-                ui.SetLocation(9, offset, 1, 1);
-                ui.SetText(CommonStringKeys.MINUS, Color.red);
-                ui.SetButton(delegate { RemoveTrait(tmp); });
-                new UIElementBorder(ui, Color.red);
+                AddGridButton(col1X + colW - 1.15f, offset, 1.15f, CommonStringKeys.MINUS.Translate(), delegate { RemoveTrait(tmp); }, theme.DestructiveInk, theme.DestructiveInk);
             }
-            offset++;
+            offset += 1.3f;
         }
 
         ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(10, traitOffset, 8.5f, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "POOL_TRAITS")));
+        ui.SetLocation(col2X, traitOffset, colW - 1.3f, RowH);
+        ui.SetTextPadding(0);
+        ui.SetText("Pool Traits:");
+        ui.SetTextAlignment(TextAnchor.MiddleLeft);
+        ui.SetBGColor(Color.clear);
 
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(18.5f, traitOffset++, 1, 1);
-        ui.SetText(CommonStringKeys.PLUS, Color.green);
-        ui.SetButton(delegate { AddTrait(true); });
-        new UIElementBorder(ui, Color.green);
+        AddGridButton(col2X + colW - 1.15f, traitOffset, 1.15f, CommonStringKeys.PLUS.Translate(), delegate { AddTrait(true); }, theme.Accent, theme.BorderDefault);
+        traitOffset += 1.3f;
 
         for (int i = 0; i < itemComponent.traitpool.Length; i++)
         {
             int tmp = i;
             ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(10, traitOffset, 8.5f, 1);
+            ui.SetLocation(col2X + 0.2f, traitOffset, colW - 1.5f, RowH);
+            ui.SetTextPadding(0);
             ui.SetText(new StringKey("val", itemComponent.traitpool[i]));
+            ui.SetTextAlignment(TextAnchor.MiddleLeft);
+            ui.SetBGColor(Color.clear);
 
             if (itemComponent.traitpool.Length > 1 || itemComponent.itemName.Length > 0 || itemComponent.traits.Length > 0)
             {
-                ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-                ui.SetLocation(18.5f, traitOffset, 1, 1);
-                ui.SetText(CommonStringKeys.MINUS, Color.red);
-                ui.SetButton(delegate { RemoveTraitPool(tmp); });
-                new UIElementBorder(ui, Color.red);
+                AddGridButton(col2X + colW - 1.15f, traitOffset, 1.15f, CommonStringKeys.MINUS.Translate(), delegate { RemoveTraitPool(tmp); }, theme.DestructiveInk, theme.DestructiveInk);
             }
-            traitOffset++;
+            traitOffset += 1.3f;
         }
         if (offset < traitOffset) offset = traitOffset;
+
+        if ((itemComponent.traits.Length + itemComponent.traitpool.Length) > 0 && game.cd != null)
+        {
+            int matchCount = Quest.CountMatchingItems(itemComponent, game.cd.GetAll<ItemData>());
+            ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+            ui.SetLocation(GridPadX, offset, GridWidth, RowH);
+            ui.SetTextPadding(0);
+            ui.SetTextAlignment(TextAnchor.MiddleLeft);
+            ui.SetBGColor(Color.clear);
+            if (matchCount == 0)
+            {
+                ui.SetText("Warning: 0 matching items for selected traits", theme.DestructiveInk);
+            }
+            else
+            {
+                ui.SetText("Matching items: " + matchCount, theme.MutedInk);
+            }
+            offset += RowStep;
+        }
+
         offset++;
 
         offset = AddInspect(offset);
@@ -165,26 +180,27 @@ public class EditorComponentItem : EditorComponent
     {
         if (!(game.gameType is MoMGameType)) return offset;
 
-        UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(0, offset, 5, 1);
-        ui.SetText(new StringKey("val", "X_COLON", new StringKey("val", "INSPECT")));
-
-        ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-        ui.SetLocation(5, offset, 13.5f, 1);
-        ui.SetText(itemComponent.inspect);
-        ui.SetButton(delegate { PickInpsect(); });
-        new UIElementBorder(ui);
+        UIThemePalette theme = UITheme.Current;
+        AddGridLabel(offset, new StringKey("val", "X_COLON", new StringKey("val", "INSPECT")));
+        float btnW = itemComponent.inspect.Length > 0 ? (FieldW - 1.5f) : FieldW;
+        AddGridButton(
+            FieldX,
+            offset,
+            btnW,
+            string.IsNullOrEmpty(itemComponent.inspect) ? "None (Click to Set)" : itemComponent.inspect,
+            delegate { PickInpsect(); },
+            string.IsNullOrEmpty(itemComponent.inspect) ? theme.MutedInk : (Color?)null);
 
         if (itemComponent.inspect.Length > 0)
         {
-            ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
-            ui.SetLocation(18.5f, offset, 1, 1);
-            ui.SetText("<b>⇨</b>", Color.cyan);
+            UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
+            ui.SetLocation(FieldX + FieldW - 1.2f, offset, 1.2f, RowH);
+            ui.SetText("<b>⇨</b>", theme.Accent);
             ui.SetTextAlignment(TextAnchor.LowerCenter);
             ui.SetButton(delegate { QuestEditorData.SelectComponent(itemComponent.inspect); });
-            new UIElementBorder(ui, Color.cyan);
+            new UIElementBorder(ui, theme.BorderActive);
         }
-        return offset + 2;
+        return offset + RowStep;
     }
 
     public void ToggleStarting()
@@ -387,12 +403,7 @@ public class EditorComponentItem : EditorComponent
         string toAdd = eventName;
         if (eventName.Equals("{NEW:Event}"))
         {
-            int i = 0;
-            while (game.CurrentQuest.qd.components.ContainsKey("Event" + i))
-            {
-                i++;
-            }
-            toAdd = "Event" + i;
+            toAdd = QuestEditorData.NextComponentName("Event", itemComponent.sectionName, game.CurrentQuest.qd.components);
             Game.Get().CurrentQuest.qd.components.Add(toAdd, new QuestData.Event(toAdd));
         }
 

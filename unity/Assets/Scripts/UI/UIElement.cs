@@ -1,6 +1,7 @@
 using UnityEngine;
 using Assets.Scripts.Content;
 using UnityEditor;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Assets.Scripts.UI
@@ -28,6 +29,9 @@ namespace Assets.Scripts.UI
 
         protected UnityEngine.Events.UnityAction buttonCall;
         protected UnityEngine.Events.UnityAction<string> buttonCallWithParams;
+        protected bool customImageSet = false;
+        protected bool customColorSet = false;
+        protected bool themedFrameSet = false;
 
         /// <summary>
         /// Construct a UI element with options tag name and parent.</summary>
@@ -98,8 +102,10 @@ namespace Assets.Scripts.UI
             bg = new GameObject("UIBG");
             bg.tag = tag;
             UnityEngine.UI.Image uiImage = bg.AddComponent<UnityEngine.UI.Image>();
-            // default color
-            uiImage.color = new Color(0, 0, 0, (float)0.9);
+            uiImage.sprite = UIThemeSprites.GetRoundedFillSprite();
+            uiImage.type = UnityEngine.UI.Image.Type.Sliced;
+            uiImage.pixelsPerUnitMultiplier = 2.0f;
+            uiImage.color = UITheme.Current.Elevated;
             if (parent == null) parent = Game.Get().uICanvas.transform;
             bg.transform.SetParent(parent);
         }
@@ -111,7 +117,30 @@ namespace Assets.Scripts.UI
         /// Can also be used to change image render color, is reset to white when image is set.</remarks>
         public void SetBGColor(Color c)
         {
+            if (UIScaler.highContrast && c.a > 0.05f && c.r < 0.2f && c.g < 0.2f && c.b < 0.2f)
+            {
+                c = new Color(0f, 0f, 0f, Mathf.Max(c.a, 0.96f));
+            }
+            customColorSet = true;
             bg.GetComponent<UnityEngine.UI.Image>().color = c;
+            var hover = bg.GetComponent<UIElementHover>();
+            if (hover != null) hover.SetBaseColor(c);
+        }
+
+        public bool HasThemedFrame()
+        {
+            return themedFrameSet;
+        }
+
+        public void ApplyThemePanel()
+        {
+            if (bg == null || customImageSet) return;
+            var img = bg.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = UIThemeSprites.GetPanelSprite();
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 0.9f;
+            img.color = Color.white;
+            themedFrameSet = true;
         }
 
         /// <summary>
@@ -125,8 +154,10 @@ namespace Assets.Scripts.UI
             bool preserveAspect = false, AspectRatioFitter.AspectMode? aspectMode = null)
         {
             if (texture == null) return;
+            customImageSet = true;
             SetBGColor(Color.white);
             var component = bg.GetComponent<UnityEngine.UI.Image>();
+            component.type = UnityEngine.UI.Image.Type.Simple;
             component.sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.zero, 1);
             component.preserveAspect = preserveAspect;
             
@@ -158,8 +189,11 @@ namespace Assets.Scripts.UI
         public void SetImage(Sprite sprite)
         {
             if (sprite == null) return;
+            customImageSet = true;
             SetBGColor(Color.white);
-            bg.GetComponent<UnityEngine.UI.Image>().sprite = sprite;
+            var img = bg.GetComponent<UnityEngine.UI.Image>();
+            img.type = UnityEngine.UI.Image.Type.Simple;
+            img.sprite = sprite;
         }
 
 
@@ -219,22 +253,36 @@ namespace Assets.Scripts.UI
             }
             uiButton.interactable = true;
             uiButton.onClick.AddListener(call);
+            if (!customImageSet && !UIScaler.highContrast)
+            {
+                var img = bg.GetComponent<UnityEngine.UI.Image>();
+                if (img != null)
+                {
+                    img.sprite = UIThemeSprites.GetButtonSprite();
+                    img.type = UnityEngine.UI.Image.Type.Sliced;
+                    img.pixelsPerUnitMultiplier = 1.15f;
+                    if (!customColorSet) img.color = Color.white;
+                    themedFrameSet = true;
+                }
+            }
+            EnsureHoverEffect();
+            ApplyCompactBestFit();
             if (text != null)
             {
-                uiButton = text.GetComponent<UnityEngine.UI.Button>();
-                if(uiButton==null)
-                { 
-                    uiButton = text.AddComponent<UnityEngine.UI.Button>();
-                }
-                else
-                {
-                    // Multiple actions have been set on this text button, using only the last one
-                    uiButton.onClick.RemoveAllListeners();
-                }
-                uiButton.interactable = true;
-                uiButton.onClick.AddListener(call);
+                var txt = text.GetComponent<UnityEngine.UI.Text>();
+                if (txt != null) txt.raycastTarget = false;
             }
             buttonCall = call;
+        }
+
+        private void EnsureHoverEffect()
+        {
+            if (bg == null) return;
+            var img = bg.GetComponent<UnityEngine.UI.Image>();
+            if (img == null || customImageSet) return;
+            var hover = bg.GetComponent<UIElementHover>();
+            if (hover == null) hover = bg.AddComponent<UIElementHover>();
+            hover.SetBaseColor(img.color);
         }
 
         /// <summary>
@@ -271,7 +319,7 @@ namespace Assets.Scripts.UI
         /// <param name="content">StringKey to be translated.</param>
         public void SetText(StringKey content)
         {
-            SetText(content.Translate(), Color.white);
+            SetText(content.Translate(), UITheme.Current.PrimaryInk);
         }
 
         /// <summary>
@@ -288,7 +336,7 @@ namespace Assets.Scripts.UI
         /// <param name="content">Text to display.</param>
         public void SetText(string content)
         {
-            SetText(content, Color.white);
+            SetText(content, UITheme.Current.PrimaryInk);
         }
 
         /// <summary>
@@ -297,6 +345,12 @@ namespace Assets.Scripts.UI
         /// <param name="textColor">Color to display text.</param>
         public virtual void SetText(string content, Color textColor)
         {
+            if (!UIScaler.highContrast)
+            {
+                UIThemePalette theme = UITheme.Current;
+                if (textColor == Color.red) textColor = theme.DestructiveInk;
+                else if (textColor == Color.green) textColor = theme.PositiveInk;
+            }
             UnityEngine.UI.Text uiText = null;
             if (text == null)
             {
@@ -376,7 +430,30 @@ namespace Assets.Scripts.UI
         /// Must be called after SetText.</remarks>
         public virtual void SetFontSize(int size)
         {
-            text.GetComponent<UnityEngine.UI.Text>().fontSize = size;
+            var uiText = text.GetComponent<UnityEngine.UI.Text>();
+            uiText.fontSize = size;
+            ApplyCompactBestFit();
+        }
+
+        private void ApplyCompactBestFit()
+        {
+            if (text == null || bg == null) return;
+            var uiText = text.GetComponent<UnityEngine.UI.Text>();
+            if (uiText == null) return;
+            var bgRect = bg.GetComponent<RectTransform>();
+            if (bgRect == null) return;
+
+            float maxCompactPx = 3.5f * UIScaler.GetPixelsPerUnit();
+            bool isButton = buttonCall != null || buttonCallWithParams != null;
+            bool isCompact = bgRect.sizeDelta.y > 0f && bgRect.sizeDelta.y <= maxCompactPx;
+            if (isButton || isCompact)
+            {
+                int maxSz = Mathf.Max(8, uiText.fontSize);
+                uiText.resizeTextForBestFit = true;
+                uiText.resizeTextMinSize = Mathf.Max(8, Mathf.RoundToInt(maxSz * 0.45f));
+                uiText.resizeTextMaxSize = maxSz;
+                uiText.verticalOverflow = VerticalWrapMode.Truncate;
+            }
         }
 
         /// <summary>
@@ -678,6 +755,36 @@ namespace Assets.Scripts.UI
                 }
             }
             SetText(content, Color.white);
+        }
+    }
+
+    /// <summary>Subtle pointer hover highlight for interactive UIElement buttons.</summary>
+    public class UIElementHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        private Color baseColor = Color.black;
+        private bool initialized = false;
+
+        public void SetBaseColor(Color c)
+        {
+            baseColor = c;
+            initialized = true;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            var img = GetComponent<UnityEngine.UI.Image>();
+            if (img == null || img.sprite != null) return;
+            if (!initialized) SetBaseColor(img.color);
+            img.color = baseColor.a < 0.05f
+                ? new Color(0.18f, 0.22f, 0.28f, 0.35f)
+                : Color.Lerp(baseColor, new Color(0.28f, 0.34f, 0.42f, Mathf.Max(baseColor.a, 0.94f)), 0.5f);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            var img = GetComponent<UnityEngine.UI.Image>();
+            if (img == null || !initialized) return;
+            img.color = baseColor;
         }
     }
 }

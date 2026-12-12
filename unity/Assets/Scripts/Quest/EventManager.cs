@@ -153,6 +153,24 @@ public class EventManager
         return true;
     }
 
+    /// <summary>Pushes cutscene beat events onto the stack in reverse order so beat 1 runs first.</summary>
+    public static void QueueCutsceneBeats(QuestData.Event qEvent, Stack<Event> stack, Dictionary<string, Event> eventMap = null)
+    {
+        if (qEvent == null || qEvent.cutsceneBeats == null || qEvent.cutsceneBeats.Length == 0 || stack == null)
+        {
+            return;
+        }
+        Dictionary<string, Event> map = eventMap ?? Game.Get().CurrentQuest.eManager.events;
+        for (int i = qEvent.cutsceneBeats.Length - 1; i >= 0; i--)
+        {
+            string beatName = qEvent.cutsceneBeats[i];
+            if (map.TryGetValue(beatName, out Event beatEvent))
+            {
+                stack.Push(beatEvent);
+            }
+        }
+    }
+
     // Trigger next event in stack
     public void TriggerEvent()
     {
@@ -182,15 +200,42 @@ public class EventManager
             TriggerEvent();
             return;
         }
+        if (e.qEvent != null && e.qEvent.once && game.CurrentQuest != null && game.CurrentQuest.vars != null)
+        {
+            game.CurrentQuest.vars.SetValue(Event.OnceVarName(e.qEvent.sectionName), 1);
+        }
 
-        // Play audio
+        Quest.TryResolveDynamicLocation(e.qEvent, game.CurrentQuest.boardItems, game.CurrentQuest.qd.components, game.cd.GetAll<TileSideData>());
+
+        // Play audio (or Auto-TTS fallback for displayed events without audio)
         if (game.cd.TryGet(e.qEvent.audio, out AudioData audioData))
         {
-            game.audioControl.Play(audioData.file);
+            game.audioControl.Play(audioData.file, true);
         }
         else if (e.qEvent.audio.Length > 0)
         {
-            game.audioControl.Play(Quest.FindLocalisedMultimediaFile(e.qEvent.audio, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)));
+            game.audioControl.Play(Quest.FindLocalisedMultimediaFile(e.qEvent.audio, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)), true);
+        }
+        else if (TextToSpeech.IsEnabled() && e.qEvent.display && !(e.qEvent is QuestData.Puzzle))
+        {
+            TextToSpeech.Speak(e.GetText());
+        }
+
+        // Set looping ambient audio
+        if (!string.IsNullOrEmpty(e.qEvent.ambient) && game.audioControl != null)
+        {
+            if (e.qEvent.ambient.Equals("none") || e.qEvent.ambient.Equals("stop"))
+            {
+                game.audioControl.StopAmbient();
+            }
+            else if (game.cd.TryGet(e.qEvent.ambient, out AudioData ambientData))
+            {
+                game.audioControl.PlayAmbient(ambientData.file);
+            }
+            else
+            {
+                game.audioControl.PlayAmbient(Quest.FindLocalisedMultimediaFile(e.qEvent.ambient, Path.GetDirectoryName(game.CurrentQuest.qd.questPath)));
+            }
         }
 
         // Set Music
@@ -217,6 +262,7 @@ public class EventManager
 
         // Perform var operations
         game.CurrentQuest.vars.Perform(e.qEvent.operations);
+        QueueCutsceneBeats(e.qEvent, eventStack);
         // Update morale change
         if (game.gameType is D2EGameType)
         {
@@ -275,7 +321,7 @@ public class EventManager
         }
 
         // Highlight a space on the board
-        if (e.qEvent.highlight)
+        if (e.qEvent.highlight || !string.IsNullOrEmpty(e.qEvent.flare))
         {
             game.tokenBoard.AddHighlight(e.qEvent);
         }
@@ -299,6 +345,19 @@ public class EventManager
         game.CurrentQuest.Add(e.qEvent.addComponents, itemList.Count > 1);
         // Remove board components
         game.CurrentQuest.Remove(e.qEvent.removeComponents);
+        // Move tile, defeat all monsters, or adjust monster cooldowns
+        if (!string.IsNullOrEmpty(e.qEvent.moveTile))
+        {
+            game.CurrentQuest.MoveTile(e.qEvent.moveTile);
+        }
+        if (e.qEvent.defeatAllMonsters)
+        {
+            game.CurrentQuest.DefeatAllMonsters();
+        }
+        if (e.qEvent.cooldownChange != 0)
+        {
+            game.CurrentQuest.ChangeMonsterCooldowns(e.qEvent.cooldownChange);
+        }
 
         // Move camera
         if (e.qEvent.locationSpecified && !(e.qEvent is QuestData.UI))
@@ -308,23 +367,7 @@ public class EventManager
 
         if (e.qEvent is QuestData.Puzzle)
         {
-            QuestData.Puzzle p = e.qEvent as QuestData.Puzzle;
-            if (p.puzzleClass.Equals("slide"))
-            {
-                new PuzzleSlideWindow(e);
-            }
-            if (p.puzzleClass.Equals("code"))
-            {
-                new PuzzleCodeWindow(e);
-            }
-            if (p.puzzleClass.Equals("image"))
-            {
-                new PuzzleImageWindow(e);
-            }
-            if (p.puzzleClass.Equals("tower"))
-            {
-                new PuzzleTowerWindow(e);
-            }
+            OpenPuzzleWindow(e);
             return;
         }
 
@@ -384,29 +427,29 @@ public class EventManager
         }
 
         // Highlight a space on the board
-        if (e.qEvent.highlight)
+        if (e.qEvent.highlight || !string.IsNullOrEmpty(e.qEvent.flare))
         {
             game.tokenBoard.AddHighlight(e.qEvent);
         }
 
         if (e.qEvent is QuestData.Puzzle)
         {
-            QuestData.Puzzle p = e.qEvent as QuestData.Puzzle;
-            if (p.puzzleClass.Equals("slide"))
-            {
-                new PuzzleSlideWindow(e);
-            }
-            if (p.puzzleClass.Equals("code"))
-            {
-                new PuzzleCodeWindow(e);
-            }
-            if (p.puzzleClass.Equals("image"))
-            {
-                new PuzzleImageWindow(e);
-            }
+            OpenPuzzleWindow(e);
             return;
         }
         new DialogWindow(e);
+    }
+
+    private static void OpenPuzzleWindow(Event e)
+    {
+        QuestData.Puzzle p = e.qEvent as QuestData.Puzzle;
+        if (p.puzzleClass.Equals("slide")) new PuzzleSlideWindow(e);
+        else if (p.puzzleClass.Equals("code")) new PuzzleCodeWindow(e);
+        else if (p.puzzleClass.Equals("image")) new PuzzleImageWindow(e);
+        else if (p.puzzleClass.Equals("tower")) new PuzzleTowerWindow(e);
+        else if (p.puzzleClass.Equals("pipe")) new PuzzlePipeWindow(e);
+        else if (p.puzzleClass.Equals("rotate")) new PuzzleRotateWindow(e);
+        else if (p.puzzleClass.Equals("lock")) new PuzzleLockWindow(e);
     }
 
     // Event ended
@@ -418,6 +461,7 @@ public class EventManager
     // Event ended
     public void EndEvent(QuestData.Event eventData, int state=0)
     {
+        TextToSpeech.Stop();
         // Get list of next events
         List<string> eventList = new List<string>();
         if (eventData.buttons.Count > state)
@@ -648,7 +692,16 @@ public class EventManager
                     return game.CurrentQuest.heroSelection[component.sectionName][0].heroData.name.Translate();
                 case "Tile":
                     // Replaced with the name of the Tile
-                    return game.cd.Get<TileSideData>(((QuestData.Tile)component).tileSideName).name.Translate();
+                    string sideName = ((QuestData.Tile)component).tileSideName;
+                    if (game.CurrentQuest.tileSelect != null && game.CurrentQuest.tileSelect.ContainsKey(component.sectionName))
+                    {
+                        sideName = game.CurrentQuest.tileSelect[component.sectionName];
+                    }
+                    if (Quest.TryFindTileSide(game.cd, sideName, out TileSideData resolvedTile))
+                    {
+                        return resolvedTile.name.Translate();
+                    }
+                    return component.sectionName;
                 case "CustomMonster":
                     // Replaced with the custom nonster name
                     return ((QuestData.CustomMonster)component).monsterName.Translate();
@@ -747,9 +800,19 @@ public class EventManager
             return false;
         }
 
+        public static string OnceVarName(string eventSectionName)
+        {
+            return "$used_" + eventSectionName;
+        }
+
         // Is this event disabled?
         virtual public bool Disabled()
         {
+            if (qEvent != null && qEvent.once && game.CurrentQuest != null && game.CurrentQuest.vars != null &&
+                game.CurrentQuest.vars.GetValue(OnceVarName(qEvent.sectionName)) != 0)
+            {
+                return true;
+            }
             if (game.debugTests)
                 ValkyrieDebug.Log("Event test " + qEvent.sectionName + " result is : " + game.CurrentQuest.vars.Test(qEvent.tests));
 

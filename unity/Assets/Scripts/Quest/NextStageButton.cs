@@ -99,6 +99,30 @@ public class NextStageButton
         new UIElementBorder(ui);
         offset += string_width;
 
+        // Minimap toggle button
+        ui = new UIElement(Game.UIPHASE);
+        ui.SetText("Map");
+        float mapW = ui.GetStringWidth("Map", UIScaler.GetMediumFont(), Game.Get().gameType.GetHeaderFont()) + 0.5f;
+        ui.SetLocation(offset, UIScaler.GetBottom(-2.5f), mapW, 2);
+        ui.SetFont(Game.Get().gameType.GetHeaderFont());
+        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetButton(BoardMinimap.Toggle);
+        ui.SetBGColor(bgColor);
+        new UIElementBorder(ui);
+        offset += mapW;
+
+        // Active-event camera jump button
+        ui = new UIElement(Game.UIPHASE);
+        ui.SetText("⌖");
+        float jumpW = 2f;
+        ui.SetLocation(offset, UIScaler.GetBottom(-2.5f), jumpW, 2);
+        ui.SetFont(Game.Get().gameType.GetHeaderFont());
+        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetButton(CameraController.JumpToLastEvent);
+        ui.SetBGColor(bgColor);
+        new UIElementBorder(ui);
+        offset += jumpW;
+
         // Text description for current phase
         ui = new UIElement(Game.UIPHASE);
         Color color;

@@ -46,145 +46,96 @@ namespace Assets.Scripts.UI.Screens
 
         public void DrawTypeList()
         {
-            // Clean up
             Destroyer.Dialog();
+            UIThemeSprites.AddScreenBackdrop();
 
-            // Draw a header
-            DrawTypeListHeader();
+            float totalW = UIScaler.GetWidthUnits();
+            float panelW = Mathf.Min(41.0f, totalW - 4.0f);
+            float panelH = 24.0f;
+            float panelX = (totalW - panelW) * 0.5f;
+            float panelY = 1.8f;
 
-            // Start here
-            float offset = 4.5f;
-            bool left = true;
+            Assets.Scripts.UI.Widgets.UIWidgets.Panel(panelX, panelY, panelW, panelH, SELECT_EXPANSION.Translate());
 
             string typeIdCustom = RemoteContentPackManager.GetCustomCategory();
-
-            // Note this is currently unordered
+            var categories = new List<(string id, string name, string img, bool custom)>();
             foreach (PackTypeData type in game.cd.Values<PackTypeData>())
             {
                 string typeId = type.sectionName.Substring(ValkyrieConstants.PackType.Length);
+                if (typeId.Equals(typeIdCustom, StringComparison.OrdinalIgnoreCase)) continue;
+                categories.Add((typeId, type.name != null ? type.name.ToString() : null, type.image, false));
+            }
+            categories.Add((typeIdCustom, string.Empty, "sprites/CustomContentPackIcon", true));
 
-                //skip custom category if it was added for some reason
-                if (typeId.Equals(typeIdCustom, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
+            float rowH = 3.6f;
+            float rowGap = 0.65f;
+            float contentH = categories.Count * rowH + Mathf.Max(0, categories.Count - 1) * rowGap;
 
-                string typeName = type.name != null ? type.name.ToString() : null;
+            var grid = new Assets.Scripts.UI.Widgets.UIWidgetGrid(panelX, panelY, panelW, panelH, columns: 1, rowGap: rowGap);
+            float footerY = grid.CenterContentAndFooter(contentHeight: contentH, footerHeight: 2.2f, footerGap: 1.2f);
 
-                CreatePackTypeCategory(ref offset, ref left, typeId, typeName, type.image, false);
+            foreach (var cat in categories)
+            {
+                Assets.Scripts.UI.Widgets.UIWidgetCell cell = grid.NextCell(0, rowH);
+                CreatePackTypeRow(cell, cat.id, cat.name, cat.img, cat.custom);
             }
 
-            string customContentPackImagePath = "sprites/CustomContentPackIcon";
-            CreatePackTypeCategory(ref offset, ref left, typeIdCustom, string.Empty, customContentPackImagePath, true);
-
-            DrawBackButtonTypeListPage();
-
-            DrawDownloadButtonTypeListPage();
+            float center = panelX + panelW * 0.5f;
+            float btnW = 11.4f;
+            float btnGap = 1.2f;
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                center - btnW - btnGap * 0.5f,
+                footerY,
+                btnW,
+                2.2f,
+                CommonStringKeys.BACK.Translate(),
+                Quit,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                center + btnGap * 0.5f,
+                footerY,
+                btnW,
+                2.2f,
+                CONTENTPACK_DOWNLOAD.Translate(),
+                ContentSelectDownload,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary);
         }
 
-        private void DrawTypeListHeader()
+        private void CreatePackTypeRow(
+            Assets.Scripts.UI.Widgets.UIWidgetCell cell,
+            string typeId,
+            string typeName,
+            string image,
+            bool isCustom)
         {
-            UIElement ui = new UIElement();
-            ui.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 2);
-            ui.SetText(SELECT_EXPANSION);
-            ui.SetFont(Game.Get().gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-        }
+            Texture2D tex = isCustom
+                ? Resources.Load("sprites/CustomContentPackIcon") as Texture2D
+                : ContentData.FileToTexture(image);
 
-        private static void DrawBackButtonTypeListPage()
-        {
-            // Button for back to main menu
-            UIElement uiBack = new UIElement();
-            uiBack.SetLocation(1, UIScaler.GetBottom(-3), 8, 2);
-            uiBack.SetText(CommonStringKeys.BACK);
-            uiBack.SetFont(Game.Get().gameType.GetHeaderFont());
-            uiBack.SetFontSize(UIScaler.GetMediumFont());
-            uiBack.SetButton(Quit);
-            new UIElementBorder(uiBack);
-        }
+            float iconSize = cell.H - 0.4f;
+            float btnX = cell.X + iconSize + 0.8f;
+            float btnW = cell.W - iconSize - 0.8f;
+            string label = string.IsNullOrWhiteSpace(typeName)
+                ? SELECT_EXPANSION_CUSTOM.Translate()
+                : new StringKey(typeName).Translate();
 
-        private void DrawDownloadButtonTypeListPage()
-        {
-            UIElement uiDownloadCustomContentPack = null;
-            uiDownloadCustomContentPack = new UIElement();
-            uiDownloadCustomContentPack.SetText(CONTENTPACK_DOWNLOAD);
-            uiDownloadCustomContentPack.SetLocation(UIScaler.GetRight(-8.5f), UIScaler.GetBottom(-3), 8, 2);
-            uiDownloadCustomContentPack.SetFont(game.gameType.GetHeaderFont());
-            uiDownloadCustomContentPack.SetFontSize(UIScaler.GetSmallFont());
-            uiDownloadCustomContentPack.SetTextAlignment(TextAnchor.MiddleCenter);
-            uiDownloadCustomContentPack.SetButton(ContentSelectDownload);
-            new UIElementBorder(uiDownloadCustomContentPack);
-        }
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                btnX,
+                cell.Y,
+                btnW,
+                cell.H,
+                label,
+                delegate { DrawList(typeId); },
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
 
-        private void CreatePackTypeCategory(ref float offset, ref bool left, string typeId, string typeName, string image, bool isCustomContentPackCategory)
-        {
-            UIElement ui;
-            Texture2D tex;
-
-            if (isCustomContentPackCategory)
+            if (tex != null)
             {
-                tex = Resources.Load("sprites/CustomContentPackIcon") as Texture2D;
+                UIElement icon = new UIElement();
+                icon.SetLocation(cell.X, cell.Y + 0.2f, iconSize, iconSize);
+                icon.SetImage(tex);
+                icon.SetButton(delegate { DrawList(typeId); });
+                new UIElementBorder(icon, UITheme.Current.BorderDefault);
             }
-            else
-            {
-                // Create a sprite with the category image
-                tex = ContentData.FileToTexture(image);
-            }
-
-            ui = new UIElement();
-            if (left)
-            {
-                ui.SetLocation(2, offset, 6, 6);
-            }
-            else
-            {
-                ui.SetLocation(UIScaler.GetWidthUnits() - 9, offset, 6, 6);
-            }
-
-            ui.SetImage(tex);
-            ui.SetButton(delegate { DrawList(typeId); });
-            new UIElementBorder(ui);
-
-            ui = new UIElement();
-            if (left)
-            {
-                ui.SetLocation(8, offset + 1.5f, UIScaler.GetWidthUnits() - 19, 3);
-            }
-            else
-            {
-                ui.SetLocation(10, offset + 1.5f, UIScaler.GetWidthUnits() - 20, 3);
-            }
-
-            ui.SetBGColor(Color.white);
-            ui.SetButton(delegate { DrawList(typeId); });
-
-            ui = new UIElement();
-            if (left)
-            {
-                ui.SetLocation(9, offset + 1.5f, UIScaler.GetWidthUnits() - 19, 3);
-            }
-            else
-            {
-                ui.SetLocation(11, offset + 1.5f, UIScaler.GetWidthUnits() - 20, 3);
-            }
-
-            ui.SetBGColor(Color.white);
-            if(string.IsNullOrWhiteSpace(typeName))
-            {
-                ui.SetText(SELECT_EXPANSION_CUSTOM, Color.black); 
-            }
-            else
-            {
-                ui.SetText(new StringKey(typeName).Translate(), Color.black);
-            }
-            
-            ui.SetTextAlignment(TextAnchor.MiddleLeft);
-            ui.SetFont(game.gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(delegate { DrawList(typeId); });
-
-            left = !left;
-            offset += 4f;
         }
 
 
@@ -193,6 +144,7 @@ namespace Assets.Scripts.UI.Screens
         {
             // Clean up
             Destroyer.Dialog();
+            UIThemeSprites.AddScreenBackdrop();
             // Initialise selected list
             selected = new List<string>();
 
@@ -203,11 +155,7 @@ namespace Assets.Scripts.UI.Screens
             }
 
             // Draw a header
-            UIElement ui = new UIElement();
-            ui.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 2);
-            ui.SetText(SELECT_EXPANSION);
-            ui.SetFont(Game.Get().gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
+            Assets.Scripts.UI.Widgets.UIWidgets.SectionHeader(2f, 1f, UIScaler.GetWidthUnits() - 4f, 2f, SELECT_EXPANSION.Translate(), isMainBanner: true);
 
             UIElementScrollVertical scrollArea = new UIElementScrollVertical();
             scrollArea.SetLocation(1, 4, UIScaler.GetWidthUnits() - 2, 22);
@@ -239,7 +187,7 @@ namespace Assets.Scripts.UI.Screens
 
                     // Create a sprite with the pack's image
                     Texture2D tex = ContentData.FileToTexture(cp.image);
-                    ui = new UIElement(scrollArea.GetScrollTransform());
+                    UIElement ui = new UIElement(scrollArea.GetScrollTransform());
                     if (left)
                     {
                         ui.SetLocation(1, offset, 6, 6);
@@ -339,28 +287,22 @@ namespace Assets.Scripts.UI.Screens
 
             scrollArea.SetScrollSize(offset + 2.5f);
 
-            ui = DrawBackButtonContentListPage();
+            DrawBackButtonContentListPage();
         }
 
         private UIElement DrawBackButtonContentListPage()
         {
-            // Button for back to main menu
-            UIElement ui = new UIElement();
-            ui.SetLocation(1, UIScaler.GetBottom(-3), 8, 2);
-            ui.SetText(CommonStringKeys.BACK, Color.red);
-            ui.SetFont(Game.Get().gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            new UIElementBorder(ui, Color.red);
-            if (game.cd.Count<PackTypeData>() > 1)
-            {
-                ui.SetButton(DrawTypeList);
-            }
-            else
-            {
-                ui.SetButton(Quit);
-            }
-
-            return ui;
+            UnityEngine.Events.UnityAction backAction = game.cd.Count<PackTypeData>() > 1
+                ? (UnityEngine.Events.UnityAction)DrawTypeList
+                : (UnityEngine.Events.UnityAction)Quit;
+            return Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                1,
+                UIScaler.GetBottom(-3),
+                8,
+                2,
+                CommonStringKeys.BACK.Translate(),
+                backAction,
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
         }
 
         private void SelectLanguage(string id, string type)

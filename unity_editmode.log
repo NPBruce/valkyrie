@@ -1,0 +1,970 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 12364)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 22016)
+VBCSCompiler prewarm took 16.40 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/respin/6000.6.12f1-9a7125b7478e' branch; Version is '6000.6.12f1 (ab2f669eaf9f) revision 11218790'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 15557 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-12T00:25:18Z
+[Licensing::IpcConnector] Channel LicenseClient-plbog doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 21696)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-plbog" at "2026-12-12T00:25:18.4209131Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 21696, path: "C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe
+-batchmode
+-nographics
+-projectPath
+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity
+-runTests
+-testPlatform
+EditMode
+-testResults
+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\TestResults_EditMode.xml
+-logFile
+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity_editmode.log
+Successfully changed project path to: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity
+C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              7f46227b6b6b48519f679e697bb47701
+  Correlation Id:          1b33c93316a6d2985d579bc4732a8504
+  External correlation Id: 4100335451113734173
+  Machine Id:              HRZx4qnbUmWbiBKPm/gseWlp5pU=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-plbog" (connect: 0.07s, validation: 0.01s, handshake: 0.06s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-plbog-notifications" at "2026-12-12T00:25:18.4964572Z"
+[Licensing::Module] Connected to LicensingClient (PId: 21696, launch time: 0.00, total connection time: 0.14s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+Player connection [17948]  Target information:
+
+Player connection [17948]  * "[IP] 192.168.68.62 [Port] 55504 [Flags] 2 [Guid] 1054081467 [EditorId] 1054081467 [Version] 1048832 [Id] WindowsEditor(7,Apollinaire) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [17948] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [17948] Host joined alternative multi-casting on [225.0.0.222:34997]...
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: F4-W66R-SKJ8-PMRN-8982-XXXX
+  Product: Unity Personal
+  Type: ULF
+  Expiration: Unlimited
+[Licensing::Module] License group:
+  Id: 135525-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Module] Licensing Background thread has ended after 0.15s
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-17588" after 0.3 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: F4-W66R-SKJ8-PMRN-8982-XXXX
+  Product: Unity Personal
+  Type: ULF
+  Expiration: Unlimited
+[Licensing::Module] License group:
+  Id: 135525-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+Library Redirect Path: Library/
+Launching Unity Data Store - C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unitySerialized file "ProjectSettings/AudioManager.asset" contains a AudioManager object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+Serialized file "ProjectSettings/DynamicsManager.asset" contains a PhysicsManager object at version 2, below the supported minimum (13). Open and re-save the file to upgrade.
+Serialized file "ProjectSettings/Physics2DSettings.asset" contains a Physics2DSettings object at version 2, below the supported minimum (4). Open and re-save the file to upgrade.
+Unity Data Store running and initialised
+Refreshing native plugins compatible for Editor in 10.49 ms, found 0 plugins.
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.12f1 (ab2f669eaf9f)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56588
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.003188 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.679 seconds
+Domain Reload Profiling: 1282ms
+	BeginReloadAssembly (170ms)
+		CreateAndSetChildDomain (38ms)
+	RebuildCommonClasses (5ms)
+	RebuildNativeTypeToScriptingClass (17ms)
+	initialDomainReloadingComplete (75ms)
+	LoadAllAssembliesAndSetupDomain (334ms)
+		LoadAssemblies (127ms)
+		TypeCache.Refresh (225ms)
+			TypeCache.ScanAssembly (212ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (680ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (4ms)
+			BeforeProcessingInitializeOnLoad (109ms)
+			ProcessInitializeOnLoadAttributes (120ms)
+			ProcessInitializeOnLoadMethodAttributes (221ms)
+			EditorAssembliesLoaded (3ms)
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: F4-W66R-SKJ8-PMRN-8982-XXXX
+  Product: Unity Personal
+  Type: ULF
+  Expiration: Unlimited
+[Licensing::Module] License group:
+  Id: 135525-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+Embedded package [com.android.test.accessactivity] was found in the directory [C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Packages\AccessActivity]. Please consider changing the directory name to match the package name.
+[Package Manager] Registered 54 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.17 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ai.navigation@bb03111bde40)
+    com.unity.ide.rider@3.1.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.rider@570989d4a882)
+    com.unity.ide.visualstudio@2.0.26 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.visualstudio@a99d56dec63f)
+    com.unity.ide.vscode@1.2.5 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.vscode@82e68656b7bd)
+    com.unity.xr.legacyinputhelpers@3.0.1 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.xr.legacyinputhelpers@3f62d634f63b)
+  Built-in packages:
+    com.unity.2d.sprite@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.2d.sprite@752945c75a6f)
+    com.unity.2d.tilemap@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.2d.tilemap@f4c7bd71ac8a)
+    com.unity.multiplayer.center@2.1.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.multiplayer.center@95d2d3515ad6)
+    com.unity.test-framework@1.8.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.test-framework@2722643cd836)
+    com.unity.timeline@6.6.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.timeline@da5138fccaf6)
+    com.unity.ugui@2.6.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ugui@94a7352bff9c)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tetgen@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.tetgen)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.timelinefoundation@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.timelinefoundation)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.1.0 (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e)
+  Embedded packages:
+    com.android.test.accessactivity@file:C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Packages\AccessActivity (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Packages\AccessActivity)
+  Local Tarball packages:
+    com.google.external-dependency-manager@file:C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\GooglePackages\com.google.external-dependency-manager-1.2.156.tgz (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.external-dependency-manager@005aabd48922)
+    com.google.firebase.app@file:C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\GooglePackages\com.google.firebase.app-6.15.2.tgz (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.firebase.app@f6e0ecce76ac)
+    com.google.firebase.crashlytics@file:C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\GooglePackages\com.google.firebase.crashlytics-6.15.2.tgz (location: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.firebase.crashlytics@fb265001d26f)
+[Package Manager] com.unity.ide.vscode is deprecated: Visual Studio Code package is not supported anymore. You can continue to use it, but we won't provide any update anymore.
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.01 seconds
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllScriptAssembliesOfType (UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings,UnityEditor.Scripting.ScriptCompilation.TargetAssemblyType,UnityEditor.Scripting.ScriptCompilation.ICompilationSetupWarningTracker)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScriptsWithSettings (UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface/<>c__DisplayClass21_0:<CompileScripts>b__0 ()
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:EmitExceptionAsError<UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus> (System.Func`1<UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus>,UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+
+[C:\build\output\unity\unity\Runtime\Serialize\TransferFunctions\TextDOMTransferReadBase.h line 180]
+
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllScriptAssembliesOfType (UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings,UnityEditor.Scripting.ScriptCompilation.TargetAssemblyType,UnityEditor.Scripting.ScriptCompilation.ICompilationSetupWarningTracker)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScriptsWithSettings (UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface/<>c__DisplayClass21_0:<CompileScripts>b__0 ()
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:EmitExceptionAsError<UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus> (System.Func`1<UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus>,UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+
+[C:\build\output\unity\unity\Runtime\Serialize\TransferFunctions\TextDOMTransferReadBase.h line 180]
+
+Starting: C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.BeeScriptCompilation:ScriptCompilationDataFor (UnityEditor.Scripting.ScriptCompilation.EditorCompilation,UnityEditor.Scripting.ScriptCompilation.ScriptAssembly[],bool,string,UnityEditor.BuildTarget,bool,bool,string[],UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation/<>c__DisplayClass114_0:<CompileScriptsWithSettings>b__0 ()
+Bee.BeeDriver.DataForBuildProgram/<>c__DisplayClass3_0:<Add>b__0 ()
+Bee.BeeDriver.BeeDriver:WriteDataForBuildProgram (Bee.BeeDriver.InternalState,System.Threading.Tasks.TaskCompletionSource`1<int>)
+Bee.BeeDriver.BeeDriver/<>c__DisplayClass0_0:<BuildAsync>g__WriteData|0 ()
+Bee.BeeDriver.BeeDriver:BuildAsync (Bee.BeeDriver.BuildRequest,System.Threading.CancellationToken)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScriptsWithSettings (UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface/<>c__DisplayClass21_0:<CompileScripts>b__0 ()
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:EmitExceptionAsError<UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus> (System.Func`1<UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus>,UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+
+[C:\build\output\unity\unity\Runtime\Serialize\TransferFunctions\TextDOMTransferReadBase.h line 180]
+
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.BeeScriptCompilation:ScriptCompilationDataFor (UnityEditor.Scripting.ScriptCompilation.EditorCompilation,UnityEditor.Scripting.ScriptCompilation.ScriptAssembly[],bool,string,UnityEditor.BuildTarget,bool,bool,string[],UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation/<>c__DisplayClass114_0:<CompileScriptsWithSettings>b__0 ()
+Bee.BeeDriver.DataForBuildProgram/<>c__DisplayClass3_0:<Add>b__0 ()
+Bee.BeeDriver.BeeDriver:WriteDataForBuildProgram (Bee.BeeDriver.InternalState,System.Threading.Tasks.TaskCompletionSource`1<int>)
+Bee.BeeDriver.BeeDriver/<>c__DisplayClass0_0:<BuildAsync>g__WriteData|0 ()
+Bee.BeeDriver.BeeDriver:BuildAsync (Bee.BeeDriver.BuildRequest,System.Threading.CancellationToken)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScriptsWithSettings (UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface/<>c__DisplayClass21_0:<CompileScripts>b__0 ()
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:EmitExceptionAsError<UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus> (System.Func`1<UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus>,UnityEditor.Scripting.ScriptCompilation.EditorCompilation/CompileStatus)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+
+[C:\build\output\unity\unity\Runtime\Serialize\TransferFunctions\TextDOMTransferReadBase.h line 180]
+
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 2s811ms
+[391/472    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[464/472    2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\Scripts\Quest\HeroCanvas.cs(11,50): warning UAC1015: Field 'icons' is a dictionary type 'System.Collections.Generic.Dictionary<int, UnityEngine.UI.Image>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+
+Assets\Scripts\Game.cs(69,21): warning UAC1001: Field 'uiScaler' type 'UIScaler' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Quest\MonsterCanvas.cs(18,30): warning UAC1001: Field 'icons' type 'MonsterCanvas.MonsterIcon' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Content\QuestAndContentPackDownload.cs(13,51): warning UAC1001: Field 'download' type 'UnityEngine.Networking.UnityWebRequest' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Quest\TokenBoard.cs(12,31): warning UAC1001: Field 'tc' type 'TokenBoard.TokenControl' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Quest\PuzzleImageWindow.cs(218,41): warning UAC1001: Field 'screenPos' type 'PuzzleImage.TilePosition' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Quest\HeroCanvas.cs(12,50): warning UAC1015: Field 'icon_frames' is a dictionary type 'System.Collections.Generic.Dictionary<int, UnityEngine.UI.Image>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+
+Assets\Scripts\Game.cs(71,26): warning UAC1001: Field 'moraleDisplay' type 'MoraleDisplay' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Quest\HeroCanvas.cs(16,26): warning UAC1001: Field 'heroSelection' type 'HeroSelection' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(73,28): warning UAC1001: Field 'qed' type 'QuestEditorData' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(75,21): warning UAC1001: Field 'gameType' type 'GameType' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(79,23): warning UAC1001: Field 'config' type 'ConfigFile' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(81,28): warning UAC1001: Field 'roundControl' type 'RoundController' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(83,28): warning UAC1001: Field 'stageUI' type 'NextStageButton' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(85,22): warning UAC1001: Field 'logWindow' type 'LogWindow' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(93,25): warning UAC1001: Field 'stats' type 'StatsManager' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(95,26): warning UAC1001: Field 'questsList' type 'QuestsManager' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(97,37): warning UAC1001: Field 'remoteContentPackManager' type 'RemoteContentPackManager' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(103,32): warning UAC1001: Field 'gameSelect' type 'Assets.Scripts.UI.Screens.GameSelectionScreen' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(104,32): warning UAC1001: Field 'contentImport' type 'Assets.Scripts.UI.Screens.ContentImportScreen' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Game.cs(139,19): warning UAC1001: Field 'mainThread' type 'System.Threading.Thread' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Quest\PuzzleImageWindow.cs(219,34): warning UAC1001: Field 'win' type 'PuzzleImageWindow' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Quest\PuzzleSlideWindow.cs(223,30): warning UAC1001: Field 'block' type 'PuzzleSlide.Block' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\Quest\PuzzleSlideWindow.cs(224,30): warning UAC1001: Field 'win' type 'PuzzleSlideWindow' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\QuestEditor\ToolsButton.cs(371,26): warning UAC1001: Field 'coordHud' type 'Assets.Scripts.UI.UIElement' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+[466/472    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 145 defines and 325 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[467/472    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 146 defines and 342 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[469/472    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[470/472    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+*** Tundra build success (2.78 seconds), 6 items updated, 472 evaluated
+Assets\Scripts\Quest\HeroCanvas.cs(11,50): warning UAC1015: Field 'icons' is a dictionary type 'System.Collections.Generic.Dictionary<int, UnityEngine.UI.Image>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+Assets\Scripts\Game.cs(69,21): warning UAC1001: Field 'uiScaler' type 'UIScaler' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Quest\MonsterCanvas.cs(18,30): warning UAC1001: Field 'icons' type 'MonsterCanvas.MonsterIcon' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Content\QuestAndContentPackDownload.cs(13,51): warning UAC1001: Field 'download' type 'UnityEngine.Networking.UnityWebRequest' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Quest\TokenBoard.cs(12,31): warning UAC1001: Field 'tc' type 'TokenBoard.TokenControl' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Quest\PuzzleImageWindow.cs(218,41): warning UAC1001: Field 'screenPos' type 'PuzzleImage.TilePosition' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Quest\HeroCanvas.cs(12,50): warning UAC1015: Field 'icon_frames' is a dictionary type 'System.Collections.Generic.Dictionary<int, UnityEngine.UI.Image>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+Assets\Scripts\Game.cs(71,26): warning UAC1001: Field 'moraleDisplay' type 'MoraleDisplay' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Quest\HeroCanvas.cs(16,26): warning UAC1001: Field 'heroSelection' type 'HeroSelection' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(73,28): warning UAC1001: Field 'qed' type 'QuestEditorData' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(75,21): warning UAC1001: Field 'gameType' type 'GameType' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(79,23): warning UAC1001: Field 'config' type 'ConfigFile' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(81,28): warning UAC1001: Field 'roundControl' type 'RoundController' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(83,28): warning UAC1001: Field 'stageUI' type 'NextStageButton' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(85,22): warning UAC1001: Field 'logWindow' type 'LogWindow' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(93,25): warning UAC1001: Field 'stats' type 'StatsManager' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(95,26): warning UAC1001: Field 'questsList' type 'QuestsManager' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(97,37): warning UAC1001: Field 'remoteContentPackManager' type 'RemoteContentPackManager' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(103,32): warning UAC1001: Field 'gameSelect' type 'Assets.Scripts.UI.Screens.GameSelectionScreen' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(104,32): warning UAC1001: Field 'contentImport' type 'Assets.Scripts.UI.Screens.ContentImportScreen' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Game.cs(139,19): warning UAC1001: Field 'mainThread' type 'System.Threading.Thread' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Quest\PuzzleImageWindow.cs(219,34): warning UAC1001: Field 'win' type 'PuzzleImageWindow' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Quest\PuzzleSlideWindow.cs(223,30): warning UAC1001: Field 'block' type 'PuzzleSlide.Block' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\Quest\PuzzleSlideWindow.cs(224,30): warning UAC1001: Field 'win' type 'PuzzleSlideWindow' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\QuestEditor\ToolsButton.cs(371,26): warning UAC1001: Field 'coordHud' type 'Assets.Scripts.UI.UIElement' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Total cache size 20127948
+Total cache size after purge 20127948, took 00:00:00.0455696
+AssetDatabase: script compilation time: 3.461731s
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+Begin MonoManager ReloadAssembly
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetAllPrecompiledAssembliesInternal ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetAllPrecompiledAssemblies ()
+UnityEditor.AssemblyValidation:CheckAssemblyReferences (string[],UnityEditor.AssemblyValidation/Error[],Mono.Cecil.AssemblyDefinition[])
+UnityEditor.AssemblyValidation:ValidateAssemblyDefinitions (string[],Mono.Cecil.AssemblyDefinition[])
+UnityEditor.AssemblyValidation:ValidateAssemblies (string[],bool)
+
+[C:\build\output\unity\unity\Runtime\Serialize\TransferFunctions\TextDOMTransferReadBase.h line 180]
+
+Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.VersionHandlerImpl_v1.2.156.dll' will not be loaded due to errors:
+Assembly name 'Google.VersionHandlerImpl' does not match file name 'Google.VersionHandlerImpl_v1.2.156'
+Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.JarResolver_v1.2.156.dll' will not be loaded due to errors:
+Assembly name 'Google.JarResolver' does not match file name 'Google.JarResolver_v1.2.156'
+Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.IOSResolver_v1.2.156.dll' will not be loaded due to errors:
+Unable to resolve reference 'UnityEditor.iOS.Extensions.Xcode'. Is the assembly missing or incompatible with the current platform?
+Reference validation can be disabled in the Plugin Inspector.
+Assembly name 'Google.IOSResolver' does not match file name 'Google.IOSResolver_v1.2.156'
+Assembly 'Packages/com.google.firebase.app/Firebase/Editor/Firebase.Editor.dll' will not be loaded due to errors:
+Unable to resolve reference 'UnityEditor.iOS.Extensions.Xcode'. Is the assembly missing or incompatible with the current platform?
+Reference validation can be disabled in the Plugin Inspector.
+Assembly 'Packages/com.google.firebase.crashlytics/Firebase/Editor/Firebase.Crashlytics.Editor.dll' will not be loaded due to errors:
+Unable to resolve reference 'UnityEditor.iOS.Extensions.Xcode'. Is the assembly missing or incompatible with the current platform?
+Reference validation can be disabled in the Plugin Inspector.
+Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.PackageManagerResolver_v1.2.156.dll' will not be loaded due to errors:
+Assembly name 'Google.PackageManagerResolver' does not match file name 'Google.PackageManagerResolver_v1.2.156'
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+Refreshing native plugins compatible for Editor in 11.35 ms, found 1 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.469 seconds
+Domain Reload Profiling: 1210ms
+	BeginReloadAssembly (265ms)
+		DisableScriptedObjects (29ms)
+		CreateAndSetChildDomain (62ms)
+	RebuildCommonClasses (9ms)
+	RebuildNativeTypeToScriptingClass (16ms)
+	initialDomainReloadingComplete (64ms)
+	LoadAllAssembliesAndSetupDomain (386ms)
+		LoadAssemblies (322ms)
+		TypeCache.Refresh (42ms)
+			TypeCache.ScanAssembly (35ms)
+		AnalyzeDomain (22ms)
+			BuildScriptInfoCaches (19ms)
+	FinalizeReload (470ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (94ms)
+			ProcessInitializeOnLoadAttributes (84ms)
+			ProcessInitializeOnLoadMethodAttributes (67ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (22ms)
+Starting new worker id: 0 with log in C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: e97c668b5b13fc3469fb7aecaad43882 - Path: Assets/Resources/Sprites/PuzzleLock/lock_tumbler_h.png' with importer (TextureImporter)
+Imported 'GUID: e97c668b5b13fc3469fb7aecaad43882' -> (Import Result ID: '99d2da622d687201a2eb992cb6ed4ffc') in 0.097 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dbf056aa2e1b9968d8a81336a138f1e4 DependenciesID=c64ab067d502081ba23677ecab184d95 StaticDependenciesID=591197b7bd75ed4dc9a8f2dc0157cec8 
+Refreshing native plugins compatible for Editor in 11.24 ms, found 1 plugins.
+
+Asset Pipeline Refresh (id=d7db9236ee1ca7d4e9310250fcefea86): Total: 5.513 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=3 ms, native=1036 ms
+		Asset DB Callback time: managed=105 ms, native=69 ms
+		Scripting: domain reloads=1, domain reload time=800 ms, compile time=3464 ms, other=33 ms
+		Project Asset Count: scripts=610, non-scripts=1184
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 215.374ms
+	ApplyChangesToAssetFolders: 1.183ms
+	Scan: 53.623ms
+	Collect global state as custom dependencies: 11.401ms
+	OnSourceAssetsModified: 0.608ms
+	CategorizeScriptCompilationAssets: 17.349ms
+	ProcessAssetsWithTransientArtifactChanges: 28.792ms
+	CategorizeAssets: 13.980ms
+	CompileScripts: 3464.275ms
+	ImportOutOfDateAssets: 614.885ms (500.052ms without children)
+		ImportManagerImport: 99.585ms (1.689ms without children)
+		UnloadImportedAssets: 1.351ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.185ms
+		ImportSchedulerStart: 13.704ms
+	PostProcessAllAssets: 108.435ms
+		XRBuildSystem.XRAssetImported 3.297ms
+		MonoPostProcessAllAssets: 104.470ms
+			AssetPostprocessor.OnPostprocessAllAssets 47.552ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 15.549ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 9.998ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 7.677ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 4.878ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 1.611ms
+			AssetChangedListener.OnPostprocessAllAssets 1.610ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.264ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.898ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 0.741ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.458ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.426ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.310ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.290ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.255ms
+			AssetEvents.OnPostprocessAllAssets 0.249ms
+			AssetProcessor.OnPostprocessAllAssets 0.207ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.183ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.162ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.156ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.148ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.145ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.141ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.124ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.109ms
+			SyncVS.PostprocessSyncProject 0.098ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.077ms
+	PostAssetChangesProfiler: 12.640ms
+	UnloadStreamsBegin: 1.308ms
+	PersistCurrentRevisions: 0.086ms
+	GenerateScriptTypeHashes: 1.328ms
+	GenerateScriptTypeSerializationHashes: 2.508ms
+	Untracked: 939.088ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 0.992ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Valkyrie
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1818 unused Assets / (1.1 MB). Loaded Objects now: 2468.
+Memory consumption went from 250.9 MB to 249.9 MB.
+Total: 6.434600 ms (FindLiveObjects: 0.219900 ms CreateObjectMapping: 0.054900 ms MarkObjects: 5.566900 ms  DeleteObjects: 0.485400 ms)
+
+Microsoft Media Foundation video decoding to texture disabled: graphics device is Null, only Direct3D 11 and Direct3D 12 (only on desktop) are supported for hardware-accelerated video decoding.
+[Project] Loading completed in 8.026 seconds
+	Project init time: 				7.760 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.252 seconds
+		Asset Database init time: 		0.456 seconds
+		Global illumination init time: 	0.003 seconds
+		Assemblies load time: 			1.343 seconds
+		Unity extensions init time: 	0.005 seconds
+		Asset Database refresh time: 	5.513 seconds
+	Scene opening time: 			0.100 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797035126354,"processId":17588,"projectLoad":8.0263411,"projectInit":7.7601669,"templateInit":0.0,"packageManagerInit":0.2517831,"assetDatabaseInit":0.4560552,"globalIlluminationInit":0.0028034,"assembliesLoad":1.3426075,"unityExtensionsInit":0.0047974,"assetDatabaseRefresh":5.5126834,"sceneOpening":0.1001936}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797035126354,"processId":17588,"editorVersion":"6000.6.12f1 (ab2f669eaf9f)","branch":"6000.6/respin/6000.6.12f1-9a7125b7478e","buildType":"Release","platform":"Windows"}
+[Licensing::Client] Successfully resolved entitlement details
+Refreshing native plugins compatible for Editor in 12.19 ms, found 1 plugins.
+[Licensing::Client] Successfully resolved entitlement details
+Filename: C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\DotNetSdk\dotnet.exe
+Arguments: exec "C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Tools/BuildPipeline/Compilation/ApiUpdater/AssemblyUpdater.dll" checkupdaterconfigs -a "C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity/Library/PackageCache/com.google.external-dependency-manager@005aabd48922/ExternalDependencyManager/Editor/Google.VersionHandlerImpl_v1.2.156.dll" --timestamp 639326031265931586  -s "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\NetStandard\ref\2.1.0;C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\NetStandard\compat\2.1.0\shims\netstandard;C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\NetStandard\compat\2.1.0\shims\netfx;+C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity/Assets;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Packages\AccessActivity;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.external-dependency-manager@005aabd48922;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.firebase.app@f6e0ecce76ac;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.firebase.crashlytics@fb265001d26f;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.2d.sprite@752945c75a6f;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.2d.tilemap@f4c7bd71ac8a;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ai.navigation@bb03111bde40;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.rider@570989d4a882;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.visualstudio@a99d56dec63f;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.vscode@82e68656b7bd;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.multiplayer.center@95d2d3515ad6;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.test-framework@2722643cd836;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.timeline@da5138fccaf6;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ugui@94a7352bff9c;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.xr.legacyinputhelpers@3f62d634f63b;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.accessibility;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.adaptiveperformance;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.ai;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.androidjni;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.animation;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.assetbundle;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.audio;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.cloth;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.director;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.imageconversion;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.imgui;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.jsonserialize;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.particlesystem;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physics;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physics2d;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physicscore2d;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.screencapture;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.terrain;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.terrainphysics;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.tetgen;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.tilemap;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.timelinefoundation;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.ui;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.uielements;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.umbra;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unityanalytics;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequest;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestaudio;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequesttexture;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestwww;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.vectorgraphics;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.vehicles;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.video;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.wind;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.xr;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.subsystems;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.hierarchycore;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e;Library/ScriptAssemblies"
+[API Updater] Processing imported assemblies took 457 ms (1/1 assembly(ies)).
+[Licensing::Client] Successfully resolved entitlement details
+Filename: C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\DotNetSdk\dotnet.exe
+Arguments: exec "C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Tools/BuildPipeline/Compilation/ApiUpdater/AssemblyUpdater.dll" update -a "C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity/Library/PackageCache/com.google.external-dependency-manager@005aabd48922/ExternalDependencyManager/Editor/Google.VersionHandlerImpl_v1.2.156.dll" --output "C:/Users/plbog/AppData/Local/Temp/tmp1c00cbca.tmp" --api-version 6000.6.12f1  -s "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\NetStandard\ref\2.1.0;C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\NetStandard\compat\2.1.0\shims\netstandard;C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\NetStandard\compat\2.1.0\shims\netfx;+C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity/Assets;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Packages\AccessActivity;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.external-dependency-manager@005aabd48922;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.firebase.app@f6e0ecce76ac;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.google.firebase.crashlytics@fb265001d26f;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.2d.sprite@752945c75a6f;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.2d.tilemap@f4c7bd71ac8a;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ai.navigation@bb03111bde40;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.rider@570989d4a882;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.visualstudio@a99d56dec63f;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ide.vscode@82e68656b7bd;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.multiplayer.center@95d2d3515ad6;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.test-framework@2722643cd836;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.timeline@da5138fccaf6;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ugui@94a7352bff9c;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.xr.legacyinputhelpers@3f62d634f63b;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.accessibility;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.adaptiveperformance;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.ai;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.androidjni;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.animation;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.assetbundle;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.audio;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.cloth;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.director;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.imageconversion;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.imgui;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.jsonserialize;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.particlesystem;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physics;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physics2d;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.physicscore2d;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.screencapture;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.terrain;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.terrainphysics;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.tetgen;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.tilemap;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.timelinefoundation;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.ui;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.uielements;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.umbra;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unityanalytics;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequest;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestaudio;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequesttexture;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.unitywebrequestwww;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.vectorgraphics;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.vehicles;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.video;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.wind;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.xr;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.subsystems;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.modules.hierarchycore;+C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\unity\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e;Library/ScriptAssemblies;+C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\Managed" "C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Managed/UnityEngine.dll" "C:/Program Files/Unity/Hub/Editor/6000.6.12f1/Editor/Data/Managed/UnityEditor.dll"
+Worker ready: AssetImportWorkerHW0 0
+[API Updater] Assemblies not requiring updates:
+[API Updater] Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.VersionHandlerImpl_v1.2.156.dll
+[API Updater] Update finished with success in 1108 ms (0/1 assembly(ies) updated).
+Assembly Updater Post Process Assets time: 1.568547s
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+No restricted APIs configured; Validation skipped.
+Checking 1 assemblies for restricted APIs found 0 usage(s) in 4 ms
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssemblyValidation:ValidateAssemblyDefinitionFiles ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+Google.VersionHandler:EnableEditorPlugin (string) (at Z:/tmp/tmp.lhAn4tYi9s/third_party/unity/unity_jar_resolver/source/VersionHandler/src/VersionHandler.cs:217)
+Google.VersionHandler:BootStrap () (at Z:/tmp/tmp.lhAn4tYi9s/third_party/unity/unity_jar_resolver/source/VersionHandler/src/VersionHandler.cs:193)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[Z:/tmp/tmp.lhAn4tYi9s/third_party/unity/unity_jar_resolver/source/VersionHandler/src/VersionHandler.cs line 217]
+
+Refreshing native plugins compatible for Editor in 11.50 ms, found 1 plugins.
+
+Asset Pipeline Refresh (id=2d1fd25040e01d6478cded4abf7ac7ea): Total: 1.660 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=43 ms
+		Asset DB Callback time: managed=3 ms, native=43 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=1569 ms, other=0 ms
+		Project Asset Count: scripts=610, non-scripts=1184
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 4
+	ApplyChangesToAssetFolders: 0.140ms
+	Scan: 20.187ms
+	Collect global state as custom dependencies: 1.050ms
+	CategorizeScriptCompilationAssets: 0.214ms
+	ProcessAssetsWithTransientArtifactChanges: 0.463ms
+	CategorizeAssets: 1.815ms
+	CompileScripts: 1569.020ms
+	ImportOutOfDateAssets: 0.696ms (0.112ms without children)
+		UnloadImportedAssets: 0.159ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.211ms
+		ImportSchedulerStart: 0.212ms
+	PostProcessAllAssets: 35.878ms
+		XRBuildSystem.XRAssetImported 19.729ms
+		AssemblyValidation.PostprocessAllAssets 7.892ms
+		MonoPostProcessAllAssets: 3.897ms
+			AssetPostprocessor.OnPostprocessAllAssets 3.530ms
+	PostAssetChangesProfiler: 11.624ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.071ms
+	UnloadStreamsBegin: 0.061ms
+	Untracked: 2.025ms
+
+Running tests for ExecutionSettings with details:
+targetPlatform = 
+playerHeartbeatTimeout = 600
+filters[0] = 
+   Filter with settings:
+   testMode = EditMode
+   targetPlatform = 
+   testNames = null
+   groupNames = null
+   categoryNames = null
+   assemblyNames = null
+ignoreTests = {}
+featureFlags = null
+
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:InitializeAndExecuteRun (string[]) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs:53)
+UnityEditor.TestTools.TestRunner.CommandLineTest.TestStarter:InitializeAndExecuteRun () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/TestStarter.cs:64)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs Line: 53)
+
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllScriptAssemblies (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllEditorScriptAssemblies (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions)
+UnityEditor.TestTools.TestRunner.EditorCompilationInterfaceProxy:GetAllEditorScriptAssemblies () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorCompilationInterfaceProxy.cs:11)
+UnityEditor.TestTools.TestRunner.EditorLoadedTestAssemblyProvider:.ctor (UnityEditor.TestTools.TestRunner.IEditorCompilationInterfaceProxy,UnityEditor.TestTools.TestRunner.IEditorAssembliesProxy) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorLoadedTestAssemblyProvider.cs:26)
+UnityEditor.TestTools.TestRunner.TestRun.Tasks.BuildTestTreeTask:.ctor (UnityEngine.TestTools.TestPlatform) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/Tasks/BuildTestTreeTask.cs:20)
+UnityEditor.TestTools.TestRunner.TestRun.TaskList/<GetTaskList>d__0:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TaskList.cs:59)
+System.Collections.Generic.LargeArrayBuilder`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>:AddRange (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+System.Collections.Generic.EnumerableHelpers:ToArray<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase> (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+System.Linq.Enumerable:ToArray<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase> (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner:RunJob (UnityEditor.TestTools.TestRunner.TestRun.TestJobData) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TestJobRunner.cs:86)
+UnityEditor.TestTools.TestRunner.Api.TestRunnerApi/<>c:<.ctor>b__21_0 (UnityEditor.TestTools.TestRunner.Api.ExecutionSettings) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/Api/TestRunnerApi.cs:54)
+UnityEditor.TestTools.TestRunner.Api.TestRunnerApi:Execute (UnityEditor.TestTools.TestRunner.Api.ExecutionSettings) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/Api/TestRunnerApi.cs:85)
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:InitializeAndExecuteRun (string[]) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs:54)
+UnityEditor.TestTools.TestRunner.CommandLineTest.TestStarter:InitializeAndExecuteRun () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/TestStarter.cs:64)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorCompilationInterfaceProxy.cs line 11]
+
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllScriptAssemblies (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllEditorScriptAssemblies (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions)
+UnityEditor.TestTools.TestRunner.EditorCompilationInterfaceProxy:GetAllEditorScriptAssemblies () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorCompilationInterfaceProxy.cs:11)
+UnityEditor.TestTools.TestRunner.EditorLoadedTestAssemblyProvider:.ctor (UnityEditor.TestTools.TestRunner.IEditorCompilationInterfaceProxy,UnityEditor.TestTools.TestRunner.IEditorAssembliesProxy) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorLoadedTestAssemblyProvider.cs:26)
+UnityEditor.TestTools.TestRunner.TestRun.Tasks.BuildTestTreeTask:.ctor (UnityEngine.TestTools.TestPlatform) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/Tasks/BuildTestTreeTask.cs:20)
+UnityEditor.TestTools.TestRunner.TestRun.TaskList/<GetTaskList>d__0:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TaskList.cs:59)
+System.Collections.Generic.LargeArrayBuilder`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>:AddRange (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+System.Collections.Generic.EnumerableHelpers:ToArray<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase> (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+System.Linq.Enumerable:ToArray<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase> (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner:RunJob (UnityEditor.TestTools.TestRunner.TestRun.TestJobData) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TestJobRunner.cs:86)
+UnityEditor.TestTools.TestRunner.Api.TestRunnerApi/<>c:<.ctor>b__21_0 (UnityEditor.TestTools.TestRunner.Api.ExecutionSettings) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/Api/TestRunnerApi.cs:54)
+UnityEditor.TestTools.TestRunner.Api.TestRunnerApi:Execute (UnityEditor.TestTools.TestRunner.Api.ExecutionSettings) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/Api/TestRunnerApi.cs:85)
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:InitializeAndExecuteRun (string[]) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs:54)
+UnityEditor.TestTools.TestRunner.CommandLineTest.TestStarter:InitializeAndExecuteRun () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/TestStarter.cs:64)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorCompilationInterfaceProxy.cs line 11]
+
+Starting: C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/plbog/.gemini/antigravity/scratch/valkyrie-unity6/unity
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.BeeScriptCompilation:ScriptCompilationDataFor (UnityEditor.Scripting.ScriptCompilation.EditorCompilation,UnityEditor.Scripting.ScriptCompilation.ScriptAssembly[],bool,string,UnityEditor.BuildTarget,bool,bool,string[],UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation/<>c__DisplayClass114_0:<CompileScriptsWithSettings>b__0 ()
+Bee.BeeDriver.DataForBuildProgram/<>c__DisplayClass3_0:<Add>b__0 ()
+Bee.BeeDriver.BeeDriver:WriteDataForBuildProgram (Bee.BeeDriver.InternalState,System.Threading.Tasks.TaskCompletionSource`1<int>)
+Bee.BeeDriver.BeeDriver/<>c__DisplayClass0_0:<BuildAsync>g__WriteData|0 ()
+Bee.BeeDriver.BeeDriver:BuildAsync (Bee.BeeDriver.BuildRequest,System.Threading.CancellationToken)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScriptsWithSettings (UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:TickCompilationPipeline (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:TickCompilationPipeline (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[],bool)
+
+[C:\build\output\unity\unity\Runtime\Serialize\TransferFunctions\TextDOMTransferReadBase.h line 180]
+
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.BeeScriptCompilation:ScriptCompilationDataFor (UnityEditor.Scripting.ScriptCompilation.EditorCompilation,UnityEditor.Scripting.ScriptCompilation.ScriptAssembly[],bool,string,UnityEditor.BuildTarget,bool,bool,string[],UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation/<>c__DisplayClass114_0:<CompileScriptsWithSettings>b__0 ()
+Bee.BeeDriver.DataForBuildProgram/<>c__DisplayClass3_0:<Add>b__0 ()
+Bee.BeeDriver.BeeDriver:WriteDataForBuildProgram (Bee.BeeDriver.InternalState,System.Threading.Tasks.TaskCompletionSource`1<int>)
+Bee.BeeDriver.BeeDriver/<>c__DisplayClass0_0:<BuildAsync>g__WriteData|0 ()
+Bee.BeeDriver.BeeDriver:BuildAsync (Bee.BeeDriver.BuildRequest,System.Threading.CancellationToken)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScriptsWithSettings (UnityEditor.Scripting.ScriptCompilation.ScriptAssemblySettings)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:CompileScripts (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:TickCompilationPipeline (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface:TickCompilationPipeline (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,int,string[],bool)
+
+[C:\build\output\unity\unity\Runtime\Serialize\TransferFunctions\TextDOMTransferReadBase.h line 180]
+
+ExitCode: 0 Duration: 0s177ms
+[393/472    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.14 seconds), 1 items updated, 472 evaluated
+[UnityConnectServicesConfig] config is NOT valid, switching to default
+Created GICache directory at C:/Users/plbog/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.017s, timestamps: [8.029 - 8.046]
+[Licensing::Client] Successfully resolved entitlement details
+Reloading assemblies after finishing script compilation.
+Total cache size 20127948
+Total cache size after purge 20127948, took 00:00:00.0503192
+Reloading assemblies after forced synchronous recompile.
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+Begin MonoManager ReloadAssembly
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetAllPrecompiledAssembliesInternal ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetAllPrecompiledAssemblies ()
+UnityEditor.AssemblyValidation:CheckAssemblyReferences (string[],UnityEditor.AssemblyValidation/Error[],Mono.Cecil.AssemblyDefinition[])
+UnityEditor.AssemblyValidation:ValidateAssemblyDefinitions (string[],Mono.Cecil.AssemblyDefinition[])
+UnityEditor.AssemblyValidation:ValidateAssemblies (string[],bool)
+
+[C:\build\output\unity\unity\Runtime\Serialize\TransferFunctions\TextDOMTransferReadBase.h line 180]
+
+Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.VersionHandlerImpl_v1.2.156.dll' will not be loaded due to errors:
+Assembly name 'Google.VersionHandlerImpl' does not match file name 'Google.VersionHandlerImpl_v1.2.156'
+Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.JarResolver_v1.2.156.dll' will not be loaded due to errors:
+Assembly name 'Google.JarResolver' does not match file name 'Google.JarResolver_v1.2.156'
+Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.IOSResolver_v1.2.156.dll' will not be loaded due to errors:
+Unable to resolve reference 'UnityEditor.iOS.Extensions.Xcode'. Is the assembly missing or incompatible with the current platform?
+Reference validation can be disabled in the Plugin Inspector.
+Assembly name 'Google.IOSResolver' does not match file name 'Google.IOSResolver_v1.2.156'
+Assembly 'Packages/com.google.firebase.app/Firebase/Editor/Firebase.Editor.dll' will not be loaded due to errors:
+Unable to resolve reference 'UnityEditor.iOS.Extensions.Xcode'. Is the assembly missing or incompatible with the current platform?
+Reference validation can be disabled in the Plugin Inspector.
+Assembly 'Packages/com.google.firebase.crashlytics/Firebase/Editor/Firebase.Crashlytics.Editor.dll' will not be loaded due to errors:
+Unable to resolve reference 'UnityEditor.iOS.Extensions.Xcode'. Is the assembly missing or incompatible with the current platform?
+Reference validation can be disabled in the Plugin Inspector.
+Assembly 'Packages/com.google.external-dependency-manager/ExternalDependencyManager/Editor/Google.PackageManagerResolver_v1.2.156.dll' will not be loaded due to errors:
+Assembly name 'Google.PackageManagerResolver' does not match file name 'Google.PackageManagerResolver_v1.2.156'
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+Refreshing native plugins compatible for Editor in 12.13 ms, found 1 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllScriptAssemblies (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllEditorScriptAssemblies (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions)
+UnityEditor.TestTools.TestRunner.EditorCompilationInterfaceProxy:GetAllEditorScriptAssemblies () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorCompilationInterfaceProxy.cs:11)
+UnityEditor.TestTools.TestRunner.EditorLoadedTestAssemblyProvider:.ctor (UnityEditor.TestTools.TestRunner.IEditorCompilationInterfaceProxy,UnityEditor.TestTools.TestRunner.IEditorAssembliesProxy) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorLoadedTestAssemblyProvider.cs:26)
+UnityEditor.TestTools.TestRunner.TestRun.Tasks.BuildTestTreeTask:.ctor (UnityEngine.TestTools.TestPlatform) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/Tasks/BuildTestTreeTask.cs:20)
+UnityEditor.TestTools.TestRunner.TestRun.TaskList/<GetTaskList>d__0:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TaskList.cs:59)
+System.Collections.Generic.LargeArrayBuilder`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>:AddRange (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+System.Collections.Generic.EnumerableHelpers:ToArray<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase> (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+System.Linq.Enumerable:ToArray<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase> (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner:RunJob (UnityEditor.TestTools.TestRunner.TestRun.TestJobData) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TestJobRunner.cs:86)
+UnityEditor.TestTools.TestRunner.TestRun.TestJobDataHolder:ResumeRunningJobs () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TestJobDataHolder.cs:48)
+System.Reflection.RuntimeMethodInfo:Invoke (object,System.Reflection.BindingFlags,System.Reflection.Binder,object[],System.Globalization.CultureInfo)
+System.Reflection.MethodBase:Invoke (object,object[])
+UnityEditor.EditorAssemblies:ProcessInitializeOnLoadMethodAttributes ()
+
+[./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorCompilationInterfaceProxy.cs line 11]
+
+Serialized file "Assets/Plugins/Ionic.Zip.Unity.dll.meta" contains a PluginImporter object at version 1, below the supported minimum (2). Open and re-save the file to upgrade.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProviderBase:GetPrecompiledAssembliesInternal (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.PrecompiledAssemblyProvider:GetPrecompiledAssembliesDictionary (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,UnityEditor.BuildTarget,string[],bool)
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllScriptAssemblies (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions,string[])
+UnityEditor.Scripting.ScriptCompilation.EditorCompilation:GetAllEditorScriptAssemblies (UnityEditor.Scripting.ScriptCompilation.EditorScriptCompilationOptions)
+UnityEditor.TestTools.TestRunner.EditorCompilationInterfaceProxy:GetAllEditorScriptAssemblies () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorCompilationInterfaceProxy.cs:11)
+UnityEditor.TestTools.TestRunner.EditorLoadedTestAssemblyProvider:.ctor (UnityEditor.TestTools.TestRunner.IEditorCompilationInterfaceProxy,UnityEditor.TestTools.TestRunner.IEditorAssembliesProxy) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorLoadedTestAssemblyProvider.cs:26)
+UnityEditor.TestTools.TestRunner.TestRun.Tasks.BuildTestTreeTask:.ctor (UnityEngine.TestTools.TestPlatform) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/Tasks/BuildTestTreeTask.cs:20)
+UnityEditor.TestTools.TestRunner.TestRun.TaskList/<GetTaskList>d__0:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TaskList.cs:59)
+System.Collections.Generic.LargeArrayBuilder`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>:AddRange (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+System.Collections.Generic.EnumerableHelpers:ToArray<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase> (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+System.Linq.Enumerable:ToArray<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase> (System.Collections.Generic.IEnumerable`1<UnityEditor.TestTools.TestRunner.TestRun.Tasks.TestTaskBase>)
+UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner:RunJob (UnityEditor.TestTools.TestRunner.TestRun.TestJobData) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TestJobRunner.cs:86)
+UnityEditor.TestTools.TestRunner.TestRun.TestJobDataHolder:ResumeRunningJobs () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRun/TestJobDataHolder.cs:48)
+System.Reflection.RuntimeMethodInfo:Invoke (object,System.Reflection.BindingFlags,System.Reflection.Binder,object[],System.Globalization.CultureInfo)
+System.Reflection.MethodBase:Invoke (object,object[])
+UnityEditor.EditorAssemblies:ProcessInitializeOnLoadMethodAttributes ()
+
+[./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/TestRunner/Utils/EditorCompilationInterfaceProxy.cs line 11]
+
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.685 seconds
+Domain Reload Profiling: 1430ms
+	BeginReloadAssembly (294ms)
+		DisableScriptedObjects (32ms)
+		CreateAndSetChildDomain (68ms)
+	RebuildCommonClasses (10ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (78ms)
+	LoadAllAssembliesAndSetupDomain (346ms)
+		LoadAssemblies (336ms)
+		TypeCache.Refresh (5ms)
+		AnalyzeDomain (4ms)
+	FinalizeReload (686ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (154ms)
+			ProcessInitializeOnLoadAttributes (83ms)
+			ProcessInitializeOnLoadMethodAttributes (143ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (34ms)
+No restricted APIs configured; Validation skipped.
+Checking 14 assemblies for restricted APIs found 0 usage(s) in 3 ms
+Refreshing native plugins compatible for Editor in 12.22 ms, found 1 plugins.
+
+Asset Pipeline Refresh (id=aba0257c1eb7c2c41bfd1c81b4646f6e): Total: 1.977 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=965 ms
+		Asset DB Callback time: managed=62 ms, native=143 ms
+		Scripting: domain reloads=1, domain reload time=802 ms, compile time=2 ms, other=0 ms
+		Project Asset Count: scripts=610, non-scripts=1184
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 170.359ms
+	ApplyChangesToAssetFolders: 0.321ms
+	Collect global state as custom dependencies: 1.364ms
+	ProcessAssetsWithTransientArtifactChanges: 53.170ms
+	CategorizeAssets: 12.015ms
+	CompileScripts: 2.480ms
+	ImportOutOfDateAssets: 704.046ms (703.316ms without children)
+		UnloadImportedAssets: 0.173ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.212ms
+		ImportSchedulerStart: 0.332ms
+	PostProcessAllAssets: 157.109ms
+		AssemblyValidation.PostprocessAllAssets 7.591ms
+		PostProcessCallbackCreateDeferredMaterials 4.535ms
+		XRBuildSystem.XRAssetImported 3.301ms
+		ShaderAssetModifiedCallback 2.247ms
+		RaytracingShaderImportPostprocess 1.932ms
+		SpeedTreeImporter.PostprocessAllAssets 1.722ms
+		ComputeShaderImportPostprocess 1.707ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 0.847ms
+		BlockShaderImporter.PostprocessAllAssets 0.795ms
+		MonoPostProcessAllAssets: 61.801ms
+			AssetPostprocessor.OnPostprocessAllAssets 9.914ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 9.022ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 6.127ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 5.418ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 5.331ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 4.405ms
+			AssetChangedListener.OnPostprocessAllAssets 3.914ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.357ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 1.301ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.258ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.856ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.518ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.458ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.281ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.281ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.232ms
+			AssetEvents.OnPostprocessAllAssets 0.231ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.189ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.184ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.162ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.150ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.150ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.119ms
+			SyncVS.PostprocessSyncProject 0.108ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.092ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.078ms
+			AssetProcessor.OnPostprocessAllAssets 0.057ms
+	PostAssetChangesProfiler: 13.523ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.245ms
+	UnloadStreamsBegin: 1.500ms
+	GenerateScriptTypeHashes: 1.156ms
+	GenerateScriptTypeSerializationHashes: 2.151ms
+	Untracked: 827.258ms
+
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1619 unused Assets / (378.1 KB). Loaded Objects now: 2620.
+Memory consumption went from 261.3 MB to 261.0 MB.
+Total: 7.890300 ms (FindLiveObjects: 0.495600 ms CreateObjectMapping: 0.072000 ms MarkObjects: 6.892300 ms  DeleteObjects: 0.324300 ms)
+
+Saving results to: C:\Users\plbog\.gemini\antigravity\scratch\valkyrie-unity6\TestResults_EditMode.xml
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (Unknown). Loaded Objects now: 2621.
+Memory consumption went from 267.1 MB to 267.1 MB.
+Total: 14.136600 ms (FindLiveObjects: 0.350400 ms CreateObjectMapping: 0.047900 ms MarkObjects: 13.565600 ms  DeleteObjects: 0.010700 ms)
+
+DisplayProgressbar: Undo
+Test run completed. Exiting with code 0 (Ok). Run completed.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:ExitApplication (UnityEditor.TestTools.TestRunner.CommandLineTest.Executer/ReturnCodes,string) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs:81)
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:ExitIfRunIsCompleted () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs:74)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs Line: 81)
+
+MonoPathRemapper: Attempts to remap: 12513; Successful remaps: 160
+Serialized file version minimum: 23, current 23
+Font Asset [LiberationSans SDF - Fallback] Units Per EM set to 2048. Please commit the newly serialized value.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TMPro.TMP_FontAsset:ReadFontAssetDefinition () (at ./Library/PackageCache/com.unity.ugui@94a7352bff9c/Runtime/TMP/TMP_FontAsset.cs:846)
+TMPro.TMP_FontAsset:OnValidate () (at ./Library/PackageCache/com.unity.ugui@94a7352bff9c/Runtime/TMP/TMP_FontAsset.cs:784)
+UnityEditor.AssetDatabase:LoadAssetAtPath (string,System.Type)
+UnityEditor.AssetDatabase:LoadAssetAtPath<TMPro.TMP_FontAsset> (string)
+TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@94a7352bff9c/Editor/TMP/TMP_EditorResourceManager.cs:32)
+UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:ExitApplication (UnityEditor.TestTools.TestRunner.CommandLineTest.Executer/ReturnCodes,string) (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs:83)
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:ExitIfRunIsCompleted () (at ./Library/PackageCache/com.unity.test-framework@2722643cd836/UnityEditor.TestRunner/CommandLineTest/Executer.cs:74)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: ./Library/PackageCache/com.unity.ugui@94a7352bff9c/Runtime/TMP/TMP_FontAsset.cs Line: 846)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-plbog-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-plbog channel disconnected successfully.

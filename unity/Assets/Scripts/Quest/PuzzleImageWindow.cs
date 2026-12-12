@@ -35,8 +35,8 @@ public class PuzzleImageWindow
             puzzle = new PuzzleImage(questPuzzle.puzzleLevel, questPuzzle.puzzleAltLevel);
         }
 
-        height = 19f / questPuzzle.puzzleAltLevel;
-        width = 19f / questPuzzle.puzzleLevel;
+        height = 16.2f / questPuzzle.puzzleAltLevel;
+        width = 16.2f / questPuzzle.puzzleLevel;
 
         Texture2D newTex = null;
         if (game.cd.TryGet(questPuzzle.imageType, out PuzzleData puzzleData))
@@ -72,21 +72,22 @@ public class PuzzleImageWindow
     public void CreateWindow()
     {
         Destroyer.Dialog();
-        UIElement ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-14f), 0.5f, 29f, 22.5f);
-        new UIElementBorder(ui);
+        UIThemePalette theme = UITheme.Current;
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(UIScaler.GetHCenter(-15.5f), 0.5f, 31f, 27.0f, "Tile Jigsaw");
 
         // Puzzle goes here
-        ui = new UIElement();
+        UIElement ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(7.75f), 8, 7f, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.SKILL));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.SKILL), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(9.75f), 10, 3, 2);
-        ui.SetText(EventManager.OutputSymbolReplace(questPuzzle.skill));
+        ui.SetText(EventManager.OutputSymbolReplace(questPuzzle.skill), theme.Accent);
+        ui.SetBGColor(theme.Surface);
         ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        new UIElementBorder(ui, theme.BorderDefault);
 
         bool solved = puzzle.Solved();
         foreach (KeyValuePair<PuzzleImage.TilePosition, PuzzleImage.TilePosition> kv in puzzle.state)
@@ -96,55 +97,47 @@ public class PuzzleImageWindow
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(-13f), 20.5f, 6, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.MOVES));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.MOVES), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(-6), 20.5f, 3, 2);
-        ui.SetText((puzzle.moves - previousMoves).ToString());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        ui.SetText((puzzle.moves - previousMoves).ToString(), theme.PrimaryInk);
+        ui.SetBGColor(theme.Surface);
+        ui.SetFontSize(UIScaler.GetSmallFont());
+        new UIElementBorder(ui, theme.BorderDefault);
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(-3f), 20.5f, 10, 2);
-        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.TOTAL_MOVES));
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        ui.SetText(new StringKey("val","X_COLON",CommonStringKeys.TOTAL_MOVES), theme.MutedInk);
+        ui.SetBGColor(Color.clear);
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         ui = new UIElement();
         ui.SetLocation(UIScaler.GetHCenter(7), 20.5f, 3, 2);
-        ui.SetText(puzzle.moves.ToString());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        new UIElementBorder(ui);
+        ui.SetText(puzzle.moves.ToString(), theme.PrimaryInk);
+        ui.SetBGColor(theme.Surface);
+        ui.SetFontSize(UIScaler.GetSmallFont());
+        new UIElementBorder(ui, theme.BorderDefault);
 
-        ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-13), 24f, 8, 2);
-        if (solved)
-        {
-            ui.SetText(CommonStringKeys.CLOSE, Color.grey);
-            new UIElementBorder(ui, Color.grey);
-        }
-        else
-        {
-            ui.SetText(CommonStringKeys.CLOSE);
-            new UIElementBorder(ui);
-            ui.SetButton(Close);
-        }
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(-13f),
+            24.0f,
+            8f,
+            2.0f,
+            CommonStringKeys.CLOSE.Translate(),
+            solved ? null : (UnityEngine.Events.UnityAction)Close,
+            Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
 
-        ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(5), 24f, 8, 2);
-        if (!solved)
-        {
-            ui.SetText(eventData.GetButtons()[0].GetLabel(), Color.grey);
-            new UIElementBorder(ui, Color.grey);
-        }
-        else
-        {
-            ui.SetText(eventData.GetButtons()[0].GetLabel());
-            new UIElementBorder(ui);
-            ui.SetButton(Finished);
-        }
-        ui.SetFontSize(UIScaler.GetMediumFont());
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(
+            UIScaler.GetHCenter(5f),
+            24.0f,
+            8f,
+            2.0f,
+            eventData.GetButtons()[0].GetLabel().Translate(),
+            solved ? (UnityEngine.Events.UnityAction)Finished : null,
+            solved ? Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Primary : Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
     }
 
     public void Draw(PuzzleImage.TilePosition screenPos, PuzzleImage.TilePosition imgPos, bool solved)
@@ -157,7 +150,7 @@ public class PuzzleImageWindow
         gameObject.transform.SetParent(game.uICanvas.transform);
 
         RectTransform trans = gameObject.AddComponent<RectTransform>();
-        trans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, UIScaler.GetPixelsPerUnit() + (UIScaler.GetPixelsPerUnit() * screenPos.y * height), height * UIScaler.GetPixelsPerUnit());
+        trans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, (3.3f * UIScaler.GetPixelsPerUnit()) + (UIScaler.GetPixelsPerUnit() * screenPos.y * height), height * UIScaler.GetPixelsPerUnit());
         trans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, (UIScaler.GetHCenter(-11.5f) * UIScaler.GetPixelsPerUnit()) + (UIScaler.GetPixelsPerUnit() * screenPos.x * width), width * UIScaler.GetPixelsPerUnit());
         gameObject.AddComponent<CanvasRenderer>();
 

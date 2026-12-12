@@ -20,6 +20,7 @@ public class QuestEditorData {
     public QuestEditorData()
     {
         Game.Get().qed = this;       
+        EditorComponent.IsCollapsed = false;
         selectionStack = new Stack<EditorComponent>();
         // Start at the quest component
         SelectQuest();
@@ -349,7 +350,11 @@ public class QuestEditorData {
         QuestData.Tile tile = new QuestData.Tile("Tile" + index);
         game.CurrentQuest.qd.components.Add("Tile" + index, tile);
 
+#if UNITY_2022_2_OR_NEWER
+        CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
         CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
         tile.location.x = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.TileRound());
         tile.location.y = game.gameType.TileRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.TileRound());
 
@@ -369,7 +374,11 @@ public class QuestEditorData {
         QuestData.Door door = new QuestData.Door("Door" + index);
         game.CurrentQuest.qd.components.Add("Door" + index, door);
 
+#if UNITY_2022_2_OR_NEWER
+        CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
         CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
         door.location.x = game.gameType.SelectionRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.SelectionRound());
         door.location.y = game.gameType.SelectionRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.SelectionRound());
 
@@ -389,7 +398,11 @@ public class QuestEditorData {
         QuestData.Token token = new QuestData.Token("Token" + index);
         game.CurrentQuest.qd.components.Add("Token" + index, token);
 
+#if UNITY_2022_2_OR_NEWER
+        CameraController cc = Object.FindAnyObjectByType<CameraController>();
+#else
         CameraController cc = GameObject.FindObjectOfType<CameraController>();
+#endif
         token.location.x = game.gameType.SelectionRound() * Mathf.Round(cc.gameObject.transform.position.x / game.gameType.SelectionRound());
         token.location.y = game.gameType.SelectionRound() * Mathf.Round(cc.gameObject.transform.position.y / game.gameType.SelectionRound());
 
@@ -584,5 +597,37 @@ public class QuestEditorData {
         }
         if (count == 1) SelectComponent(last);
         if (count > 1) select.Draw();
+    }
+
+    private static readonly string[] ComponentTypePrefixes =
+    {
+        "CustomMonster", "Activation", "MPlace", "Puzzle", "QItem",
+        "Event", "Token", "Spawn", "Door", "Tile", "UI"
+    };
+
+    public static string NextComponentName(string typePrefix, string parentName, IDictionary<string, QuestData.QuestComponent> existing)
+    {
+        string suffix = "";
+        if (!string.IsNullOrEmpty(parentName))
+        {
+            suffix = parentName;
+            foreach (string prefix in ComponentTypePrefixes)
+            {
+                if (suffix.StartsWith(prefix, System.StringComparison.Ordinal))
+                {
+                    suffix = suffix.Substring(prefix.Length);
+                    break;
+                }
+            }
+            suffix = suffix.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+        }
+
+        string baseName = typePrefix + suffix;
+        int i = 0;
+        while (existing != null && existing.ContainsKey(baseName + i))
+        {
+            i++;
+        }
+        return baseName + i;
     }
 }

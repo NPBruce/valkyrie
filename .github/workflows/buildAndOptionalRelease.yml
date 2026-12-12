@@ -157,8 +157,8 @@ jobs:
       - name: Install android sdk platform and build tools
         if: ${{ github.event.inputs.buildAndroid == 'true' || github.event.inputs.buildAndroid == '' }}
         run: |
-              C:/Android/android-sdk/cmdline-tools/latest/bin/sdkmanager.bat "platforms;android-29"
-              C:/Android/android-sdk/cmdline-tools/latest/bin/sdkmanager.bat "build-tools;28.0.3" "build-tools;29.0.2" "cmdline-tools;latest" "tools"
+              C:/Android/android-sdk/cmdline-tools/latest/bin/sdkmanager.bat "platforms;android-34"
+              C:/Android/android-sdk/cmdline-tools/latest/bin/sdkmanager.bat "build-tools;34.0.0" "cmdline-tools;latest" "tools"
       - name: Install NSIS
         run: |
           choco install nsis -y

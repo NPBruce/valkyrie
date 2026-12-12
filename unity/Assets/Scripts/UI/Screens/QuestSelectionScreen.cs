@@ -76,10 +76,9 @@ namespace Assets.Scripts.UI.Screens
 
 
         // text colors
-        private readonly Color grey_transparent_text_color = new Color(0.1f, 0.1f, 0.1f, 0.50f);
-        private readonly Color dark_grey_text_color = new Color(0.1f, 0.1f, 0.1f);
-        //        private readonly Color dark_red_text_color = new Color(0.686f, 0.031f, 0.023f);
-        private readonly Color dark_red_text_color = new Color(0.686f, 0.031f, 0.023f);
+        private Color grey_transparent_text_color => UITheme.Current.MutedInk;
+        private Color dark_grey_text_color => UITheme.Current.PrimaryInk;
+        private Color dark_red_text_color => UITheme.Current.DestructiveInk;
 
         // filters
         string[] langs = "English,Spanish,French,German,Italian,Portuguese,Polish,Russian,Chinese,Czech,Korean,Japanese,Ukrainian".Split(',');
@@ -205,75 +204,63 @@ namespace Assets.Scripts.UI.Screens
                 bool.TryParse(config_values["filterMissingExpansions"], out filter_missing_expansions);
             }
 
+            UIThemeSprites.AddScreenBackdrop();
+            UIThemePalette theme = UITheme.Current;
+            float totalW = UIScaler.GetWidthUnits();
+
             // Heading
             UIElement ui = new UIElement(Game.QUESTUI);
-            ui.SetLocation(2, 1, UIScaler.GetWidthUnits() - 4, 3);
-            ui.SetText(new StringKey("val", "SELECT", game.gameType.QuestName()));
+            ui.SetLocation(10f, 0.65f, totalW - 20f, 2.1f);
+            ui.SetText(new StringKey("val", "SELECT", game.gameType.QuestName()), theme.PrimaryInk);
             ui.SetFont(game.gameType.GetHeaderFont());
             ui.SetFontSize(UIScaler.GetLargeFont());
+            ui.SetBGColor(Color.clear);
 
-            // back to menu
-            ui = new UIElement(Game.QUESTUI);
-            ui.SetLocation(1, 0.5f, 8, 1.5f);
-            ui.SetText(CommonStringKeys.BACK, Color.red);
-            ui.SetFont(Game.Get().gameType.GetHeaderFont());
-            ui.SetFontSize(UIScaler.GetMediumFont());
-            ui.SetButton(delegate { Cancel(); });
-            new UIElementBorder(ui, Color.red);
+            // Back to menu
+            Assets.Scripts.UI.Widgets.UIWidgets.Button(
+                1.0f,
+                0.7f,
+                8.0f,
+                1.9f,
+                CommonStringKeys.BACK.Translate(),
+                delegate { Cancel(); },
+                Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
 
-            // initialize text indicator for filtered scenario
+            UIElement toolbarStrip = new UIElement(Game.QUESTUI);
+            toolbarStrip.SetLocation(1.0f, 3.05f, totalW - 2.0f, 1.85f);
+            toolbarStrip.SetBGColor(theme.Surface);
+            new UIElementBorder(toolbarStrip, theme.BorderDefault);
+
+            // Filtered scenario count
             text_number_of_filtered_scenario = new UIElement(Game.QUESTUI);
-            text_number_of_filtered_scenario.SetLocation(1, 3.6f, UIScaler.GetWidthUnits() - 17f, 1.2f);
-            text_number_of_filtered_scenario.SetText(" ");
+            text_number_of_filtered_scenario.SetLocation(1.5f, 3.25f, totalW - 18.5f, 1.45f);
+            text_number_of_filtered_scenario.SetText(" ", theme.MutedInk);
             text_number_of_filtered_scenario.SetTextAlignment(TextAnchor.MiddleLeft);
             text_number_of_filtered_scenario.SetFont(Game.Get().gameType.GetHeaderFont());
             text_number_of_filtered_scenario.SetFontSize(UIScaler.GetSmallFont());
+            text_number_of_filtered_scenario.SetBGColor(Color.clear);
 
-            // Show filter button
-            ui = new UIElement(Game.QUESTUI);
-            Texture2D filterTex = null;
-            filterTex = Resources.Load("sprites/filter") as Texture2D;
-            ui.SetLocation(UIScaler.GetWidthUnits() - 1f - 1.5f - 1.5f, 3.5f, 1.5f, 1.5f);
-            ui.SetButton(delegate { FilterPopup(); });
-            new UIElementBorder(ui, Color.grey);
-            UIElement filterIcon = new UIElement(Game.QUESTUI, ui.GetTransform());
-            filterIcon.SetLocation(0.15f, 0.15f, 1.2f, 1.2f);
-            filterIcon.SetImage(filterTex);
-            filterIcon.SetButton(delegate { FilterPopup(); });
+            float btnSize = 1.65f;
+            float gap = 0.35f;
+            float toolY = 3.15f;
+            float sortX = totalW - 1.0f - btnSize;
+            float filterX = sortX - gap - btnSize;
+            float reloadX = filterX - gap - btnSize;
+            float searchW = 9.6f;
+            float searchX = reloadX - gap - searchW;
 
-            // Show reload button
-            ui = new UIElement(Game.QUESTUI);
-            Texture2D reloadTex = Resources.Load("sprites/refresh") as Texture2D; // Assuming a sprite exists, or use text "R"
-            ui.SetLocation(UIScaler.GetWidthUnits() - 1f - 1.5f - 1.5f - 1.5f, 3.5f, 1.5f, 1.5f);
-            ui.SetButton(delegate { game.questsList.UnloadLocalQuests(); ReloadQuestList(); });
-            new UIElementBorder(ui, Color.grey);
-            UIElement reloadIcon = new UIElement(Game.QUESTUI, ui.GetTransform());
-            reloadIcon.SetLocation(0.15f, 0.15f, 1.2f, 1.2f);
-            reloadIcon.SetImage(reloadTex);
-            reloadIcon.SetButton(delegate { game.questsList.UnloadLocalQuests(); ReloadQuestList(); });
+            ui = CreateToolbarIconButton(filterX, toolY, btnSize, "sprites/filter", delegate { FilterPopup(); }, theme);
+            ui = CreateToolbarIconButton(reloadX, toolY, btnSize, "sprites/refresh", delegate { game.questsList.UnloadLocalQuests(); ReloadQuestList(); }, theme);
 
-
-
-            // Search Input
             uiSearchInput = new UIElementSearchBox(Game.QUESTUI);
-            uiSearchInput.SetLocation(UIScaler.GetWidthUnits() - 1f - 1.5f - 1.5f - 1.5f - 9.5f, 3.5f, 9.5f, 1.5f);
+            uiSearchInput.SetLocation(searchX, toolY, searchW, btnSize);
             uiSearchInput.SetText(searchFilter);
             uiSearchInput.SetSingleLine();
             uiSearchInput.SetPlaceholder(SEARCH_BY_NAME);
             uiSearchInput.SetButton(delegate { PerformSearch(); });
-            new UIElementBorder(uiSearchInput, Color.grey);
+            new UIElementBorder(uiSearchInput, theme.BorderDefault);
 
-            // Show sort button
-            ui = new UIElement(Game.QUESTUI);
-            Texture2D sortTex = null;
-            sortTex = Resources.Load("sprites/sort") as Texture2D;
-            ui.SetLocation(UIScaler.GetWidthUnits() - 1f - 1.5f, 3.5f, 1.5f, 1.5f);
-            ui.SetButton(delegate { SortByPopup(); });
-            new UIElementBorder(ui, Color.grey);
-            UIElement sortIcon = new UIElement(Game.QUESTUI, ui.GetTransform());
-            sortIcon.SetLocation(0.15f, 0.15f, 1.2f, 1.2f);
-            sortIcon.SetImage(sortTex);
-            sortIcon.SetButton(delegate { SortByPopup(); });
+            ui = CreateToolbarIconButton(sortX, toolY, btnSize, "sprites/sort", delegate { SortByPopup(); }, theme);
 
             // Show offline/online button (or info)
             DrawOnlineModeButton();
@@ -385,51 +372,85 @@ namespace Assets.Scripts.UI.Screens
             ReloadQuestList();
         }
 
+        private static UIElement CreateToolbarIconButton(
+            float x,
+            float y,
+            float size,
+            string iconResource,
+            UnityAction onClick,
+            UIThemePalette theme)
+        {
+            UIElement btn = new UIElement(Game.QUESTUI);
+            btn.SetLocation(x, y, size, size);
+            btn.SetButton(onClick);
+            btn.SetBGColor(theme.Surface);
+            new UIElementBorder(btn, theme.BorderDefault);
+
+            Texture2D tex = Resources.Load(iconResource) as Texture2D;
+            if (tex != null)
+            {
+                UIElement icon = new UIElement(Game.QUESTUI, btn.GetTransform());
+                icon.SetLocation(0.2f, 0.2f, size - 0.4f, size - 0.4f);
+                icon.SetImage(tex);
+                icon.SetButton(onClick);
+            }
+            return btn;
+        }
+
         private void DrawOnlineModeButton()
         {
-            float text_width = 0f;
             bool border = false;
 
             if (text_connection_status != null)
                 text_connection_status.Destroy();
 
+            UIThemePalette theme = UITheme.Current;
             text_connection_status = new UIElement(Game.QUESTUI);
 
-            // Display connection status message
             if (game.questsList.quest_list_mode == QuestsManager.QuestListMode.ERROR_DOWNLOAD)
             {
-                // error download (no connection, timeout, of file not available)
-                text_connection_status.SetText(OFFLINE_DUE_TO_ERROR, Color.red);
+                text_connection_status.SetText(OFFLINE_DUE_TO_ERROR, theme.DestructiveInk);
             }
             else if (game.questsList.quest_list_mode == QuestsManager.QuestListMode.DOWNLOADING)
             {
-                // Download ongoing
-                text_connection_status.SetText(DOWNLOAD_ONGOING, Color.cyan);
+                text_connection_status.SetText(DOWNLOAD_ONGOING, theme.PositiveInk);
                 game.questsList.Register_cb_download(RemoteQuestsListDownload_cb);
             }
             else if (game.questsList.quest_list_mode == QuestsManager.QuestListMode.ONLINE)
             {
-                // Download done, we are online
-                text_connection_status.SetText(GO_OFFLINE, Color.red);
+                text_connection_status.SetText(GO_OFFLINE, theme.DestructiveInk);
                 text_connection_status.SetButton(delegate { SetOnlineMode(false); });
                 border = true;
             }
             else
             {
-                // Download done, user has switched offline modline
-                text_connection_status.SetText(GO_ONLINE, Color.green);
+                text_connection_status.SetText(GO_ONLINE, theme.PositiveInk);
                 text_connection_status.SetButton(delegate { SetOnlineMode(true); });
                 border = true;
             }
 
-            text_width = text_connection_status.GetStringWidth(text_connection_status.GetText(), UIScaler.GetSmallFont(), game.gameType.GetHeaderFont());
-            text_connection_status.SetLocation(UIScaler.GetWidthUnits() - text_width - 1, 0.5f, text_width, 1.2f);
+            float btnW = 8.0f;
+            text_connection_status.SetLocation(UIScaler.GetWidthUnits() - btnW - 1.0f, 0.7f, btnW, 1.9f);
             text_connection_status.SetFont(game.gameType.GetHeaderFont());
             text_connection_status.SetFontSize(UIScaler.GetSmallFont());
             text_connection_status.SetTextAlignment(TextAnchor.MiddleCenter);
             if (border)
-                new UIElementBorder(text_connection_status, text_connection_status.GetTextColor());
-
+            {
+                var img = text_connection_status.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+                if (img != null)
+                {
+                    img.sprite = UIThemeSprites.GetButtonSprite();
+                    img.type = UnityEngine.UI.Image.Type.Sliced;
+                    img.pixelsPerUnitMultiplier = 1.6f;
+                    img.color = game.questsList.quest_list_mode == QuestsManager.QuestListMode.ONLINE
+                        ? new Color(0.95f, 0.56f, 0.56f, 1f)
+                        : Color.white;
+                }
+            }
+            else
+            {
+                text_connection_status.SetBGColor(Color.clear);
+            }
         }
 
         private void DrawFlags()
@@ -674,7 +695,7 @@ namespace Assets.Scripts.UI.Screens
                     {
                         UIElement ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
                         ui.SetLocation(1f, offset + 0.4f, UIScaler.GetWidthUnits() - 5f, 2f);
-                        ui.SetText(current_author, Color.black);
+                        ui.SetText(current_author, UITheme.Current.PrimaryInk);
                         ui.SetTextAlignment(TextAnchor.MiddleLeft);
                         ui.SetFont(game.gameType.GetHeaderFont());
                         if (game.gameType.TypeName() == "D2E")
@@ -703,13 +724,25 @@ namespace Assets.Scripts.UI.Screens
 
                     if (current_update_information != last_update_info)
                     {
+                        UIThemePalette theme = UITheme.Current;
                         UIElement ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
-                        ui.SetLocation(1f, offset + 0.4f, UIScaler.GetWidthUnits() - 5f, 2f);
-                        ui.SetText(current_update_information, Color.black);
+                        ui.SetLocation(0.4f, offset + 0.4f, UIScaler.GetWidthUnits() - 3.8f, 2f);
+                        bool isMom = theme.Name == "MoM";
+                        Color ink = isMom ? new Color(0.14f, 0.09f, 0.05f, 1f) : theme.Accent;
+                        ui.SetText("  " + current_update_information.Translate().ToUpperInvariant(), ink);
                         ui.SetTextAlignment(TextAnchor.MiddleLeft);
                         ui.SetFont(Game.Get().gameType.GetHeaderFont());
-                        ui.SetFontSize(UIScaler.GetMediumFont());
-                        ui.SetBGColor(Color.grey);
+                        ui.SetFontSize(UIScaler.GetSmallFont());
+                        var hdrImg = ui.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+                        if (hdrImg != null)
+                        {
+                            hdrImg.sprite = isMom
+                                ? Assets.Scripts.UI.Widgets.UIWidgetSprites.GetParchmentPlaque(withRivets: true)
+                                : UIThemeSprites.GetButtonSprite();
+                            hdrImg.type = UnityEngine.UI.Image.Type.Sliced;
+                            hdrImg.pixelsPerUnitMultiplier = isMom ? 1.4f : 1.6f;
+                            hdrImg.color = Color.white;
+                        }
                         last_update_info = current_update_information;
                         offset += 2.6f;
                     }
@@ -902,8 +935,9 @@ namespace Assets.Scripts.UI.Screens
         {
             // scroll area
             scrollArea = new UIElementScrollVertical(Game.QUESTLIST);
-            scrollArea.SetLocation(1, 5, UIScaler.GetWidthUnits() - 2f, UIScaler.GetHeightUnits() - 6f);
-            new UIElementBorder(scrollArea, Color.grey);
+            scrollArea.SetLocation(1.0f, 5.2f, UIScaler.GetWidthUnits() - 2.0f, UIScaler.GetHeightUnits() - 6.0f);
+            scrollArea.SetBGColor(UITheme.Current.Surface);
+            new UIElementBorder(scrollArea, UITheme.Current.BorderDefault);
 
             // Fix Z-order: Put scroll area behind all other UI elements (Header, Buttons) to prevent text leaking over them
             int minIndex = scrollArea.GetTransform().GetSiblingIndex();
@@ -1143,19 +1177,11 @@ namespace Assets.Scripts.UI.Screens
     private UIElement QuestRenderActionButton(float offset, bool is_expansion_missing, string key, QuestData.Quest q)
     {
         UIElement ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
-        ui.SetBGColor(Color.clear);
-        ui.SetLocation(UIScaler.GetRight(-10.5f), offset + 0.5f, 6, 4f);
-        ui.SetImage(button_hole);
-        if (!is_expansion_missing)
-        {
-            ui.SetButton(delegate { Selection(key); });
-        }
-        // - then action button
-        ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
-        ui.SetBGColor(Color.clear);
-        ui.SetLocation(UIScaler.GetRight(-8.1f), offset + 1.4f, 1.8f, 1.8f);
-        
+        ui.SetLocation(UIScaler.GetRight(-10.8f), offset + 1.45f, 6.4f, 2.0f);
+
         UpdateButtonVisuals(ui, key, q, is_expansion_missing);
+        ui.SetFont(game.gameType.GetHeaderFont());
+        ui.SetFontSize(UIScaler.GetSmallFont());
 
         questActionButtons[key] = ui;
 
@@ -1174,27 +1200,47 @@ namespace Assets.Scripts.UI.Screens
 
     private void UpdateButtonVisuals(UIElement ui, string key, QuestData.Quest q, bool is_expansion_missing)
     {
+        UIThemePalette theme = UITheme.Current;
+        string label;
+        Color ink = theme.PrimaryInk;
+        bool clickable = !is_expansion_missing;
+
         if (is_expansion_missing)
         {
-            ui.SetImage(button_no_entry);
+            label = "Missing Packs";
+            ink = theme.DestructiveInk;
         }
         else if (game.questsList.quest_list_mode != QuestsManager.QuestListMode.ONLINE)
         {
-            ui.SetImage(button_play);
-            ui.SetButton(delegate { Selection(key); });
+            label = "Play";
         }
         else if (q.downloaded)
         {
-            if (q.update_available)
-                ui.SetImage(button_update);
-            else
-                ui.SetImage(button_play);
-            ui.SetButton(delegate { Selection(key); });
+            label = q.update_available ? "Update" : "Play";
         }
         else
         {
-            ui.SetImage(button_download);
+            label = "Download";
+        }
+
+        ui.SetText(label, ink);
+        if (clickable)
+        {
             ui.SetButton(delegate { Selection(key); });
+        }
+        var img = ui.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+        if (img != null)
+        {
+            img.sprite = UIThemeSprites.GetButtonSprite();
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1.6f;
+            img.color = is_expansion_missing ? new Color(0.95f, 0.56f, 0.56f, 1f) : Color.white;
+            var hover = ui.GetRectTransform().GetComponent<UIElementHover>();
+            if (hover != null) hover.SetBaseColor(img.color);
+        }
+        if (clickable)
+        {
+            new UIElementBorder(ui, theme.BorderActive);
         }
     }    
         private UIElement QuestRenderImage(float offset, QuestData.Quest q)
@@ -1263,10 +1309,18 @@ namespace Assets.Scripts.UI.Screens
 
         private UIElement QuestRenderFrame(ref float offset)
         {
+            UIThemePalette theme = UITheme.Current;
             UIElement frame = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
-            frame.SetLocation(0f, offset, UIScaler.GetWidthUnits() - 3.2f, 6.7f);
-            frame.SetBGColor(Color.white);
-            frame.SetImage(scroll_paper);
+            frame.SetLocation(0.4f, offset, UIScaler.GetWidthUnits() - 3.8f, 6.7f);
+            var img = frame.GetRectTransform().GetComponent<UnityEngine.UI.Image>();
+            if (img != null)
+            {
+                img.sprite = UIThemeSprites.GetButtonSprite();
+                img.type = UnityEngine.UI.Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1.4f;
+                img.color = Color.white;
+            }
+            new UIElementBorder(frame, theme.BorderDefault);
             offset += 0.15f;
             return frame;
         }
@@ -1291,7 +1345,8 @@ namespace Assets.Scripts.UI.Screens
                 Texture2D flagTex = null;
                 const float flag_size = 0.9f;
                 float flag_y_offset = offset + 0.25f;
-                float flag_x_offset = (UIScaler.GetWidthUnits() - 10f) - languages.Count * (flag_size + 0.2f); // align right
+                float flags_total_w = languages.Count * flag_size + (languages.Count - 1) * 0.2f;
+                float flag_x_offset = UIScaler.GetRight(-4.4f) - flags_total_w; // align right with action button
 
                 foreach (string lang_name in languages)
                 {
@@ -1314,7 +1369,7 @@ namespace Assets.Scripts.UI.Screens
             ui.SetTextPadding(0.5f);
             if (name_translation.Length >= 70)
                 name_translation = name_translation.Substring(0, 65) + "(...)";
-            ui.SetText(name_translation, Color.black);
+            ui.SetText(name_translation, UITheme.Current.PrimaryInk);
             ui.SetTextAlignment(TextAnchor.MiddleLeft);
             if (game.gameType.TypeName() == "MoM")
                 ui.SetFontSize(Mathf.RoundToInt(UIScaler.GetSmallFont() * 1.4f));
@@ -1327,7 +1382,7 @@ namespace Assets.Scripts.UI.Screens
         private void QuestRenderPackSymbols(ref UIElement ui, float offset, ref bool is_expansion_missing, QuestData.Quest q, out float heroes_y_offset, out int expansions_symbol_font_size)
         {
             List<string> missing_packs = q.GetMissingPacks(game.cd.GetLoadedPackIDs());
-            Color expansion_text_color = Color.black;
+            Color expansion_text_color = UITheme.Current.PrimaryInk;
             float expansion_x_offset = 5.8f;
             float expansion_y_offset = offset + 1.7f;
             heroes_y_offset = offset + 1.1f;
@@ -1430,7 +1485,7 @@ namespace Assets.Scripts.UI.Screens
                 ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
                 float symbols_available_width = ui.GetStringWidth(pack_symbol_available, expansions_symbol_font_size, game.gameType.GetSymbolFont());
                 ui.SetLocation(current_x_offset, expansion_y_offset, symbols_available_width, 1);
-                ui.SetText(pack_symbol_available, Color.black);
+                ui.SetText(pack_symbol_available, UITheme.Current.Accent);
                 ui.SetBGColor(Color.clear);
                 ui.SetFont(game.gameType.GetSymbolFont());
                 ui.SetFontSize(expansions_symbol_font_size);
@@ -1561,7 +1616,7 @@ namespace Assets.Scripts.UI.Screens
                 float user_review_text_width = 0;
                 ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
                 user_review_text_width = ui.GetStringWidth(STATS_NB_USER_REVIEWS, UIScaler.GetSmallFont()) + 1;
-                ui.SetText(STATS_NB_USER_REVIEWS, Color.black);
+                ui.SetText(STATS_NB_USER_REVIEWS, UITheme.Current.MutedInk);
                 ui.SetLocation(UIScaler.GetRight(-10.5f) - (user_review_text_width), top_text_y + 0.7f, user_review_text_width, 1);
                 ui.SetTextAlignment(TextAnchor.MiddleRight);
                 ui.SetBGColor(Color.clear);
@@ -1587,7 +1642,7 @@ namespace Assets.Scripts.UI.Screens
                 ui.SetTextHorizontalOverflow(HorizontalWrapMode.Overflow);
 
                 UIElementCropped uic = new UIElementCropped(Game.QUESTLIST, scrollArea.GetScrollTransform());
-                uic.SetText(rating_symbol + rating_symbol + rating_symbol + rating_symbol + rating_symbol, Color.black);
+                uic.SetText(rating_symbol + rating_symbol + rating_symbol + rating_symbol + rating_symbol, UITheme.Current.Accent);
                 uic.SetLocation(UIScaler.GetRight(-10.5f), top_text_y + 0.4f, score_text_width, 1.8f);
                 uic.SetBGColor(Color.clear);
                 uic.SetFontSize(font_size);
@@ -1608,9 +1663,9 @@ namespace Assets.Scripts.UI.Screens
                 ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
                 ui.SetLocation(UIScaler.GetHCenter() - 5.5f, top_text_y + 1f, 15, 1);
                 if (stats_win_ratio >= 0)
-                    ui.SetText(STATS_AVERAGE_WIN_RATIO, Color.black);
+                    ui.SetText(STATS_AVERAGE_WIN_RATIO, UITheme.Current.MutedInk);
                 else
-                    ui.SetText(STATS_NO_AVERAGE_WIN_RATIO, Color.black);
+                    ui.SetText(STATS_NO_AVERAGE_WIN_RATIO, UITheme.Current.MutedInk);
                 ui.SetBGColor(Color.clear);
                 ui.SetTextAlignment(TextAnchor.LowerLeft);
             }
@@ -1624,7 +1679,7 @@ namespace Assets.Scripts.UI.Screens
             {
                 float difficulty_text_offset = 0f;
                 ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
-                ui.SetText(new StringKey("val", "DIFFICULTY"), Color.black);
+                ui.SetText(new StringKey("val", "DIFFICULTY"), UITheme.Current.MutedInk);
                 difficulty_text_offset = ui.GetStringWidth(new StringKey("val", "DIFFICULTY"));
                 ui.SetLocation(UIScaler.GetHCenter() - 5.5f, top_text_y, difficulty_text_offset + 0.5f, 1);
                 ui.SetTextAlignment(TextAnchor.LowerLeft);
@@ -1649,7 +1704,7 @@ namespace Assets.Scripts.UI.Screens
 
                 UIElementCropped uic = new UIElementCropped(Game.QUESTLIST, scrollArea.GetScrollTransform());
                 uic.SetLocation(UIScaler.GetHCenter() + (difficulty_text_offset - 5.5f), top_text_y + 0.1f, difficulty_string_width, 1);
-                uic.SetText(difficulty_symbol + difficulty_symbol + difficulty_symbol + difficulty_symbol + difficulty_symbol, Color.black);
+                uic.SetText(difficulty_symbol + difficulty_symbol + difficulty_symbol + difficulty_symbol + difficulty_symbol, UITheme.Current.Accent);
                 uic.SetTextAlignment(TextAnchor.LowerLeft);
                 uic.SetBGColor(Color.clear);
                 uic.SetFontSize(font_size);
@@ -1667,9 +1722,9 @@ namespace Assets.Scripts.UI.Screens
                 ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
                 ui.SetLocation(6, top_text_y + 1, 15, 1);
                 if (stats_avg_duration > 0)
-                    ui.SetText(STATS_AVERAGE_DURATION, Color.black);
+                    ui.SetText(STATS_AVERAGE_DURATION, UITheme.Current.MutedInk);
                 else
-                    ui.SetText(STATS_NO_AVERAGE_DURATION, Color.black);
+                    ui.SetText(STATS_NO_AVERAGE_DURATION, UITheme.Current.MutedInk);
                 ui.SetTextAlignment(TextAnchor.MiddleLeft);
                 ui.SetBGColor(Color.clear);
             }
@@ -1684,7 +1739,7 @@ namespace Assets.Scripts.UI.Screens
                 float duration_text_offset = 0f;
 
                 ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
-                ui.SetText(new StringKey("val", "DURATION"), Color.black);
+                ui.SetText(new StringKey("val", "DURATION"), UITheme.Current.MutedInk);
                 duration_text_offset = ui.GetStringWidth(new StringKey("val", "DURATION"));
                 ui.SetLocation(6f, top_text_y, duration_text_offset + 0.5f, 1);
                 ui.SetTextAlignment(TextAnchor.MiddleLeft);
@@ -1692,7 +1747,7 @@ namespace Assets.Scripts.UI.Screens
 
                 ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
                 ui.SetLocation(6f + duration_text_offset + 0.5f, top_text_y, 5, 1);
-                ui.SetText(q.lengthMin + "  -  " + q.lengthMax, Color.black);
+                ui.SetText(q.lengthMin + "  -  " + q.lengthMax, UITheme.Current.PrimaryInk);
                 ui.SetTextAlignment(TextAnchor.MiddleLeft);
                 ui.SetBGColor(Color.clear);
             }
@@ -1728,8 +1783,8 @@ namespace Assets.Scripts.UI.Screens
         private UIElement QuestRenderMinMaxHeroes(QuestData.Quest q, float heroes_y_offset, int expansions_symbol_font_size)
         {
             UIElement ui = new UIElement(Game.QUESTLIST, scrollArea.GetScrollTransform());
-            ui.SetLocation(UIScaler.GetRight(-10f) - 10f, heroes_y_offset, 10f, 1);
-            ui.SetText($"{q.minHero}-{q.maxHero} {game.gameType.HeroesName().Translate()}", Color.black);
+            ui.SetLocation(UIScaler.GetRight(-11.4f) - 10f, heroes_y_offset, 10f, 1);
+            ui.SetText($"{q.minHero}-{q.maxHero} {game.gameType.HeroesName().Translate()}", UITheme.Current.MutedInk);
             ui.SetTextAlignment(TextAnchor.MiddleRight);
             ui.SetBGColor(Color.clear);
             ui.SetFontSize(expansions_symbol_font_size);

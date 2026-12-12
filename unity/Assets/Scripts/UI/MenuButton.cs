@@ -15,15 +15,18 @@ public class MenuButton {
         // For the editor button is moved to the right
         if (game.editMode)
         {
-            ui.SetLocation(UIScaler.GetRight(-5.5f), UIScaler.GetBottom(-2.5f),5, 2);
+            ui.SetLocation(UIScaler.GetRight(-5.8f), UIScaler.GetBottom(-1.55f), 5.4f, 1.25f);
+            ui.SetText(MENU);
+            ui.SetFont(game.gameType.GetHeaderFont());
+            ui.SetFontSize(UIScaler.GetSmallFont());
         }
         else
         {
-            ui.SetLocation(UIScaler.GetRight(-5.5f), 0.5f ,5, 2);
+            ui.SetLocation(UIScaler.GetRight(-5.5f), 0.5f, 5, 2);
+            ui.SetText(MENU);
+            ui.SetFont(game.gameType.GetHeaderFont());
+            ui.SetFontSize(UIScaler.GetMediumFont());
         }
-        ui.SetText(MENU);
-        ui.SetFont(game.gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
         ui.SetButton(Menu);
         new UIElementBorder(ui);
     }

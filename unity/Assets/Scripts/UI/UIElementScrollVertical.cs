@@ -20,7 +20,7 @@ namespace Assets.Scripts.UI
             scrollBG = new GameObject("scrollBG");
             scrollBG.tag = tag;
             scrollBG.AddComponent<UnityEngine.UI.Image>().color = Color.clear;
-            scrollBG.transform.SetParent(bg.transform);
+            scrollBG.transform.SetParent(bg.transform, false);
             scrollBG.AddComponent<UnityEngine.UI.RectMask2D>();
             UnityEngine.UI.ScrollRect scrollRect = scrollBG.AddComponent<UnityEngine.UI.ScrollRect>();
 
@@ -29,25 +29,32 @@ namespace Assets.Scripts.UI
             scrollArea.AddComponent<RectTransform>();
             scrollArea.transform.SetParent(scrollBG.transform);
 
+            UIThemePalette theme = UITheme.Current;
             scrollBar = new GameObject("scrollbar");
             scrollBar.tag = tag;
-            scrollBar.AddComponent<RectTransform>();
-            scrollBar.transform.SetParent(bg.transform);
+            var trackImg = scrollBar.AddComponent<UnityEngine.UI.Image>();
+            trackImg.sprite = Assets.Scripts.UI.Widgets.UIWidgetSprites.GetSliderTrack(theme);
+            trackImg.type = UnityEngine.UI.Image.Type.Sliced;
+            trackImg.color = new Color(1f, 1f, 1f, 0.55f);
+            scrollBar.transform.SetParent(bg.transform, false);
             UnityEngine.UI.Scrollbar scrollBarCmp = scrollBar.AddComponent<UnityEngine.UI.Scrollbar>();
             scrollBarCmp.direction = UnityEngine.UI.Scrollbar.Direction.BottomToTop;
             scrollRect.verticalScrollbar = scrollBarCmp;
 
             scrollBarHandle = new GameObject("scrollbarhandle");
             scrollBarHandle.tag = tag;
-            scrollBarHandle.AddComponent<UnityEngine.UI.Image>();
-            scrollBarHandle.GetComponent<UnityEngine.UI.Image>().color = new Color(0.7f, 0.7f, 0.7f);
-            scrollBarHandle.transform.SetParent(scrollBar.transform);
+            var handleImg = scrollBarHandle.AddComponent<UnityEngine.UI.Image>();
+            handleImg.sprite = UIThemeSprites.GetButtonSprite();
+            handleImg.type = UnityEngine.UI.Image.Type.Sliced;
+            handleImg.pixelsPerUnitMultiplier = 2.0f;
+            handleImg.color = new Color(theme.Accent.r, theme.Accent.g, theme.Accent.b, 0.92f);
+            scrollBarHandle.transform.SetParent(scrollBar.transform, false);
 
             scrollBarCmp.handleRect = scrollBarHandle.GetComponent<RectTransform>();
             scrollBarCmp.handleRect.offsetMin = Vector2.zero;
             scrollBarCmp.handleRect.offsetMax = Vector2.zero;
 
-            scrollRect.content = scrollArea.GetComponent<RectTransform>(); ;
+            scrollRect.content = scrollArea.GetComponent<RectTransform>();
             scrollRect.horizontal = false;
             scrollRect.scrollSensitivity = 40f;
         }
@@ -56,17 +63,33 @@ namespace Assets.Scripts.UI
         {
             base.SetLocationPixels(x, y, width, height);
 
+            float ppu = UIScaler.GetPixelsPerUnit();
+            float inset = 0.28f * ppu;
+            float barWidth = 0.24f * ppu;
+            float barMargin = 0.12f * ppu;
+            float viewW = Mathf.Max(4f, width - (barWidth + barMargin * 2f + inset));
+            float viewH = Mathf.Max(4f, height - inset * 2f);
+
             RectTransform scrollBGTrans = scrollBG.GetComponent<RectTransform>();
-            scrollBGTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0, height);
-            scrollBGTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 0, width - UIScaler.GetPixelsPerUnit());
+            scrollBGTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, inset, viewH);
+            scrollBGTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, inset, viewW);
 
             RectTransform scrollTrans = scrollArea.GetComponent<RectTransform>();
-            scrollTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0, height);
-            scrollTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 0, width - UIScaler.GetPixelsPerUnit());
+            scrollTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0, viewH);
+            scrollTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 0, viewW);
 
             RectTransform scrollBarTrans = scrollBar.GetComponent<RectTransform>();
-            scrollBarTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0, height);
-            scrollBarTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Right, 0, UIScaler.GetPixelsPerUnit());
+            scrollBarTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, barMargin, Mathf.Max(4f, height - (barMargin * 2f)));
+            scrollBarTrans.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Right, barMargin, barWidth);
+        }
+
+        public void SetHorizontalScroll(float contentWidthUnits)
+        {
+            var scrollRect = scrollBG.GetComponent<UnityEngine.UI.ScrollRect>();
+            scrollRect.horizontal = true;
+            float ppu = UIScaler.GetPixelsPerUnit();
+            float targetW = Mathf.Max(scrollBG.GetComponent<RectTransform>().rect.width, contentWidthUnits * ppu);
+            scrollArea.GetComponent<RectTransform>().SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 0, targetW);
         }
 
         public Transform GetScrollTransform()

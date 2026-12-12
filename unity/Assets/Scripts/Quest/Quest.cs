@@ -96,6 +96,9 @@ public class Quest
     // Dictionary of picked monster types
     public Dictionary<string, string> monsterSelect;
 
+    // Dictionary of picked tile sides
+    public Dictionary<string, string> tileSelect;
+
     // game state variables
     public MoMPhase phase = MoMPhase.investigator;
 
@@ -218,12 +221,14 @@ public class Quest
         log = new QuestLog();
         eventList = new List<string>();
         monsterSelect = new Dictionary<string, string>();
+        tileSelect = new Dictionary<string, string>();
 
         start_time = DateTime.UtcNow;
         duration = 0;
         defaultMusicOn = q.defaultMusicOn;
 
         GenerateItemSelection();
+        TableMatManager.Apply(this);
         eManager = new EventManager();
 
         // Populate null hero list, these can then be selected as hero types
@@ -262,6 +267,176 @@ public class Quest
         }
 
         vars.SetValue("#round", 1);
+        InitializeDefaultVars(vars);
+        ApplyScenarioVariant(qd.quest, vars, eManager);
+
+        DictionaryI18n questDict = null;
+        LocalizationRead.dicts.TryGetValue("qst", out questDict);
+        foreach (string w in QuestValidator.Validate(qd, game.gameType is MoMGameType, game.cd.GetAll<ItemData>(), questDict, game.cd.GetAll<TileSideData>()))
+        {
+            ValkyrieDebug.Log("Validation warning: " + w);
+        }
+    }
+
+    /// <summary>Sets default quest variables that preserve legacy behavior unless overridden.</summary>
+    public static void InitializeDefaultVars(VarManager varManager)
+    {
+        if (!varManager.vars.ContainsKey("$jungleMythos"))
+        {
+            varManager.vars["$jungleMythos"] = 1f;
+        }
+    }
+
+    /// <summary>Resolves targettile / targettoken on an Event or Spawn into world coordinates.</summary>
+    public static bool TryResolveDynamicLocation(
+        QuestData.Event qEvent,
+        Dictionary<string, BoardComponent> boardItems,
+        Dictionary<string, QuestData.QuestComponent> allComponents,
+        IEnumerable<KeyValuePair<string, TileSideData>> tileSides = null,
+        System.Random rng = null)
+    {
+        if (qEvent == null || (string.IsNullOrEmpty(qEvent.targetTile) && string.IsNullOrEmpty(qEvent.targetToken)))
+        {
+            return false;
+        }
+        System.Random rand = rng ?? new System.Random();
+
+        if (!string.IsNullOrEmpty(qEvent.targetToken))
+        {
+            string[] names = qEvent.targetToken.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            List<Vector2> candidates = new List<Vector2>();
+            foreach (string n in names)
+            {
+                if (boardItems != null && boardItems.TryGetValue(n, out BoardComponent bc) && bc is Token tok)
+                {
+                    candidates.Add(tok.qToken.location);
+                }
+            }
+            if (candidates.Count == 0 && allComponents != null)
+            {
+                foreach (string n in names)
+                {
+                    if (allComponents.TryGetValue(n, out QuestData.QuestComponent qc) && qc.locationSpecified)
+                    {
+                        candidates.Add(qc.location);
+                    }
+                }
+            }
+            if (candidates.Count == 0) return false;
+
+            Vector2 chosen = candidates[rand.Next(candidates.Count)];
+            qEvent.location = qEvent.hasRelativeOffset ? chosen + qEvent.relativeOffset : chosen;
+            qEvent.locationSpecified = true;
+            return true;
+        }
+
+        List<QuestData.Tile> tileCandidates = new List<QuestData.Tile>();
+        if (qEvent.targetTile.Trim() == "*")
+        {
+            if (boardItems != null)
+            {
+                foreach (BoardComponent bc in boardItems.Values)
+                {
+                    if (bc is Tile activeTile) tileCandidates.Add(activeTile.qTile);
+                }
+            }
+            if (tileCandidates.Count == 0 && allComponents != null)
+            {
+                foreach (QuestData.QuestComponent qc in allComponents.Values)
+                {
+                    if (qc is QuestData.Tile qt && qt.locationSpecified) tileCandidates.Add(qt);
+                }
+            }
+        }
+        else
+        {
+            string[] names = qEvent.targetTile.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            foreach (string n in names)
+            {
+                if (boardItems != null && boardItems.TryGetValue(n, out BoardComponent bc) && bc is Tile activeTile)
+                {
+                    tileCandidates.Add(activeTile.qTile);
+                }
+            }
+            if (tileCandidates.Count == 0 && allComponents != null)
+            {
+                foreach (string n in names)
+                {
+                    if (allComponents.TryGetValue(n, out QuestData.QuestComponent qc) && qc is QuestData.Tile qt)
+                    {
+                        tileCandidates.Add(qt);
+                    }
+                }
+            }
+        }
+        if (tileCandidates.Count == 0) return false;
+
+        QuestData.Tile selectedTile = tileCandidates[rand.Next(tileCandidates.Count)];
+        if (qEvent.hasRelativeOffset)
+        {
+            qEvent.location = selectedTile.location + qEvent.relativeOffset;
+        }
+        else
+        {
+            Vector2 centerOffset = new Vector2(3.5f, -3.5f);
+            if (tileSides != null)
+            {
+                foreach (KeyValuePair<string, TileSideData> kv in tileSides)
+                {
+                    if (kv.Key == selectedTile.tileSideName)
+                    {
+                        centerOffset = kv.Value.ContainsTrait("small")
+                            ? new Vector2(1.75f, -1.75f)
+                            : new Vector2(3.5f, -3.5f);
+                        break;
+                    }
+                }
+            }
+            qEvent.location = selectedTile.location + centerOffset;
+        }
+        qEvent.locationSpecified = true;
+        return true;
+    }
+
+    /// <summary>Selects a scenario variant from quest.variants, sets $variant/$variant_&lt;name&gt;, and queues any matching Event.</summary>
+    public static string ApplyScenarioVariant(QuestData.Quest quest, VarManager varManager, EventManager eventManager = null, System.Random rng = null)
+    {
+        if (quest == null || quest.variants == null || quest.variants.Length == 0 || varManager == null)
+        {
+            return string.Empty;
+        }
+
+        int index = -1;
+        if (varManager.vars.TryGetValue("$variant", out float preset))
+        {
+            int pIdx = Mathf.RoundToInt(preset) - 1;
+            if (pIdx >= 0 && pIdx < quest.variants.Length) index = pIdx;
+        }
+        if (index < 0)
+        {
+            System.Random rand = rng ?? new System.Random();
+            index = rand.Next(quest.variants.Length);
+        }
+
+        string chosen = quest.variants[index];
+        varManager.vars["$variant"] = index + 1;
+        varManager.vars["$variant_" + chosen] = 1f;
+        if (eventManager != null && eventManager.events != null && eventManager.events.ContainsKey(chosen))
+        {
+            eventManager.QueueEvent(chosen);
+        }
+        return chosen;
+    }
+
+    /// <summary>Returns true if data contains any trait listed in excludedTraits.</summary>
+    public static bool HasExcludedTrait(GenericData data, string[] excludedTraits)
+    {
+        if (data == null || excludedTraits == null || excludedTraits.Length == 0) return false;
+        foreach (string t in excludedTraits)
+        {
+            if (data.ContainsTrait(t)) return true;
+        }
+        return false;
     }
 
     public void GenerateItemSelection()
@@ -366,62 +541,23 @@ public class Quest
             // we don't want duplicate in the shop
             exclude.AddRange(itemSelect.Values.ToList());
 
-            // Start a list of matches
-            List<string> list = new List<string>();
-            foreach (KeyValuePair<string, ItemData> kv in game.cd.GetAll<ItemData>())
-            {
-                bool next = false;
-
-                foreach (string t in qItem.traits)
-                {
-                    // Does the item have this trait?
-                    if (!kv.Value.ContainsTrait(t))
-                    {
-                        // Trait missing, exclude monster
-                        next = true;
-                    }
-                }
-
-                if (next) continue;
-
-                foreach (string t in exclude)
-                {
-                    if (t.Equals(kv.Key))
-                        next = true;
-                }
-
-                if (next) continue;
-
-
-                if (kv.Value.minFame > 0)
-                {
-                    if (kv.Value.minFame > fame) continue;
-                    if (kv.Value.maxFame < fame) continue;
-                }
-
-                // Must have one of these traits
-                bool oneFound = (qItem.traitpool.Length == 0);
-                foreach (string t in qItem.traitpool)
-                {
-                    // Does the item have this trait?
-                    if (kv.Value.ContainsTrait(t))
-                    {
-                        oneFound = true;
-                    }
-                }
-
-                // item has all traits
-                if (oneFound)
-                {
-                    list.Add(kv.Key);
-                }
-            }
+            IEnumerable<KeyValuePair<string, ItemData>> allItems = game.cd.GetAll<ItemData>();
+            List<string> list = FindMatchingItemKeys(qItem, allItems, exclude, fame, true);
 
             if (list.Count == 0)
             {
                 game.CurrentQuest.log.Add(new LogEntry("Warning: Unable to find an item for QItem: " + qItem.sectionName,
                     true));
-                return false;
+                // Fall back to matching any single requested trait so {c:QItem} does not render raw IDs
+                list = FindMatchingItemKeys(qItem, allItems, exclude, fame, false);
+                if (list.Count == 0)
+                {
+                    list = FindMatchingItemKeys(qItem, allItems, new List<string>(), fame, false);
+                }
+                if (list.Count == 0)
+                {
+                    return false;
+                }
             }
 
             // Pick item at random from candidates
@@ -430,6 +566,80 @@ public class Quest
         }
 
         return false;
+    }
+
+    /// <summary>Returns the count of items matching the QItem's traits and traitpool.</summary>
+    public static int CountMatchingItems(QuestData.QItem qItem, IEnumerable<KeyValuePair<string, ItemData>> allItems)
+    {
+        return FindMatchingItemKeys(qItem, allItems, new List<string>(), 0, true).Count;
+    }
+
+    /// <summary>Finds item keys matching the QItem's traits/traitpool (strict or single-trait fallback).</summary>
+    public static List<string> FindMatchingItemKeys(
+        QuestData.QItem qItem,
+        IEnumerable<KeyValuePair<string, ItemData>> allItems,
+        ICollection<string> exclude,
+        int fame,
+        bool requireAllTraits)
+    {
+        List<string> list = new List<string>();
+        foreach (KeyValuePair<string, ItemData> kv in allItems)
+        {
+            if (exclude.Contains(kv.Key) || HasExcludedTrait(kv.Value, qItem.traitExclude)) continue;
+
+            if (fame > 0 && kv.Value.minFame > 0)
+            {
+                if (kv.Value.minFame > fame || kv.Value.maxFame < fame) continue;
+            }
+
+            if (requireAllTraits)
+            {
+                bool missingTrait = false;
+                foreach (string t in qItem.traits)
+                {
+                    if (!kv.Value.ContainsTrait(t))
+                    {
+                        missingTrait = true;
+                        break;
+                    }
+                }
+                if (missingTrait) continue;
+
+                bool oneFound = (qItem.traitpool.Length == 0);
+                foreach (string t in qItem.traitpool)
+                {
+                    if (kv.Value.ContainsTrait(t))
+                    {
+                        oneFound = true;
+                        break;
+                    }
+                }
+                if (oneFound)
+                {
+                    list.Add(kv.Key);
+                }
+            }
+            else
+            {
+                bool anyMatch = false;
+                foreach (string t in qItem.traits)
+                {
+                    if (kv.Value.ContainsTrait(t)) { anyMatch = true; break; }
+                }
+                if (!anyMatch)
+                {
+                    foreach (string t in qItem.traitpool)
+                    {
+                        if (kv.Value.ContainsTrait(t)) { anyMatch = true; break; }
+                    }
+                }
+                if (anyMatch)
+                {
+                    list.Add(kv.Key);
+                }
+            }
+        }
+        return list;
     }
 
     public bool RuntimeMonsterSelection(string spawn_name)
@@ -533,6 +743,7 @@ public class Quest
             List<string> list = new List<string>();
             foreach (KeyValuePair<string, MonsterData> kv in game.cd.GetAll<MonsterData>())
             {
+                if (HasExcludedTrait(kv.Value, spawn.mTraitsExclude)) continue;
                 bool allFound = true;
                 foreach (string t in spawn.mTraitsRequired)
                 {
@@ -707,12 +918,14 @@ public class Quest
         eventQuota = new Dictionary<string, int>();
         undo = new Stack<string>();
         monsterSelect = new Dictionary<string, string>();
+        tileSelect = new Dictionary<string, string>();
         itemSelect = new Dictionary<string, string>();
         itemInspect = new Dictionary<string, string>();
         shops = new Dictionary<string, List<string>>();
         activeShop = "";
 
         GenerateItemSelection();
+        TableMatManager.Apply(this);
         eManager = new EventManager();
 
         // Set quest vars for selected expansions
@@ -864,6 +1077,7 @@ public class Quest
 
         Dictionary<string, string> saveVars = saveData.Get("Vars");
         vars = new VarManager(saveVars);
+        InitializeDefaultVars(vars);
 
         itemSelect = saveData.Get("SelectItem");
         if (itemSelect == null)
@@ -895,6 +1109,12 @@ public class Quest
         {
             // Support old saves
             monsterSelect = new Dictionary<string, string>();
+        }
+
+        tileSelect = saveData.Get("SelectTile");
+        if (tileSelect == null)
+        {
+            tileSelect = new Dictionary<string, string>();
         }
 
         // Clear all tokens
@@ -1032,6 +1252,18 @@ public class Quest
             {
                 puzzle.Add(kv.Key.Substring("PuzzleTower".Length, kv.Key.Length - "PuzzleTower".Length),
                     new PuzzleTower(kv.Value));
+            }
+            if (kv.Key.IndexOf("PuzzlePipe") == 0)
+            {
+                puzzle.Add(kv.Key.Substring("PuzzlePipe".Length), new PuzzlePipe(kv.Value));
+            }
+            if (kv.Key.IndexOf("PuzzleRotate") == 0)
+            {
+                puzzle.Add(kv.Key.Substring("PuzzleRotate".Length), new PuzzleRotate(kv.Value));
+            }
+            if (kv.Key.IndexOf("PuzzleLock") == 0)
+            {
+                puzzle.Add(kv.Key.Substring("PuzzleLock".Length), new PuzzleLock(kv.Value));
             }
         }
 
@@ -1271,8 +1503,14 @@ public class Quest
         if (name.Equals("#monsters"))
         {
             monsters.Clear();
-            game.monsterCanvas.UpdateList();
-            game.CurrentQuest.vars.SetValue("#monsters", 0);
+            if (game != null && game.monsterCanvas != null)
+            {
+                game.monsterCanvas.UpdateList();
+            }
+            if (vars != null)
+            {
+                vars.SetValue("#monsters", 0);
+            }
         }
 
         if (name.Equals("#boardcomponents"))
@@ -1583,6 +1821,12 @@ public class Quest
             r += kv.Key + "=" + kv.Value + nl;
         }
 
+        r += "[SelectTile]" + nl;
+        foreach (KeyValuePair<string, string> kv in tileSelect)
+        {
+            r += kv.Key + "=" + kv.Value + nl;
+        }
+
         r += "[SelectItem]" + nl;
         foreach (KeyValuePair<string, string> kv in itemSelect)
         {
@@ -1629,7 +1873,92 @@ public class Quest
         return r;
     }
 
+    public static bool TryFindTileSide(ContentData cd, string sideName, out TileSideData tileData)
+    {
+        tileData = null;
+        if (cd == null || string.IsNullOrEmpty(sideName))
+        {
+            return false;
+        }
+        if (cd.TryGet(sideName, out tileData))
+        {
+            return true;
+        }
+        return cd.TryGet("TileSide" + sideName, out tileData);
+    }
+
+    public static TileSideData SelectTileSide(QuestData.Tile qTile, ContentData cd, Dictionary<string, string> tileSelect)
+    {
+        if (qTile == null || cd == null)
+        {
+            return null;
+        }
+        if (tileSelect != null && tileSelect.TryGetValue(qTile.sectionName, out string cached) && TryFindTileSide(cd, cached, out TileSideData cachedTile))
+        {
+            return cachedTile;
+        }
+
+        string[] candidates = (qTile.tileSideNames != null && qTile.tileSideNames.Length > 0)
+            ? qTile.tileSideNames
+            : (string.IsNullOrEmpty(qTile.tileSideName) ? new string[0] : new string[] { qTile.tileSideName });
+
+        List<string> valid = new List<string>();
+        foreach (string candidate in candidates)
+        {
+            if (TryFindTileSide(cd, candidate, out _))
+            {
+                valid.Add(candidate);
+            }
+        }
+        if (valid.Count == 0)
+        {
+            return null;
+        }
+
+        string chosen = valid.Count == 1 ? valid[0] : valid[Random.Range(0, valid.Count)];
+        if (tileSelect != null)
+        {
+            tileSelect[qTile.sectionName] = chosen;
+        }
+        TryFindTileSide(cd, chosen, out TileSideData result);
+        return result;
+    }
+
     // Class for Tile components (use TileSide content data)
+    // Move an active tile on the board ("TileName:x:y")
+    public bool MoveTile(string spec)
+    {
+        if (string.IsNullOrEmpty(spec) || boardItems == null) return false;
+        string[] parts = spec.Split(':');
+        if (parts.Length != 3) return false;
+        float x;
+        float y;
+        if (!float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) return false;
+        if (!float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out y)) return false;
+        BoardComponent bc;
+        if (!boardItems.TryGetValue(parts[0], out bc)) return false;
+        Tile tile = bc as Tile;
+        if (tile == null) return false;
+        tile.MoveTo(x, y);
+        return true;
+    }
+
+    // Defeat/remove all active monsters
+    public void DefeatAllMonsters()
+    {
+        Remove("#monsters");
+    }
+
+    // Adjust activation delay cooldown on all active monsters
+    public void ChangeMonsterCooldowns(int delta)
+    {
+        if (monsters == null || delta == 0) return;
+        foreach (Monster m in monsters)
+        {
+            m.activationDelay = Mathf.Max(0, m.activationDelay + delta);
+        }
+    }
+
     public class Tile : BoardComponent
     {
         // This is the quest information
@@ -1637,6 +1966,18 @@ public class Quest
 
         // This is the component information
         public TileSideData cTile;
+
+
+
+        public void MoveTo(float x, float y)
+        {
+            UnityEngine.Vector2 delta = new UnityEngine.Vector2(x - qTile.location.x, y - qTile.location.y);
+            qTile.location = new UnityEngine.Vector2(x, y);
+            if (unityObject != null)
+            {
+                unityObject.transform.Translate(new UnityEngine.Vector3(delta.x, delta.y, 0), UnityEngine.Space.World);
+            }
+        }
 
         // Construct with data from the quest, pass Game for speed
         public Tile(QuestData.Tile questTile, Game gameObject) : base(gameObject)
@@ -1678,11 +2019,7 @@ public class Quest
             else
             {
 
-            // Search for tile in content
-            if (!game.cd.TryGet(qTile.tileSideName, out cTile))
-            {
-                game.cd.TryGet("TileSide" + qTile.tileSideName, out cTile);
-            }
+            cTile = SelectTileSide(qTile, game.cd, game.CurrentQuest != null ? game.CurrentQuest.tileSelect : null);
 
             if (cTile == null)
             {
@@ -2461,16 +2798,29 @@ public class Quest
             }
         }
 
+        public static int CalculateAvailableXP(int baseXp, int heroId, VarManager vars, IEnumerable<string> skills, ContentData cd)
+        {
+            int aXP = baseXp;
+            if (vars != null)
+            {
+                aXP += Mathf.RoundToInt(vars.GetValue("$%xp"))
+                    + Mathf.RoundToInt(vars.GetValue("$xpHero" + heroId))
+                    + Mathf.RoundToInt(vars.GetValue("$%xpHero" + heroId));
+            }
+            if (skills != null && cd != null)
+            {
+                foreach (string s in skills)
+                {
+                    aXP -= cd.Get<SkillData>(s).xp;
+                }
+            }
+            return aXP;
+        }
+
         public int AvailableXP()
         {
             Game game = Game.Get();
-            int aXP = xp + Mathf.RoundToInt(game.CurrentQuest.vars.GetValue("$%xp"));
-            foreach (string s in skills)
-            {
-                aXP -= game.cd.Get<SkillData>(s).xp;
-            }
-
-            return aXP;
+            return CalculateAvailableXP(xp, id, game.CurrentQuest.vars, skills, game.cd);
         }
 
         // Save hero to string for saves/undo
@@ -2534,11 +2884,31 @@ public class Quest
         public int damage = 0;
 
         // Quest specific info
+        /// <summary>Returns true if this monster can activate in the current Mythos phase.</summary>
+        public bool CanActivate()
+        {
+            return !activated && activationDelay <= 0;
+        }
+
+        /// <summary>Resets per-round activation flags and decrements any activation delay.</summary>
+        public void ResetForNextRound()
+        {
+            activated = false;
+            minionStarted = false;
+            masterStarted = false;
+            currentActivation = null;
+            if (activationDelay > 0)
+            {
+                activationDelay--;
+            }
+        }
+
         public bool unique = false;
         public StringKey uniqueText = StringKey.NULL;
         public StringKey uniqueTitle = StringKey.NULL;
 
         public int healthMod = 0;
+        public int activationDelay = 0;
 
         // Activation is reset each round so that master/minion use the same data and forcing doesn't re roll
         // Note that in RtL forcing activation WILL reroll the selected activation
@@ -2551,6 +2921,7 @@ public class Quest
             monsterData = monsterEvent.cMonster;
             spawnEventName = monsterEvent.qMonster.sectionName;
             activated = monsterEvent.qMonster.activated;
+            activationDelay = monsterEvent.qMonster.activationDelay;
             unique = monsterEvent.qMonster.unique;
             uniqueTitle = monsterEvent.GetUniqueTitle();
             uniqueText = monsterEvent.qMonster.uniqueText;

@@ -24,55 +24,33 @@ public class EditorTools
             return;
         }
 
-        // Menu border
-        UIElement ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 20) / 2, 7, 20, 16);
-        new UIElementBorder(ui);
+        float panelW = 24.0f;
+        float panelH = 20.6f;
+        float panelX = (UIScaler.GetWidthUnits() - panelW) * 0.5f;
+        float panelY = 4.2f;
 
-        ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 18) / 2, 8, 18, 2);
-        ui.SetText(VALIDATE_SCENARIO, Color.grey);
-        ui.SetFont(game.gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
-        ui.SetButton(Validate_Scenario);
-        new UIElementBorder(ui, Color.grey);
+        Assets.Scripts.UI.Widgets.UIWidgets.Panel(panelX, panelY, panelW, panelH, "Tools");
 
-        ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 18) / 2, 11, 18, 2);
-        ui.SetText(OPTIMIZE_LOCALIZATION, Color.grey);
-        ui.SetFont(game.gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
-        ui.SetButton(Optimize_Localization);
-        new UIElementBorder(ui, Color.grey);
+        var grid = new Assets.Scripts.UI.Widgets.UIWidgetGrid(panelX, panelY, panelW, panelH, columns: 1, rowGap: 0.55f);
+        float footerY = grid.CenterContentAndFooter(contentHeight: 12.2f, footerHeight: 2.1f, footerGap: 1.0f);
 
-        ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 18) / 2, 14, 18, 2);
-        ui.SetText(CREATE_PACKAGE);
-        ui.SetFont(game.gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
-        ui.SetButton(delegate { CreatePackage(); });
-        new UIElementBorder(ui);
+        var c1 = grid.NextCell(0, 2.0f);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(c1.X, c1.Y, c1.W, c1.H, VALIDATE_SCENARIO.Translate(), Validate_Scenario, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
 
-        ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 18) / 2, 17, 18, 2);
-        ui.SetText(REORDER_COMPONENTS);
-        ui.SetFont(game.gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
-        ui.SetButton(delegate { new ReorderComponents(); });
-        new UIElementBorder(ui);
+        var c2 = grid.NextCell(0, 2.0f);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(c2.X, c2.Y, c2.W, c2.H, OPTIMIZE_LOCALIZATION.Translate(), Optimize_Localization, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
 
-        ui = new UIElement();
-        ui.SetLocation((UIScaler.GetWidthUnits() - 10) / 2, 20, 10, 2);
-        ui.SetText(CommonStringKeys.CANCEL);
-        ui.SetFont(game.gameType.GetHeaderFont());
-        ui.SetFontSize(UIScaler.GetMediumFont());
-        ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
-        ui.SetButton(Destroyer.Dialog);
-        new UIElementBorder(ui);
+        var c3 = grid.NextCell(0, 2.0f);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(c3.X, c3.Y, c3.W, c3.H, CREATE_PACKAGE.Translate(), delegate { CreatePackage(); }, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+        var c4 = grid.NextCell(0, 2.0f);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(c4.X, c4.Y, c4.W, c4.H, REORDER_COMPONENTS.Translate(), delegate { new ReorderComponents(); }, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+        var c5 = grid.NextCell(0, 2.0f, customGap: 0f);
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(c5.X, c5.Y, c5.W, c5.H, "Node Graph", delegate { new EditorGraphWindow(); }, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Secondary);
+
+        float cancelW = 10.0f;
+        Assets.Scripts.UI.Widgets.UIWidgets.Button(panelX + (panelW - cancelW) * 0.5f, footerY, cancelW, 2.1f, CommonStringKeys.CANCEL.Translate(), Destroyer.Dialog, Assets.Scripts.UI.Widgets.UIWidgetButtonStyle.Destructive);
     }
 
     /// <summary>
@@ -80,7 +58,54 @@ public class EditorTools
     /// </summary>
     private static void Validate_Scenario()
     {
+        Destroyer.Dialog();
+        Game game = Game.Get();
+        DictionaryI18n questDict = null;
+        LocalizationRead.dicts.TryGetValue("qst", out questDict);
+        List<string> warnings = QuestValidator.Validate(
+            game.CurrentQuest.qd,
+            game.gameType is MoMGameType,
+            game.cd.GetAll<ItemData>(),
+            questDict,
+            game.cd.GetAll<TileSideData>());
 
+        foreach (string w in warnings)
+        {
+            ValkyrieDebug.Log("Validation warning: " + w);
+        }
+
+        UIElement ui = new UIElement();
+        ui.SetLocation((UIScaler.GetWidthUnits() - 26) / 2, 4, 26, 20);
+        new UIElementBorder(ui);
+
+        UIElementScrollVertical scroll = new UIElementScrollVertical();
+        scroll.SetLocation((UIScaler.GetWidthUnits() - 24) / 2, 5, 24, 15);
+        new UIElementBorder(scroll);
+
+        if (warnings.Count == 0)
+        {
+            ui = new UIElement(Game.DIALOG, scroll.GetScrollTransform());
+            ui.SetLocation(0.5f, 0.5f, 22, 1.5f);
+            ui.SetText("No validation issues found.", Color.green);
+        }
+        else
+        {
+            float y = 0.2f;
+            foreach (string w in warnings)
+            {
+                ui = new UIElement(Game.DIALOG, scroll.GetScrollTransform());
+                ui.SetLocation(0.2f, y, 22, 1.5f);
+                ui.SetText(w, Color.yellow);
+                y += 1.6f;
+            }
+            scroll.SetScrollSize(y);
+        }
+
+        ui = new UIElement();
+        ui.SetLocation((UIScaler.GetWidthUnits() - 10) / 2, 21, 10, 2);
+        ui.SetText(CommonStringKeys.CLOSE);
+        ui.SetButton(Destroyer.Dialog);
+        new UIElementBorder(ui);
     }
 
     /// <summary>
