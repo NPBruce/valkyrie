@@ -40,14 +40,7 @@ namespace Assets.Scripts.UI.Screens
             bool isLinux   = Application.platform == RuntimePlatform.LinuxPlayer;
             string gameName = GetGameName();
 
-            // Back button
-            UIElement back = new UIElement();
-            back.SetLocation(1, UIScaler.GetBottom(-3), 8, 2);
-            back.SetText(CommonStringKeys.BACK, Color.red);
-            back.SetFontSize(UIScaler.GetMediumFont());
-            back.SetButton(OnBack);
-            back.SetBGColor(new Color(0, 0.03f, 0f));
-            new UIElementBorder(back, Color.red);
+            DrawBackButton();
 
             // Title
             UIElement title = new UIElement();
@@ -104,10 +97,53 @@ namespace Assets.Scripts.UI.Screens
             new UIElementBorder(card);
         }
 
-        private void OnBack()
+        private void DrawBackButton()
         {
+            UIElement back = new UIElement();
+            back.SetLocation(1, UIScaler.GetBottom(-3), 8, 2);
+            back.SetText(CommonStringKeys.BACK, Color.red);
+            back.SetFontSize(UIScaler.GetMediumFont());
+            back.SetButton(ReturnToGameSelection);
+            back.SetBGColor(new Color(0, 0.03f, 0f));
+            new UIElementBorder(back, Color.red);
+        }
+
+        private void ClearImportState()
+        {
+            Destroyer.Dialog();
+            ImportManager.importError = null;
+            ImportManager.loadingScreen = null;
             Game.Get().contentImport = null;
-            Game.Get().gameSelect.Draw();
+        }
+
+        private void ReturnToGameSelection()
+        {
+            ClearImportState();
+            Game game = Game.Get();
+            if (game.gameSelect != null)
+                game.gameSelect.Draw();
+            else
+                game.gameSelect = new GameSelectionScreen();
+        }
+
+        private void ContinueAfterImport()
+        {
+            ClearImportState();
+            GameSelectionScreen gameSelect = Game.Get().gameSelect;
+            if (gameSelect != null && !ImportManager.NeedImport(gameType))
+            {
+                if (gameType.Equals(ValkyrieConstants.typeDescent))
+                {
+                    gameSelect.D2E();
+                    return;
+                }
+                if (gameType.Equals(ValkyrieConstants.typeMom))
+                {
+                    gameSelect.MoM();
+                    return;
+                }
+            }
+            ReturnToGameSelection();
         }
 
         private void OnImportFromApp()
@@ -195,11 +231,7 @@ namespace Assets.Scripts.UI.Screens
             ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
             ui.SetFont(Game.Get().gameType.GetHeaderFont());
             ui.SetFontSize(UIScaler.GetSmallFont());
-            ui.SetButton(delegate {
-                ImportManager.importError = null;
-                Game.Get().contentImport = null;
-                Game.Get().gameSelect.Draw();
-            });
+            ui.SetButton(ReturnToGameSelection);
             new UIElementBorder(ui);
         }
 
@@ -211,6 +243,8 @@ namespace Assets.Scripts.UI.Screens
                 ImportManager.loadingScreen.UpdateDisplay($"<color=#008800><b>{successMessage}</b></color>");
             }
 
+            DrawBackButton();
+
             // Continue button
             UIElement ui = new UIElement();
             ui.SetLocation(UIScaler.GetHCenter(-6), 27f, 12, 2);
@@ -218,12 +252,7 @@ namespace Assets.Scripts.UI.Screens
             ui.SetBGColor(new Color(0.03f, 0.0f, 0f));
             ui.SetFont(Game.Get().gameType.GetHeaderFont());
             ui.SetFontSize(UIScaler.GetSmallFont());
-            ui.SetButton(delegate {
-                Destroyer.Dialog();
-                ImportManager.loadingScreen = null;
-                Game.Get().contentImport = null;
-                Game.Get().gameSelect.Draw();
-            });
+            ui.SetButton(ContinueAfterImport);
             new UIElementBorder(ui);
         }
 
