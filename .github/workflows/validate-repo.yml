@@ -35,16 +35,18 @@ jobs:
 
       - name: Extract scenario repo URL
         id: extract
+        env:
+          INPUT_REPO_URL: ${{ github.event.inputs.repo_url }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
           echo "Extracting URL..."
           # allow manual override
-          if [ -n "${{ github.event.inputs.repo_url || '' }}" ]; then
-            url="${{ github.event.inputs.repo_url }}"
+          if [ -n "$INPUT_REPO_URL" ]; then
+            url="$INPUT_REPO_URL"
             echo "Using provided input URL: $url"
           else
-            body='${{ github.event.issue.body || '' }}'
             # Look for the header text and then extract the first GitHub URL that follows it
-            url=$(echo "$body" | awk '/### GitHub Repository URL/{flag=1; next} flag && match($0, /https:\/\/github\.com\/[^\/ ]+\/[^\/ ]+/) {print substr($0, RSTART, RLENGTH); exit}')
+            url=$(printf '%s\n' "$ISSUE_BODY" | awk '/### GitHub Repository URL/{flag=1; next} flag && match($0, /https:\/\/github\.com\/[^\/ ]+\/[^\/ ]+/) {print substr($0, RSTART, RLENGTH); exit}')
           fi
           if [ -z "$url" ]; then
             echo "No valid GitHub URL found, skipping."
@@ -56,5 +58,8 @@ jobs:
         if: steps.extract.outputs.url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_URL: ${{ steps.extract.outputs.url }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RUNNER_REPO: ${{ github.repository }}
         run: |
-          pwsh ./workflowScripts/validate-repo.ps1 -RepoUrl "${{ steps.extract.outputs.url }}" -IssueNumber "${{ github.event.issue.number }}" -RunnerRepo "${{ github.repository }}"
+          pwsh ./workflowScripts/validate-repo.ps1 -RepoUrl "$env:REPO_URL" -IssueNumber "$env:ISSUE_NUMBER" -RunnerRepo "$env:RUNNER_REPO"
