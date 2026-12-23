@@ -379,7 +379,7 @@ public class TokenData : GenericData
         {
             int.TryParse(content["height"], out height);
         }
-        if (content.ContainsKey("height"))
+        if (content.ContainsKey("width"))
         {
             int.TryParse(content["width"], out width);
         }
