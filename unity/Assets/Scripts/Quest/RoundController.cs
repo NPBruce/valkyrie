@@ -205,8 +205,13 @@ public class RoundController
         // Check for no activations
         if (adList.Count == 0)
         {
-            ValkyrieDebug.Log("Error: Unable to find any activation data for monster type: " + md.name);
-            Application.Quit();
+            ValkyrieDebug.Log("Warning: Unable to find any activation data for monster type: " + md.name);
+            game.CurrentQuest.log.Add(new Quest.LogEntry(
+                "Warning: Unable to find any activation data for monster type: " + md.name, true));
+            m.minionStarted = true;
+            m.masterStarted = true;
+            m.activated = true;
+            return ActivateMonster();
         }
 
         // No current activation

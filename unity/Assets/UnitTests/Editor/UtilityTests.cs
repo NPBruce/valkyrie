@@ -308,6 +308,22 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual(list.Count, QuestFormat.SCENARIOS_THAT_REQUIRE_CONVERSION_KIT.Count);
         }
 
+        [Test]
+        public void ColorUtil_FromName_NullOrEmpty_ReturnsEmpty()
+        {
+            Assert.AreEqual("", ColorUtil.FromName(null));
+            Assert.AreEqual("", ColorUtil.FromName(""));
+        }
+
+        [Test]
+        public void ColorUtil_ColorFromName_MalformedColor_FallsBackToWhite()
+        {
+            Assert.AreEqual(UnityEngine.Color.white, ColorUtil.ColorFromName("notacolor"));
+            Assert.AreEqual(UnityEngine.Color.white, ColorUtil.ColorFromName("#ZZZ"));
+            Assert.AreEqual(UnityEngine.Color.white, ColorUtil.ColorFromName(null));
+            Assert.AreEqual(UnityEngine.Color.white, ColorUtil.ColorFromName(""));
+        }
+
         #endregion
     }
 }

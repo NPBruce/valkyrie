@@ -6,6 +6,10 @@ using System.Collections.Generic;
 // Returns input if not found
 public class ColorUtil  {
 	public static string FromName(string name) {
+        if (string.IsNullOrEmpty(name))
+        {
+            return "";
+        }
         if (LookUp().ContainsKey(name.ToLower()))
         {
             return LookUp()[name.ToLower()];
@@ -17,21 +21,12 @@ public class ColorUtil  {
     public static Color ColorFromName(string name)
     {
         string colorRGB = FromName(name);
-        // Check format is valid
-        if ((colorRGB.Length != 7 && colorRGB.Length != 9) || (colorRGB[0] != '#'))
+        if (!ColorUtility.TryParseHtmlString(colorRGB, out Color colour))
         {
-            Game.Get().CurrentQuest.log.Add(new Quest.LogEntry("Warning: Color must be in #RRGGBB format or a known name: " + name, true));
+            ValkyrieTools.ValkyrieDebug.Log("Warning: Color must be in #RRGGBB format or a known name: " + name);
+            Game.Get()?.CurrentQuest?.log.Add(new Quest.LogEntry("Warning: Color must be in #RRGGBB format or a known name: " + name, true));
+            return Color.white;
         }
-
-        // State with white (used for alpha)
-        Color colour = Color.white;
-        // Hexadecimal to float convert (0x00-0xFF -> 0.0-1.0)
-        colour[0] = (float)System.Convert.ToInt32(colorRGB.Substring(1, 2), 16) / 255f;
-        colour[1] = (float)System.Convert.ToInt32(colorRGB.Substring(3, 2), 16) / 255f;
-        colour[2] = (float)System.Convert.ToInt32(colorRGB.Substring(5, 2), 16) / 255f;
-        if(colorRGB.Length == 9)
-            colour[3] = (float)System.Convert.ToInt32(colorRGB.Substring(7, 2), 16) / 255f;
-
         return colour;
     }
 

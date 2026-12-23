@@ -369,21 +369,13 @@ public class DialogWindow {
             label = buttonData.Label;
             string colorRGB = ColorUtil.FromName(buttonData.Color);      
 
-            // Check format is valid
-            if ((colorRGB.Length != 7 && colorRGB.Length != 9) || (colorRGB[0] != '#'))
+            if (!ColorUtility.TryParseHtmlString(colorRGB, out Color parsedColor))
             {
-                Game.Get().CurrentQuest.log.Add(new Quest.LogEntry("Warning: Button color must be in #RRGGBB format or a known name", true));
+                ValkyrieDebug.Log("Warning: Button color must be in #RRGGBB format or a known name: " + buttonData.Color);
+                Game.Get().CurrentQuest.log.Add(new Quest.LogEntry("Warning: Button color must be in #RRGGBB format or a known name: " + buttonData.Color, true));
+                parsedColor = Color.white;
             }
-
-            // Hexadecimal to float convert (0x00-0xFF -> 0.0-1.0)
-            colour.r = (byte)System.Convert.ToByte(colorRGB.Substring(1, 2), 16);
-            colour.g = (byte)System.Convert.ToByte(colorRGB.Substring(3, 2), 16);
-            colour.b = (byte)System.Convert.ToByte(colorRGB.Substring(5, 2), 16);
-
-            if (colorRGB.Length == 9)
-                colour.a = (byte)System.Convert.ToByte(colorRGB.Substring(7, 2), 16);
-            else
-                colour.a = 255; // opaque by default
+            colour = parsedColor;
 
             this.condition = buttonData.Condition;
             this.action = buttonData.ConditionFailedAction;
