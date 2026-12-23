@@ -365,11 +365,11 @@ public class EditorComponentUI : EditorComponentEvent
         string relativePath = new FileInfo(Path.GetDirectoryName(Game.Get().CurrentQuest.qd.questPath)).FullName;
         foreach (string s in Directory.GetFiles(relativePath, "*.png", SearchOption.AllDirectories))
         {
-            select.AddItem(s.Substring(relativePath.Length + 1), traits);
+            select.AddItem(s.Substring(relativePath.Length + 1).Replace('\\', '/'), traits);
         }
         foreach (string s in Directory.GetFiles(relativePath, "*.jpg", SearchOption.AllDirectories))
         {
-            select.AddItem(s.Substring(relativePath.Length + 1), traits);
+            select.AddItem(s.Substring(relativePath.Length + 1).Replace('\\', '/'), traits);
         }
         foreach (ImageData imageData in Game.Get().cd.Values<ImageData>())
         {

@@ -185,7 +185,7 @@ public class EditorComponentTile : EditorComponent
             }
             if (setID.Equals(""))
             {
-                setID = "base";
+                setID = game.gameType.BaseContentPackId();
             }
             select.SelectTrait(CommonStringKeys.SOURCE.Translate(), new StringKey("val", setID).Translate());
         }

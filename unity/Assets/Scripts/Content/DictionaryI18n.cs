@@ -176,8 +176,10 @@ namespace Assets.Scripts.Content
                 bool isFirstLine = !currentEntry.Any();
                 currentEntry.Add(rawLineTrimmed);
 
-                // Contains triple quotes
-                bool startsNewLineWithTripleQuotes = isFirstLine && rawLineTrimmed.IndexOf($",{TRIPLE_ENCLOSING}", StringComparison.InvariantCulture) != -1;
+                // Contains triple quotes at start of value
+                int commaIndex = rawLineTrimmed.IndexOf(COMMA);
+                bool startsNewLineWithTripleQuotes = isFirstLine && commaIndex != -1 &&
+                    rawLineTrimmed.Substring(commaIndex + 1).StartsWith(TRIPLE_ENCLOSING, StringComparison.InvariantCulture);
                 if (startsNewLineWithTripleQuotes || tripleQuoteMode)
                 {
                     tripleQuoteMode = !rawLineTrimmed.TrimEnd().EndsWith(TRIPLE_ENCLOSING, StringComparison.InvariantCulture);
@@ -402,6 +404,37 @@ namespace Assets.Scripts.Content
         }
 
         /// <summary>
+        /// Update {c:...} and {qst:...} component references in all localization values
+        /// </summary>
+        public void ChangeReference(string oldName, string newName)
+        {
+            MakeEditable();
+
+            string oldCompRef = "{c:" + oldName + "}";
+            string newCompRef = "{c:" + newName + "}";
+            string oldQstPrefix = "{qst:" + oldName + ".";
+            string newQstPrefix = "{qst:" + newName + ".";
+            string oldQstExact = "{qst:" + oldName + "}";
+            string newQstExact = "{qst:" + newName + "}";
+
+            foreach (Dictionary<string, string> languageData in data.Values)
+            {
+                List<string> keys = new List<string>(languageData.Keys);
+                foreach (string key in keys)
+                {
+                    string val = languageData[key];
+                    if (val.Contains(oldCompRef) || val.Contains(oldQstPrefix) || val.Contains(oldQstExact))
+                    {
+                        languageData[key] = val
+                            .Replace(oldCompRef, newCompRef)
+                            .Replace(oldQstPrefix, newQstPrefix)
+                            .Replace(oldQstExact, newQstExact);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Check if a key exists in any language, also ensures all matching values are loaded into Dictionary objects
         /// </summary>
         /// <param name="key">key to check</param>
@@ -603,7 +636,7 @@ namespace Assets.Scripts.Content
 
             }
             // If entry is in quotes
-            if (parsedReturn.Length > 1 && parsedReturn[0] == '\"' && parsedReturn.Last() == '\"')
+            else if (parsedReturn.Length > 1 && parsedReturn[0] == '\"' && parsedReturn.Last() == '\"')
             {
                 // Trim leading and trailing quotes
                 parsedReturn = parsedReturn.Substring(1, parsedReturn.Length - 2);

@@ -171,6 +171,7 @@ public class ToolsButton
         QuestEditor.Save();
 
         string path = game.CurrentQuest.questPath;
+        string[] requiredPacks = game.CurrentQuest.qd.quest.packs;
         Destroyer.Destroy();
 
         // All content data has been loaded by editor, cleanup everything
@@ -186,6 +187,18 @@ public class ToolsButton
             foreach (KeyValuePair<string, string> kv in packs)
             {
                 game.ContentLoader.LoadContentID(kv.Key);
+            }
+        }
+
+        // Load packs required by the scenario
+        if (requiredPacks != null)
+        {
+            foreach (string pack in requiredPacks)
+            {
+                if (!string.IsNullOrEmpty(pack))
+                {
+                    game.ContentLoader.LoadContentID(pack);
+                }
             }
         }
 

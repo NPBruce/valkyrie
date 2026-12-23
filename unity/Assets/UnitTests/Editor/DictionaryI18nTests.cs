@@ -1310,5 +1310,75 @@ namespace Valkyrie.UnitTests
         }
 
         #endregion
+
+        #region Issue 1901 Serialization and Reference Tests
+
+        [Test]
+        public void SerializeMultiple_And_Reload_ValueWithCommaTriplePipe_RoundTrips()
+        {
+            // Arrange
+            var dict = new DictionaryI18n(new[] { ".,English", "KEY,init" }, "English");
+            dict.AddEntry("KEY", "prefix,|||suffix", "English");
+            dict.AddEntry("KEY2", ",|||leading", "English");
+
+            // Act
+            var serialized = dict.SerializeMultiple();
+            var reloaded = new DictionaryI18n(serialized["English"].ToArray(), "English");
+
+            // Assert
+            Assert.AreEqual("prefix,|||suffix", reloaded.GetValue("KEY"));
+            Assert.AreEqual(",|||leading", reloaded.GetValue("KEY2"));
+        }
+
+        [Test]
+        public void SerializeMultiple_And_Reload_SurroundingQuotes_Preserved()
+        {
+            // Arrange
+            var dict = new DictionaryI18n(new[] { ".,English", "KEY,init" }, "English");
+            dict.AddEntry("KEY", "\"quoted\"", "English");
+
+            // Act
+            var serialized = dict.SerializeMultiple();
+            var reloaded = new DictionaryI18n(serialized["English"].ToArray(), "English");
+
+            // Assert
+            Assert.AreEqual("\"quoted\"", reloaded.GetValue("KEY"));
+        }
+
+        [Test]
+        public void SerializeMultiple_And_Reload_TriplePipeAndQuotes_RoundTrips()
+        {
+            // Arrange
+            var dict = new DictionaryI18n(new[] { ".,English", "KEY,init" }, "English");
+            dict.AddEntry("KEY", "\"|||hello|||\"", "English");
+
+            // Act
+            var serialized = dict.SerializeMultiple();
+            var reloaded = new DictionaryI18n(serialized["English"].ToArray(), "English");
+
+            // Assert
+            Assert.AreEqual("\"|||hello|||\"", reloaded.GetValue("KEY"));
+        }
+
+        [Test]
+        public void ChangeReference_UpdatesComponentAndQstReferences()
+        {
+            // Arrange
+            var dict = new DictionaryI18n(new[]
+            {
+                ".,English",
+                "Event1.text,See {c:OldComp} and {qst:OldComp.name} and {qst:OldComp} not {c:OldComp2}"
+            }, "English");
+
+            // Act
+            dict.ChangeReference("OldComp", "NewComp");
+
+            // Assert
+            Assert.AreEqual(
+                "See {c:NewComp} and {qst:NewComp.name} and {qst:NewComp} not {c:OldComp2}",
+                dict.GetValue("Event1.text"));
+        }
+
+        #endregion
     }
 }

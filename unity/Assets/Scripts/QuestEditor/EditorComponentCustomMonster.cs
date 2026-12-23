@@ -799,12 +799,18 @@ public class EditorComponentCustomMonster : EditorComponent
 
     public void UpdateHealth()
     {
-        float.TryParse(healthUIE.GetText(), out monsterComponent.healthBase);
+        if (float.TryParse(healthUIE.GetText(), out monsterComponent.healthBase))
+        {
+            monsterComponent.healthDefined = true;
+        }
     }
 
     public void UpdateHealthHero()
     {
-        float.TryParse(healthHeroUIE.GetText(), out monsterComponent.healthPerHero);
+        if (float.TryParse(healthHeroUIE.GetText(), out monsterComponent.healthPerHero))
+        {
+            monsterComponent.healthDefined = true;
+        }
     }
 
     public void ClearHealth()
@@ -825,7 +831,10 @@ public class EditorComponentCustomMonster : EditorComponent
 
     public void UpdateHorror()
     {
-        int.TryParse(horrorUIE.GetText(), out monsterComponent.horror);
+        if (int.TryParse(horrorUIE.GetText(), out monsterComponent.horror))
+        {
+            monsterComponent.horrorDefined = true;
+        }
     }
 
     public void ClearHorror()
@@ -919,7 +928,10 @@ public class EditorComponentCustomMonster : EditorComponent
 
     public void UpdateAwareness()
     {
-        int.TryParse(awarenessUIE.GetText(), out monsterComponent.awareness);
+        if (int.TryParse(awarenessUIE.GetText(), out monsterComponent.awareness))
+        {
+            monsterComponent.awarenessDefined = true;
+        }
     }
 
     public void ClearAwareness()

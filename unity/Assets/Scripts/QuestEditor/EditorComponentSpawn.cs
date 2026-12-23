@@ -274,7 +274,7 @@ public class EditorComponentSpawn : EditorComponentEvent
 
     public float AddPlacementComponenets(float offset)
     {
-        for (int heroes = 2; heroes < 5; heroes++)
+        for (int heroes = 1; heroes < spawnComponent.placement.Length; heroes++)
         {
             int h = heroes;
             UIElement ui = new UIElement(Game.EDITOR, scrollArea.GetScrollTransform());
