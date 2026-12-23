@@ -692,6 +692,30 @@ namespace Valkyrie.UnitTests
 
         #endregion
 
+        #region TrimQuest Tests
+
+        [Test]
+        public void TrimQuest_WithShortAndCampaignVarNames_KeepsOnlyCampaignVars()
+        {
+            // Arrange
+            varManager.vars["x"] = 1f;
+            varManager.vars[""] = 2f;
+            varManager.vars["ab"] = 3f;
+            varManager.vars["%campaign"] = 4f;
+            varManager.vars["$%globalCampaign"] = 5f;
+
+            // Act
+            varManager.TrimQuest();
+
+            // Assert
+            Assert.AreEqual(2, varManager.vars.Count);
+            Assert.IsTrue(varManager.vars.ContainsKey("%campaign"));
+            Assert.IsTrue(varManager.vars.ContainsKey("$%globalCampaign"));
+            Assert.IsFalse(varManager.vars.ContainsKey("x"));
+        }
+
+        #endregion
+
         #region Helper Methods
 
         /// <summary>

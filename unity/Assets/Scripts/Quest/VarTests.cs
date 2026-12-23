@@ -371,6 +371,7 @@ public class VarOperation : VarTestsComponent
         if (splitted_string.Length != 3)
         {
             ValkyrieDebug.Log("Invalid var operation: " + inOp);
+            return;
         }
 
         var = splitted_string[0];

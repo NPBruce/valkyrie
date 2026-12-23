@@ -628,6 +628,34 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("$fire", op.value);
         }
 
+        [Test]
+        public void VarOperation_MalformedTooFewParts_DoesNotThrowAndLeavesFieldsEmpty()
+        {
+            // Arrange & Act
+            var emptyOp = new VarOperation("");
+            var onePartOp = new VarOperation("x");
+            var twoPartOp = new VarOperation("x,==");
+
+            // Assert
+            Assert.AreEqual("", emptyOp.var);
+            Assert.AreEqual("", onePartOp.var);
+            Assert.AreEqual("", twoPartOp.var);
+            Assert.AreEqual("", twoPartOp.operation);
+            Assert.AreEqual("", twoPartOp.value);
+        }
+
+        [Test]
+        public void VarOperation_MalformedTooManyParts_DoesNotThrowAndLeavesFieldsEmpty()
+        {
+            // Arrange & Act
+            var op = new VarOperation("x,==,5,extra");
+
+            // Assert
+            Assert.AreEqual("", op.var);
+            Assert.AreEqual("", op.operation);
+            Assert.AreEqual("", op.value);
+        }
+
         #endregion
     }
 }
