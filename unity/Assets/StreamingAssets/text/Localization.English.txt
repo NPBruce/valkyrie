@@ -66,6 +66,7 @@ CAMERA,Camera
 CANCEL,Cancel
 CHOOSE_LANG,Choose Language
 CLEAR_FIRE,Clear Fire
+CLEAR_ELIMINATED,Clear Eliminated
 COLOR,Colour
 COMPONENT_NAME,Component Name:
 COMPONENT_TO_DELETE,Component to Delete:
