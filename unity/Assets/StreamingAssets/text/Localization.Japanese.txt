@@ -761,3 +761,18 @@ SUCCESS,成功
 IMPORT_SUCCESS,インポートが正常に完了しました。
 ERROR_INVALID_ZIP_NAME,無効なZIPファイル名です。予想：{0}
 ERROR_MISSING_IMPORT_INI,ZIPファイルに必要なimport.iniファイルがありません。
+STATS_ASK_COMMENTS,シナリオ作者へのコメントを残しますか？
+STATS_ASK_RATING,このシナリオの評価は？\n(1: 最低  10: 最高)
+STATS_ASK_VICTORY,このゲームに勝利しましたか？
+STATS_ASK_VICTORY_NO,いいえ...
+STATS_ASK_VICTORY_YES,はい！
+STATS_AVERAGE_DURATION,平均プレイ時間: {0} 分
+STATS_AVERAGE_WIN_RATIO,平均勝率: {0}%
+STATS_DOWNLOAD_ONGOING,統計データと評価をダウンロード中...\n数秒後にページを再読み込みしてください
+STATS_ERROR_HTTP,統計データの取得中にエラーが発生しました。問題が続く場合は GitHub Valkyrie に報告してください\n{0}
+STATS_ERROR_NETWORK,統計データの取得中にエラーが発生しました。インターネット接続を確認してください
+STATS_MENU_BUTTON,メニュー
+STATS_MISSING_INFO,送信する前にシナリオを評価し、勝利したかどうかを教えてください。
+STATS_SEND_BUTTON,送信
+STATS_WELCOME,プレイありがとうございます。他のプレイヤーのために評価と感想を共有してください。プレイデータはシナリオ改善のため作者と共有されます。
+UPDATE,更新
