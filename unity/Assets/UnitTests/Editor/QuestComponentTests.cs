@@ -2875,6 +2875,123 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void DictionaryI18n_FindMalformedQuoteLines_DetectsBackslashQuotes()
+        {
+            string[] lines = new string[]
+            {
+                ".,English",
+                "Key1,\"Valid \"\"CSV\"\" quotes\"",
+                "Key2,\"Broken \\\"escaped\\\" quotes\""
+            };
+
+            List<int> bad = Assets.Scripts.Content.DictionaryI18n.FindMalformedQuoteLines(lines);
+            Assert.AreEqual(1, bad.Count);
+            Assert.AreEqual(3, bad[0]);
+        }
+
+        [Test]
+        public void QuestValidator_FlagsExploreRetriggerDuplicateTileMultiQItemBareQItemAndOffTile()
+        {
+            var qd = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qd.components = new Dictionary<string, QuestData.QuestComponent>();
+
+            var tile = new QuestData.Tile("TileHall", new Dictionary<string, string>
+            {
+                { "xposition", "0" },
+                { "yposition", "0" },
+                { "side", "TileSideHall" }
+            }, "test.ini");
+            qd.components.Add("TileHall", tile);
+
+            var explore = new QuestData.Token("TokenExploreDoor", new Dictionary<string, string>
+            {
+                { "type", "TokenExplore" },
+                { "xposition", "-5" },
+                { "yposition", "5" }
+            }, null, "test.ini");
+            qd.components.Add("TokenExploreDoor", explore);
+
+            var ev1 = new QuestData.Event("EventA", new Dictionary<string, string>
+            {
+                { "add", "TileHall QItemA QItemB" }
+            }, "test.ini", 0);
+            var ev2 = new QuestData.Event("EventB", new Dictionary<string, string>
+            {
+                { "add", "TileHall" }
+            }, "test.ini", 0);
+            qd.components.Add("EventA", ev1);
+            qd.components.Add("EventB", ev2);
+
+            var dict = new Assets.Scripts.Content.DictionaryI18n(new string[]
+            {
+                ".,English",
+                "EventA.text,Take QItemCrowbar."
+            });
+
+            List<string> warnings = QuestValidator.Validate(qd, true, null, dict);
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("never removed")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("not on a 3.5-unit tile seam")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TokenExploreDoor") && w.Contains("outside placed tiles")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileHall") && w.Contains("no vartests guard")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("EventA") && w.Contains("2 QItems")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("QItemCrowbar")));
+        }
+
+        [Test]
+        public void QuestValidator_FlagsDisconnectedTilesMissingRefsAndInfiniteCycle()
+        {
+            var qd = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qd.components = new Dictionary<string, QuestData.QuestComponent>();
+
+            var tile1 = new QuestData.Tile("TileStart", new Dictionary<string, string>
+            {
+                { "xposition", "0" }, { "yposition", "0" }, { "side", "TileSideA" }
+            }, "test.ini");
+            var tileIsland = new QuestData.Tile("TileIsland", new Dictionary<string, string>
+            {
+                { "xposition", "30" }, { "yposition", "-30" }, { "side", "TileSideB" }
+            }, "test.ini");
+            qd.components.Add("TileStart", tile1);
+            qd.components.Add("TileIsland", tileIsland);
+
+            var start = new QuestData.Event("EventStart", new Dictionary<string, string>
+            {
+                { "add", "TileStart MissingToken" }
+            }, "test.ini", 0);
+            var loopA = new QuestData.Event("EventLoopA", new Dictionary<string, string>
+            {
+                { "display", "false" }, { "buttons", "1" }, { "event1", "EventLoopB" }
+            }, "test.ini", 0);
+            var loopB = new QuestData.Event("EventLoopB", new Dictionary<string, string>
+            {
+                { "display", "false" }, { "buttons", "1" }, { "event1", "EventLoopA" }
+            }, "test.ini", 0);
+            qd.components.Add("EventStart", start);
+            qd.components.Add("EventLoopA", loopA);
+            qd.components.Add("EventLoopB", loopB);
+
+            List<string> warnings = QuestValidator.Validate(qd, true, null, null);
+            Assert.IsTrue(warnings.Exists(w => w.Contains("MissingToken")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileIsland") && w.Contains("unreachable")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("TileIsland") && w.Contains("disconnected")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("Infinite display=false")));
+
+            var smallSide = new TileSideData("TileSideSmall", new Dictionary<string, string>
+            {
+                { "name", "Small" }, { "pps", "100" }, { "traits", "small" }
+            }, "test.ini");
+            var qdSmall = (QuestData)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData));
+            qdSmall.components = new Dictionary<string, QuestData.QuestComponent>
+            {
+                { "TileSmall", new QuestData.Tile("TileSmall", new Dictionary<string, string> { { "xposition", "0" }, { "yposition", "0" }, { "side", "TileSideSmall" } }, "test.ini") },
+                { "TokenOnEmptyHalf", new QuestData.Token("TokenOnEmptyHalf", new Dictionary<string, string> { { "type", "TokenSearch" }, { "xposition", "5.5" }, { "yposition", "-1.75" } }, null, "test.ini") }
+            };
+            var sideList = new Dictionary<string, TileSideData> { { "TileSideSmall", smallSide } };
+            List<string> smallWarnings = QuestValidator.Validate(qdSmall, true, null, null, sideList);
+            Assert.IsTrue(smallWarnings.Exists(w => w.Contains("TokenOnEmptyHalf") && w.Contains("outside placed tiles")));
+        }
+
         #endregion
     }
 }

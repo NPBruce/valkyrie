@@ -262,6 +262,13 @@ public class Quest
         }
 
         vars.SetValue("#round", 1);
+
+        DictionaryI18n questDict = null;
+        LocalizationRead.dicts.TryGetValue("qst", out questDict);
+        foreach (string w in QuestValidator.Validate(qd, game.gameType is MoMGameType, game.cd.GetAll<ItemData>(), questDict, game.cd.GetAll<TileSideData>()))
+        {
+            ValkyrieDebug.Log("Validation warning: " + w);
+        }
     }
 
     public void GenerateItemSelection()
