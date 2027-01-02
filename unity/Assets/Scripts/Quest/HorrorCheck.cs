@@ -58,14 +58,15 @@ public class HorrorCheck {
 
         string text = horror.text.Translate().Replace("{0}", m.monsterData.name.Translate());
         UIElement ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-14), 0.5f, 28, 8);
+        float height = Mathf.Max(8, ui.GetStringHeight(text, 28));
+        ui.SetLocation(UIScaler.GetHCenter(-14), 0.5f, 28, height);
         ui.SetText(text);
         new UIElementBorder(ui);
 
         game.CurrentQuest.log.Add(new Quest.LogEntry(text.Replace("\n", "\\n")));
 
         ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-6f), 9, 12, 2);
+        ui.SetLocation(UIScaler.GetHCenter(-6f), height + 1, 12, 2);
         ui.SetText(CommonStringKeys.FINISHED);
         ui.SetFontSize(UIScaler.GetMediumFont());
         ui.SetButton(Destroyer.Dialog);
