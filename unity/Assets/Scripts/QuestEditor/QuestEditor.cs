@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using Assets.Scripts.Content;
+using Assets.Scripts.UI;
 using System.Collections.Generic;
 using ValkyrieTools;
 using System.IO;
@@ -155,6 +156,30 @@ public class QuestEditor {
         }
 
         Destroyer.Dialog();
+
+        // Warn if editor UI language differs from scenario default language
+        if (!string.Equals(game.currentLang, game.CurrentQuest.qd.quest.defaultLanguage, System.StringComparison.Ordinal))
+        {
+            string msg = string.Format(
+                "Warning: Editor UI language ({0}) differs from scenario default language ({1}). Text changes were saved to {0}.",
+                game.currentLang,
+                game.CurrentQuest.qd.quest.defaultLanguage);
+            ValkyrieDebug.Log(msg);
+
+            UIElement ui = new UIElement();
+            ui.SetLocation(UIScaler.GetHCenter(-10), 10, 20, 8);
+            new UIElementBorder(ui);
+
+            ui = new UIElement();
+            ui.SetLocation(UIScaler.GetHCenter(-9), 11, 18, 4);
+            ui.SetText(msg);
+
+            ui = new UIElement();
+            ui.SetLocation(UIScaler.GetHCenter(-3), 15.5f, 6, 1.5f);
+            ui.SetText(CommonStringKeys.OK);
+            ui.SetButton(Destroyer.Dialog);
+            new UIElementBorder(ui);
+        }
     }
 
     /// <summary>

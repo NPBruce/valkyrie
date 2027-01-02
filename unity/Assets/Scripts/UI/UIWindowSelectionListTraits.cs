@@ -527,6 +527,7 @@ namespace Assets.Scripts.UI
             {
                 bool packRequired = string.Empty == anyPack 
                     || anyPack.Equals("base", StringComparison.InvariantCultureIgnoreCase)
+                    || anyPack.Equals(Game.Get().gameType.BaseContentPackId(), StringComparison.InvariantCultureIgnoreCase)
                     || Game.Get().CurrentQuest.qd.quest.packs.Any(s => anyPack.Equals(s));
                 
                 if (!packRequired)
@@ -590,6 +591,11 @@ namespace Assets.Scripts.UI
 
             public bool ActiveItem(SelectionItemTraits item)
             {
+                if (!item.GetTraits().ContainsKey(_name))
+                {
+                    return item.AlwaysOnTop || NoneSelected();
+                }
+
                 var itemTraits = traits
                     .Where(t => t.Value.items.Contains(item)).ToList();
                 var itemTraitKeys = itemTraits.Select(t => t.Key).ToSet();
