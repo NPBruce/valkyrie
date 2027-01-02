@@ -540,3 +540,18 @@ SUCCESS,成功
 IMPORT_SUCCESS,导入成功完成。
 ERROR_INVALID_ZIP_NAME,无效的ZIP文件名。期望值：{0}
 ERROR_MISSING_IMPORT_INI,ZIP文件缺少必需的import.ini文件。
+STATS_ASK_COMMENTS,您想给剧本作者留下评论吗？
+STATS_ASK_RATING,您如何评价这个剧本？\n（1：极差  10：极佳）
+STATS_ASK_VICTORY,您赢得这局游戏了吗？
+STATS_ASK_VICTORY_NO,没有...
+STATS_ASK_VICTORY_YES,赢了！
+STATS_AVERAGE_DURATION,平均时长：{0} 分钟
+STATS_AVERAGE_WIN_RATIO,平均胜率：{0}%
+STATS_DOWNLOAD_ONGOING,正在下载游戏统计数据和评分...\n请在几秒后重新加载页面
+STATS_ERROR_HTTP,获取游戏统计数据时出错，如果问题持续，请在 GitHub Valkyrie 提交问题\n{0}
+STATS_ERROR_NETWORK,获取游戏统计数据时出错，请检查您的网络连接
+STATS_MENU_BUTTON,菜单
+STATS_MISSING_INFO,提交前请先为剧本评分并告诉我们您是否获胜。
+STATS_SEND_BUTTON,提交
+STATS_WELCOME,感谢您的游玩。请评分并分享您的体验，以帮助未来的玩家。您的游戏记录将分享给剧本作者以帮助改进此剧本。
+UPDATE,更新

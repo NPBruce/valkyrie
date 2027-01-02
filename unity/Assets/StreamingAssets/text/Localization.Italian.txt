@@ -504,3 +504,18 @@ SUCCESS,Successo
 IMPORT_SUCCESS,Importazione completata con successo.
 ERROR_INVALID_ZIP_NAME,Nome file ZIP non valido. Previsto: {0}
 ERROR_MISSING_IMPORT_INI,Manca il file import.ini richiesto nel file ZIP.
+AUTHORS,Autori
+CONTENTPACK_CATEGORY_CUSTOM,Pacchetti di contenuti della community
+DEFAULTMUSICON,Attiva musica predefinita
+DIFFICULTY,Difficoltà:
+DOWNLOAD_LIST,Download elenco pacchetti
+DOWNLOAD_PACKAGE,Download pacchetto
+DURATION,Durata:
+ELEMENT,Elemento
+ERROR_HTTP,Errore durante il download del file, se il problema persiste segnalalo su GitHub Valkyrie\n{0}
+ERROR_NETWORK,Errore durante il download del file, controlla la tua connessione internet
+INVESTIGATOR_ATTACKS,Attacchi dell'investigatore
+PUZZLE_SOLUTION,Soluzione
+ROUND,Round {0}
+TEXT_SIZE,Dimensione testo
+tower,Torre
