@@ -13,10 +13,15 @@ public class PuzzleCode : Puzzle
         guess = new List<CodeGuess>();
 
         // Initialize puzzle answer depending on whether we have a pre-determined solution or not.
-        if (solution.Length > 0)
+        if (!string.IsNullOrEmpty(solution))
         {
             ValkyrieDebug.Log("Setting solution to " + solution);
             answer = new Answer(solution);
+            if (answer.state.Count == 0 || (items > 0 && answer.state.Count != items))
+            {
+                ValkyrieDebug.Log("Warning: Invalid puzzle solution '" + solution + "', generating random solution");
+                answer = new Answer(items, options);
+            }
         }
         else
         {
@@ -115,7 +120,10 @@ public class PuzzleCode : Puzzle
             {
                 r += i + " ";
             }
-            r = r.Substring(0, r.Length - 1);
+            if (r.Length > 0)
+            {
+                r = r.Substring(0, r.Length - 1);
+            }
             return r;
         }
     }
@@ -201,7 +209,10 @@ public class PuzzleCode : Puzzle
             {
                 r += i + " ";
             }
-            r = r.Substring(0, r.Length - 1);
+            if (r.Length > 0)
+            {
+                r = r.Substring(0, r.Length - 1);
+            }
             return r;
         }
     }

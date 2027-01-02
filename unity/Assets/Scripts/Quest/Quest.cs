@@ -2074,10 +2074,19 @@ public class Quest
             {
                 // Create the image
                 image = unityObject.AddComponent<Image>();
-                Sprite tileSprite = Sprite.Create(newTex, new Rect(0, 0, newTex.width, newTex.height), Vector2.zero, 1);
+                if (newTex != null)
+                {
+                    Sprite tileSprite = Sprite.Create(newTex, new Rect(0, 0, newTex.width, newTex.height), Vector2.zero, 1);
+                    image.sprite = tileSprite;
+                    aspect = (float) newTex.width / (float) newTex.height;
+                }
+                else
+                {
+                    ValkyrieDebug.Log("Warning: Unable to load UI image: " + qUI.imageName + " for " + qUI.sectionName);
+                    game.CurrentQuest.log.Add(new LogEntry("Warning: Unable to load UI image: " + qUI.imageName + " for " + qUI.sectionName, true));
+                    aspect = qUI.aspect > 0 ? qUI.aspect : 1f;
+                }
                 image.color = new Color(1, 1, 1, qUI.fadeSpeed.Equals("instant") ? 1 : 0);
-                image.sprite = tileSprite;
-                aspect = (float) newTex.width / (float) newTex.height;
             }
 
             float unitScale = Screen.width;
@@ -2374,21 +2383,14 @@ public class Quest
         // Function to set color from string
         public void SetColor(string colorName)
         {
-            // Translate from name to #RRGGBB, will return input if already #RRGGBB
             string colorRGB = ColorUtil.FromName(colorName);
-            // Check format is valid
-            if ((colorRGB.Length != 7) || (colorRGB[0] != '#'))
+            if (!ColorUtility.TryParseHtmlString(colorRGB, out Color colour))
             {
+                ValkyrieDebug.Log("Warning: Color must be in #RRGGBB format or a known name: " + colorName);
                 game.CurrentQuest.log.Add(
                     new LogEntry("Warning: Color must be in #RRGGBB format or a known name: " + colorName, true));
+                colour = Color.white;
             }
-
-            // State with white (used for alpha)
-            Color colour = Color.white;
-            // Hexadecimal to float convert (0x00-0xFF -> 0.0-1.0)
-            colour[0] = (float) Convert.ToInt32(colorRGB.Substring(1, 2), 16) / 255f;
-            colour[1] = (float) Convert.ToInt32(colorRGB.Substring(3, 2), 16) / 255f;
-            colour[2] = (float) Convert.ToInt32(colorRGB.Substring(5, 2), 16) / 255f;
             SetColor(colour);
         }
     }

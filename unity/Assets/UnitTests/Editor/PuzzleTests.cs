@@ -715,6 +715,20 @@ namespace Valkyrie.UnitTests
             Assert.IsTrue(result.Contains("state="));
         }
 
+        [Test]
+        public void PuzzleTower_NegativeDepth_ClampsSafely()
+        {
+            var puzzle = new PuzzleTower(-1);
+            Assert.AreEqual(3, puzzle.puzzle.Count);
+        }
+
+        [Test]
+        public void PuzzleTower_ExcessiveDepth_ClampsTo255()
+        {
+            var puzzle = new PuzzleTower(300);
+            Assert.AreEqual(3, puzzle.puzzle.Count);
+        }
+
         #endregion
 
         #region Helper Methods

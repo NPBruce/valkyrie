@@ -238,39 +238,47 @@ public class EventManager
 
             qe.MonsterEventSelection();
 
-            // Is this type new?
-            Quest.Monster oldMonster = null;
-            foreach (Quest.Monster m in game.CurrentQuest.monsters)
+            if (qe.cMonster == null)
             {
-                if (m.monsterData.sectionName.Equals(qe.cMonster.sectionName))
+                ValkyrieDebug.Log("Warning: No monster found for spawn event: " + qe.qEvent.sectionName);
+                game.CurrentQuest.log.Add(new Quest.LogEntry("Warning: No monster found for spawn event: " + qe.qEvent.sectionName, true));
+            }
+            else
+            {
+                // Is this type new?
+                Quest.Monster oldMonster = null;
+                foreach (Quest.Monster m in game.CurrentQuest.monsters)
                 {
-                    // Matched existing monster
-                    oldMonster = m;
+                    if (m.monsterData.sectionName.Equals(qe.cMonster.sectionName))
+                    {
+                        // Matched existing monster
+                        oldMonster = m;
+                    }
                 }
-            }
 
-            // Add the new type
-            if (!game.gameType.MonstersGrouped() || oldMonster == null)
-            {
-                var monster = new Quest.Monster(qe);
-                game.CurrentQuest.monsters.Add(monster);
-                game.monsterCanvas.UpdateList();
-                // Update monster var
-                game.CurrentQuest.vars.SetValue("#monsters", game.CurrentQuest.monsters.Count);
-            }
-            // There is an existing group, but now it is unique
-            else if (qe.qMonster.unique)
-            {
-                oldMonster.unique = true;
-                oldMonster.uniqueText = qe.qMonster.uniqueText;
-                oldMonster.uniqueTitle = qe.GetUniqueTitle();
-                oldMonster.healthMod = Mathf.RoundToInt(qe.qMonster.uniqueHealthBase + (Game.Get().CurrentQuest.GetHeroCount() * qe.qMonster.uniqueHealthHero));
-            }
+                // Add the new type
+                if (!game.gameType.MonstersGrouped() || oldMonster == null)
+                {
+                    var monster = new Quest.Monster(qe);
+                    game.CurrentQuest.monsters.Add(monster);
+                    game.monsterCanvas.UpdateList();
+                    // Update monster var
+                    game.CurrentQuest.vars.SetValue("#monsters", game.CurrentQuest.monsters.Count);
+                }
+                // There is an existing group, but now it is unique
+                else if (qe.qMonster.unique)
+                {
+                    oldMonster.unique = true;
+                    oldMonster.uniqueText = qe.qMonster.uniqueText;
+                    oldMonster.uniqueTitle = qe.GetUniqueTitle();
+                    oldMonster.healthMod = Mathf.RoundToInt(qe.qMonster.uniqueHealthBase + (Game.Get().CurrentQuest.GetHeroCount() * qe.qMonster.uniqueHealthHero));
+                }
 
-            // Display the location(s)
-            if (qe.qEvent.locationSpecified && e.qEvent.display)
-            {
-                game.tokenBoard.AddMonster(qe);
+                // Display the location(s)
+                if (qe.qEvent.locationSpecified && e.qEvent.display)
+                {
+                    game.tokenBoard.AddMonster(qe);
+                }
             }
         }
 
@@ -312,20 +320,25 @@ public class EventManager
             if (p.puzzleClass.Equals("slide"))
             {
                 new PuzzleSlideWindow(e);
+                return;
             }
             if (p.puzzleClass.Equals("code"))
             {
                 new PuzzleCodeWindow(e);
+                return;
             }
             if (p.puzzleClass.Equals("image"))
             {
                 new PuzzleImageWindow(e);
+                return;
             }
             if (p.puzzleClass.Equals("tower"))
             {
                 new PuzzleTowerWindow(e);
+                return;
             }
-            return;
+            ValkyrieDebug.Log("Warning: Unknown puzzle class '" + p.puzzleClass + "' in event: " + e.qEvent.sectionName);
+            game.CurrentQuest.log.Add(new Quest.LogEntry("Warning: Unknown puzzle class '" + p.puzzleClass + "' in event: " + e.qEvent.sectionName, true));
         }
 
         // Set camera limits
@@ -737,7 +750,7 @@ public class EventManager
                         {
                             ValkyrieDebug.Log("Warning: Missing event called: " + s);
                             game.CurrentQuest.log.Add(new Quest.LogEntry("Warning: Missing event called: " + s, true));
-                            return false;
+                            continue;
                         }
                     }
                     if (!game.CurrentQuest.eManager.events[s].Disabled()) return true;
@@ -808,6 +821,10 @@ public class EventManager
         // Event text
         override public string GetText()
         {
+            if (cMonster == null)
+            {
+                return base.GetText();
+            }
             // Monster events have {type} replaced with the selected type
             return base.GetText().Replace("{type}", cMonster.name.Translate());
         }

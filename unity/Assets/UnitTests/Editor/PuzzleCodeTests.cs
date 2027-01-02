@@ -419,6 +419,28 @@ namespace Valkyrie.UnitTests
             Assert.IsTrue(result.Contains("guess=4 5 6"));
         }
 
+        [Test]
+        public void Answer_EmptyToString_ReturnsEmptyStringWithoutThrowing()
+        {
+            var answer = new PuzzleCode.Answer(0, 4);
+            Assert.AreEqual("", answer.ToString());
+        }
+
+        [Test]
+        public void CodeGuess_EmptyToString_ReturnsEmptyStringWithoutThrowing()
+        {
+            var answer = new PuzzleCode.Answer("1 2 3");
+            var guess = new PuzzleCode.CodeGuess(answer, new List<int>());
+            Assert.AreEqual("", guess.ToString());
+        }
+
+        [Test]
+        public void PuzzleCode_InvalidSolutionLength_FallsBackToRandomAnswer()
+        {
+            var puzzle = new PuzzleCode(4, 3, "1 2");
+            Assert.AreEqual(4, puzzle.answer.state.Count);
+        }
+
         #endregion
     }
 }

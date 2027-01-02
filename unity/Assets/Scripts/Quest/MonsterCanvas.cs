@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Assets.Scripts.Content;
 using Assets.Scripts.UI;
+using ValkyrieTools;
 
 // This class controls the list of monsters
 public class MonsterCanvas : MonoBehaviour
@@ -160,13 +161,23 @@ public class MonsterCanvas : MonoBehaviour
 
             game = Game.Get();
 
-            // Get monster image and grame
+            // Get monster image and frame
             Texture2D newTex = ContentData.FileToTexture(m.monsterData.image);
             // FIXME: should be game type specific
             Texture2D frameTex = Resources.Load("sprites/borders/Frame_Monster_1x1") as Texture2D;
             Texture2D dupeTex = Resources.Load("sprites/monster_duplicate_" + m.duplicate) as Texture2D;
-            iconSprite = Sprite.Create(newTex, new Rect(0, 0, newTex.width, newTex.height), Vector2.zero, 1);
-            frameSprite = Sprite.Create(frameTex, new Rect(0, 0, frameTex.width, frameTex.height), Vector2.zero, 1);
+            if (newTex != null)
+            {
+                iconSprite = Sprite.Create(newTex, new Rect(0, 0, newTex.width, newTex.height), Vector2.zero, 1);
+            }
+            else
+            {
+                ValkyrieDebug.Log("Warning: Unable to load monster image: " + m.monsterData.image + " for monster: " + m.monsterData.sectionName);
+            }
+            if (frameTex != null)
+            {
+                frameSprite = Sprite.Create(frameTex, new Rect(0, 0, frameTex.width, frameTex.height), Vector2.zero, 1);
+            }
             if (dupeTex != null)
             {
                duplicateSprite = Sprite.Create(dupeTex, new Rect(0, 0, dupeTex.width, dupeTex.height), Vector2.zero, 1);
