@@ -97,7 +97,14 @@ public class ContentLoader
             DictionaryI18n packageDict = new DictionaryI18n();
             foreach (string file in kv.Value)
             {
-                packageDict.AddDataFromFile(file);
+                try
+                {
+                    packageDict.AddDataFromFile(file);
+                }
+                catch (Exception ex)
+                {
+                    ValkyrieDebug.Log("Warning: Failed to load localization file '" + file + "': " + ex.Message);
+                }
             }
 
             LocalizationRead.AddDictionary(kv.Key, packageDict);
@@ -105,15 +112,29 @@ public class ContentLoader
 
         foreach (string ini in cp.iniFiles)
         {
-            IniData d = IniRead.ReadFromIni(ini);
-            // Bad ini file not a fatal error, just ignore (will be in log)
-            if (d == null)
-                return;
-
-            // Add each section
-            foreach (KeyValuePair<string, Dictionary<string, string>> section in d.data)
+            try
             {
-                LoadContent(section.Key, section.Value, Path.GetDirectoryName(ini), cp.id);
+                IniData d = IniRead.ReadFromIni(ini);
+                // Bad ini file not a fatal error, just ignore (will be in log)
+                if (d == null)
+                    continue;
+
+                // Add each section
+                foreach (KeyValuePair<string, Dictionary<string, string>> section in d.data)
+                {
+                    try
+                    {
+                        LoadContent(section.Key, section.Value, Path.GetDirectoryName(ini), cp.id);
+                    }
+                    catch (Exception ex)
+                    {
+                        ValkyrieDebug.Log("Warning: Failed to load section '" + section.Key + "' in '" + ini + "': " + ex.Message);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ValkyrieDebug.Log("Warning: Failed to load ini file '" + ini + "': " + ex.Message);
             }
         }
 
@@ -297,7 +318,7 @@ public class TokenDataLoader : ContentLoader<TokenData>
     {
         TokenData d = new TokenData(name, content, path, sets);
 
-        if (d.image.Equals(""))
+        if (string.IsNullOrEmpty(d.image))
         {
             ValkyrieDebug.Log("Token " + d.name + "did not have an image. Skipping");
             return null;

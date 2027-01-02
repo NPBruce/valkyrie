@@ -334,7 +334,14 @@ public class Game : MonoBehaviour
         {
             foreach (KeyValuePair<string, string> kv in packs)
             {
-                _contentLoader.LoadContentID(kv.Key);
+                try
+                {
+                    _contentLoader.LoadContentID(kv.Key);
+                }
+                catch (Exception ex)
+                {
+                    ValkyrieDebug.Log("Warning: Failed to load content pack '" + kv.Key + "': " + ex.Message);
+                }
             }
         }
             
