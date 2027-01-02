@@ -262,6 +262,16 @@ public class Quest
         }
 
         vars.SetValue("#round", 1);
+        InitializeDefaultVars(vars);
+    }
+
+    /// <summary>Sets default quest variables that preserve legacy behavior unless overridden.</summary>
+    public static void InitializeDefaultVars(VarManager varManager)
+    {
+        if (!varManager.vars.ContainsKey("$jungleMythos"))
+        {
+            varManager.vars["$jungleMythos"] = 1f;
+        }
     }
 
     public void GenerateItemSelection()
@@ -864,6 +874,7 @@ public class Quest
 
         Dictionary<string, string> saveVars = saveData.Get("Vars");
         vars = new VarManager(saveVars);
+        InitializeDefaultVars(vars);
 
         itemSelect = saveData.Get("SelectItem");
         if (itemSelect == null)

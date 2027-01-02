@@ -2875,6 +2875,19 @@ namespace Valkyrie.UnitTests
             Assert.AreEqual("RenamedMonster", spawn.mTypes[0]);
         }
 
+        [Test]
+        public void InitializeDefaultVars_SetsJungleMythosUnlessOverridden()
+        {
+            var defaultVars = new VarManager();
+            Quest.InitializeDefaultVars(defaultVars);
+            Assert.AreEqual(1f, defaultVars.GetValue("$jungleMythos"));
+
+            var overriddenVars = new VarManager();
+            overriddenVars.vars["$jungleMythos"] = 0f;
+            Quest.InitializeDefaultVars(overriddenVars);
+            Assert.AreEqual(0f, overriddenVars.GetValue("$jungleMythos"));
+        }
+
         #endregion
     }
 }
