@@ -56,12 +56,14 @@ public class InvestigatorEvade {
     {
         Destroyer.Dialog();
         UIElement ui = new UIElement();
-        ui.SetLocation(10, 0.5f, UIScaler.GetWidthUnits() - 20, 8);
+        float width = UIScaler.GetWidthUnits() - 20;
+        float height = Mathf.Max(8, ui.GetStringHeight(text, width));
+        ui.SetLocation(10, 0.5f, width, height);
         ui.SetText(text);
         new UIElementBorder(ui);
 
         ui = new UIElement();
-        ui.SetLocation(UIScaler.GetHCenter(-6f), 9, 12, 2);
+        ui.SetLocation(UIScaler.GetHCenter(-6f), height + 1, 12, 2);
         if (m.damage == m.GetHealth())
         {
             ui.SetText(CommonStringKeys.FINISHED, Color.grey);
