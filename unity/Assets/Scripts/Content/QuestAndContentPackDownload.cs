@@ -61,20 +61,16 @@ public class QuestAndContentPackDownload : MonoBehaviour
     /// <param name="key">Quest id</param>
     public void Save(string key, bool isContentPack)
     {
-        // in case of error during download, do nothing
+        // in case of error during download, clean up request and loading dialog
         if (download.isNetworkError || download.isHttpError || download.downloadedBytes <= 0)
+        {
+            download.Dispose();
+            Destroyer.Dialog();
             return;
+        }
 
         // Write to disk
-        string path = ContentData.DownloadPath();
-        if(isContentPack)
-        {
-            path = ContentData.CustomContentPackPath();
-        }
-        else
-        {
-            path = ContentData.DownloadPath();
-        }
+        string path = isContentPack ? ContentData.CustomContentPackPath() : ContentData.DownloadPath();
 
         ExtractManager.mkDir(path);
 
@@ -91,7 +87,6 @@ public class QuestAndContentPackDownload : MonoBehaviour
         using (BinaryWriter writer = new BinaryWriter(File.Open(filePath, FileMode.Create)))
         {
             writer.Write(download.downloadHandler.data);
-            writer.Close();
         }
 
         //TODO update local list of content packs and current status 
