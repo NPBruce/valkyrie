@@ -104,7 +104,7 @@ public class EventManager
     public bool EventTriggerType(string type, bool trigger=true)
     {
         bool queued = false;
-        foreach (KeyValuePair<string, Event> kv in events)
+        foreach (KeyValuePair<string, Event> kv in new List<KeyValuePair<string, Event>>(events))
         {
             if (kv.Value.qEvent != null && kv.Value.qEvent.trigger.Equals(type))
             {
@@ -403,6 +403,10 @@ public class EventManager
             if (p.puzzleClass.Equals("image"))
             {
                 new PuzzleImageWindow(e);
+            }
+            if (p.puzzleClass.Equals("tower"))
+            {
+                new PuzzleTowerWindow(e);
             }
             return;
         }

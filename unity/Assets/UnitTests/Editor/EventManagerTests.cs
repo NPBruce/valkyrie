@@ -615,5 +615,53 @@ namespace Valkyrie.UnitTests
         }
 
         #endregion
+
+        #region EventTriggerType Tests
+
+        private class ModifyingEvent : EventManager.Event
+        {
+            public EventManager manager;
+            public string addedKey;
+
+            public ModifyingEvent() : base(string.Empty) { }
+
+            public override bool Disabled()
+            {
+                if (!manager.events.ContainsKey(addedKey))
+                {
+                    manager.events.Add(addedKey, (EventManager.Event)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(EventManager.Event)));
+                }
+                return false;
+            }
+        }
+
+        [Test]
+        public void EventTriggerType_WhenEventsModifiedDuringIteration_DoesNotThrow()
+        {
+            // Arrange
+            var em = (EventManager)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(EventManager));
+            em.events = new Dictionary<string, EventManager.Event>();
+            em.eventStack = new Stack<EventManager.Event>();
+
+            var qEvent = (QuestData.Event)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(QuestData.Event));
+            qEvent.trigger = "TestTrigger";
+
+            var ev = (ModifyingEvent)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(ModifyingEvent));
+            ev.qEvent = qEvent;
+            ev.manager = em;
+            ev.addedKey = "AddedStartQuest";
+
+            em.events.Add("TriggerEvent", ev);
+
+            // Act
+            bool queued = em.EventTriggerType("TestTrigger", false);
+
+            // Assert
+            Assert.IsTrue(queued);
+            Assert.AreEqual(1, em.eventStack.Count);
+            Assert.IsTrue(em.events.ContainsKey("AddedStartQuest"));
+        }
+
+        #endregion
     }
 }
